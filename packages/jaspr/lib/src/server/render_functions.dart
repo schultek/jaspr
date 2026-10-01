@@ -18,7 +18,8 @@ import 'server_binding.dart';
 /// The request a [ServerAppBinding] renders.
 ///
 /// Jaspr creates one for each shelf request it handles.
-/// A server that creates its own [ServerAppBinding] passes one in.
+/// A server that creates its own [ServerAppBinding] passes one in,
+/// and a server that is not built on shelf passes one to [renderRequest].
 final class RequestLike {
   /// Creates a render request for [url] and [basePath] with a read-only,
   /// case-insensitive snapshot of [headers].
@@ -86,14 +87,12 @@ final class ResponseLike({
   Response toShelf() => Response(statusCode, body: body, headers: headers);
 }
 
-/// Performs the rendering process and provides the created [AppBinding] to [setup].
+/// Performs the rendering process for [request] and provides the created [AppBinding] to [setup].
 ///
 /// If [Jaspr.useIsolates] is `true`, this spawns an isolate for each render.
-Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loadFile, bool standalone) async {
-  final renderRequest = RequestLike.fromShelf(request);
-
+Future<ResponseLike> render(SetupFunction setup, RequestLike request, FileLoader loadFile, bool standalone) async {
   if (!Jaspr.useIsolates) {
-    return _renderResponse(ServerAppBinding(renderRequest, loadFile: loadFile), setup, standalone);
+    return _renderResponse(ServerAppBinding(request, loadFile: loadFile), setup, standalone);
   }
 
   final resultCompleter = Completer<ResponseLike>.sync();
@@ -116,7 +115,7 @@ Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loa
   });
 
   try {
-    final message = _RenderMessage(setup, renderRequest, standalone, port.sendPort);
+    final message = _RenderMessage(setup, request, standalone, port.sendPort);
     await Isolate.spawn(_render, message, onError: errorPort.sendPort);
 
     return await resultCompleter.future;

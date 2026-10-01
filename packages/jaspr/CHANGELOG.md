@@ -7,6 +7,7 @@
 - **Breaking**: `RequestLike`, the request a `ServerAppBinding` renders, is now a class exported from `package:jaspr/server.dart`.
   - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
   - Its `headers` (`Map<String, String>`) and `headersAll` (`Map<String, List<String>>`) are unmodifiable and case-insensitive, matching `context.headers` and `context.headersAll`.
+- Added `renderRequest()` to render a component for a `RequestLike` the host builds, without shelf types. The function takes the generated `ServerOptions` per call, so a server can host several Jaspr apps in one isolate without calling `Jaspr.initializeApp()`.
 - Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
 - Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.

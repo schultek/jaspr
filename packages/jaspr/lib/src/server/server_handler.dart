@@ -138,7 +138,7 @@ Handler createHandler(
 
     final fileLoader = proxyFileLoader(request, staticHandler);
     return handle(request, (setup) async {
-      final response = await render(setup, request, fileLoader, false);
+      final response = await render(setup, RequestLike.fromShelf(request), fileLoader, false);
       return response.toShelf();
     });
   });
