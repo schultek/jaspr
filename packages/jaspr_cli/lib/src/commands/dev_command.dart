@@ -1,5 +1,6 @@
 // ignore_for_file: implementation_imports
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -467,61 +468,134 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
     guardResource(sub.cancel);
   }
 
-  bool _isPerformingAction = false;
+  // Shared in-flight action future so overlapping callers await completion
+  // and receive any error instead of returning early.
+  Future<void>? _activeActionFuture;
+  bool _activeActionIsRestart = false;
+  // Completer and deduplication flags for an action queued while a build is
+  // running; resolved/rejected when the build finishes so daemon callers report
+  // accurate outcomes.
+  Completer<void>? _queuedActionCompleter;
+  bool _queuedSkipServer = false;
+  String? _queuedSkipClientAppId;
 
-  Future<void> _performReload() async {
-    if (_isPerformingAction) return;
-    _isPerformingAction = true;
-    logger.write('Reloading...', tag: Tag.client);
-    try {
-      await workflow.reloadClients();
-      logger.write('Reload complete.', tag: Tag.client);
-    } catch (e) {
-      logger.write('Failed to reload: $e', tag: Tag.cli, level: Level.warning);
-    } finally {
-      _isPerformingAction = false;
+  Future<void> _performAction(
+    String label,
+    Future<void> Function() action, {
+    bool isRestart = false,
+  }) async {
+    final existing = _activeActionFuture;
+    if (existing != null) {
+      if (isRestart && !_activeActionIsRestart) {
+        try {
+          await existing;
+        } catch (_) {}
+        return _performAction(label, action, isRestart: true);
+      }
+      return existing;
+    }
+    _activeActionIsRestart = isRestart;
+    late final Future<void> future;
+    future = () async {
+      logger.write('${label}ing...', tag: Tag.client);
+      try {
+        await action();
+        logger.write('$label complete.', tag: Tag.client);
+      } catch (e) {
+        logger.write('Failed to ${label.toLowerCase()}: $e', tag: Tag.cli, level: Level.warning);
+        rethrow;
+      } finally {
+        if (identical(_activeActionFuture, future)) {
+          _activeActionFuture = null;
+          _activeActionIsRestart = false;
+        }
+      }
+    }();
+    _activeActionFuture = future;
+    return future;
+  }
+
+  Future<void> _performReload({bool skipServer = false, String? skipClientAppId}) =>
+      _performAction('Reload', () => workflow.reloadClients(skipServer: skipServer, skipClientAppId: skipClientAppId));
+
+  Future<void> _performRestart({bool skipServer = false, String? skipClientAppId}) => _performAction(
+    'Restart',
+    () => workflow.restartClients(skipServer: skipServer, skipClientAppId: skipClientAppId),
+    isRestart: true,
+  );
+
+  void _recordQueuedSkipFlags(bool skipServer, String? skipClientAppId, {required bool isFirst}) {
+    if (isFirst) {
+      _queuedSkipServer = skipServer;
+      _queuedSkipClientAppId = skipClientAppId;
+    } else {
+      if (!skipServer) _queuedSkipServer = false;
+      if (skipClientAppId != _queuedSkipClientAppId) _queuedSkipClientAppId = null;
     }
   }
 
-  Future<void> _performRestart() async {
-    if (_isPerformingAction) return;
-    _isPerformingAction = true;
-    logger.write('Restarting...', tag: Tag.client);
-    try {
-      await workflow.restartClients();
-      logger.write('Restart complete.', tag: Tag.client);
-    } catch (e) {
-      logger.write('Failed to restart: $e', tag: Tag.cli, level: Level.warning);
-    } finally {
-      _isPerformingAction = false;
+  Future<void> triggerReload({bool skipServer = false, String? skipClientAppId}) async {
+    if (!canHotReload) {
+      await triggerRestart(skipServer: skipServer, skipClientAppId: skipClientAppId);
+      return;
+    }
+    if (workflow.isBuilding) {
+      if (workflow.queuedAction == QueuedAction.restart) {
+        logger.write('Build in progress. Restart already queued.', tag: Tag.client);
+        _recordQueuedSkipFlags(skipServer, skipClientAppId, isFirst: false);
+      } else if (workflow.queuedAction == QueuedAction.reload) {
+        logger.write('Build in progress. Reload already queued.', tag: Tag.client);
+        _recordQueuedSkipFlags(skipServer, skipClientAppId, isFirst: false);
+      } else {
+        workflow.queueAction(QueuedAction.reload);
+        _recordQueuedSkipFlags(skipServer, skipClientAppId, isFirst: true);
+        logger.write('Build in progress. Queued reload...', tag: Tag.client);
+      }
+      _queuedActionCompleter ??= Completer<void>();
+      return _queuedActionCompleter!.future;
+    } else {
+      await _performReload(skipServer: skipServer, skipClientAppId: skipClientAppId);
+    }
+  }
+
+  Future<void> triggerRestart({bool skipServer = false, String? skipClientAppId}) async {
+    if (workflow.isBuilding) {
+      final hadQueuedAction = workflow.queuedAction != null;
+      if (workflow.queuedAction == QueuedAction.restart) {
+        logger.write('Build in progress. Restart already queued.', tag: Tag.client);
+      } else {
+        workflow.queueAction(QueuedAction.restart);
+        logger.write('Build in progress. Queued restart...', tag: Tag.client);
+      }
+      _recordQueuedSkipFlags(skipServer, skipClientAppId, isFirst: !hadQueuedAction);
+      _queuedActionCompleter ??= Completer<void>();
+      return _queuedActionCompleter!.future;
+    } else {
+      await _performRestart(skipServer: skipServer, skipClientAppId: skipClientAppId);
     }
   }
 
   Future<void> _handleKey(String key) async {
     switch (key) {
       case 'r' when canHotReload:
+        final future = triggerReload();
+        // Do not block the key loop while waiting on an in-progress build so
+        // follow-up shortcuts (e.g. `R` to upgrade to restart, or `q`) still work.
         if (workflow.isBuilding) {
-          if (workflow.queuedAction == QueuedAction.restart) {
-            logger.write('Build in progress. Restart already queued.', tag: Tag.client);
-          } else if (workflow.queuedAction == QueuedAction.reload) {
-            logger.write('Build in progress. Reload already queued.', tag: Tag.client);
-          } else {
-            workflow.queueAction(QueuedAction.reload);
-            logger.write('Build in progress. Queued reload...', tag: Tag.client);
-          }
+          unawaited(future.catchError((_) {}));
         } else {
-          await _performReload();
+          try {
+            await future;
+          } catch (_) {}
         }
       case 'R':
+        final future = triggerRestart();
         if (workflow.isBuilding) {
-          if (workflow.queuedAction == QueuedAction.restart) {
-            logger.write('Build in progress. Restart already queued.', tag: Tag.client);
-          } else {
-            workflow.queueAction(QueuedAction.restart);
-            logger.write('Build in progress. Queued restart...', tag: Tag.client);
-          }
+          unawaited(future.catchError((_) {}));
         } else {
-          await _performRestart();
+          try {
+            await future;
+          } catch (_) {}
         }
       case 'l':
         await workflow.chrome.launch(port);
@@ -693,15 +767,42 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       return null;
     }
 
+    guardResource(() {
+      final completer = _queuedActionCompleter;
+      _queuedActionCompleter = null;
+      _queuedSkipServer = false;
+      _queuedSkipClientAppId = null;
+      if (completer != null && !completer.isCompleted) {
+        completer.completeError(StateError('Workflow stopped before queued action could run.'));
+      }
+    });
+
     workflow.buildResults.listen((event) async {
       if (event.status == BuildStatus.succeeded) {
         logger.write('Rebuilt web assets.', tag: Tag.builder, progress: ProgressState.completed);
         updateFooter(DevStatus.ready);
         final queuedAction = workflow.takeQueuedAction();
-        if (queuedAction == QueuedAction.reload) {
-          await _performReload();
-        } else if (queuedAction == QueuedAction.restart) {
-          await _performRestart();
+        final completer = _queuedActionCompleter;
+        final skipServer = _queuedSkipServer;
+        final skipClientAppId = _queuedSkipClientAppId;
+        _queuedActionCompleter = null;
+        _queuedSkipServer = false;
+        _queuedSkipClientAppId = null;
+        if (queuedAction != null) {
+          try {
+            if (queuedAction == QueuedAction.reload) {
+              await _performReload(skipServer: skipServer, skipClientAppId: skipClientAppId);
+            } else if (queuedAction == QueuedAction.restart) {
+              await _performRestart(skipServer: skipServer, skipClientAppId: skipClientAppId);
+            }
+            if (completer != null && !completer.isCompleted) {
+              completer.complete();
+            }
+          } catch (e, st) {
+            if (completer != null && !completer.isCompleted) {
+              completer.completeError(e, st);
+            }
+          }
         }
       } else if (event.status == BuildStatus.failed) {
         logger.write(
@@ -712,8 +813,16 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
         );
         updateFooter(DevStatus.error);
         final queuedAction = workflow.takeQueuedAction();
+        final completer = _queuedActionCompleter;
+        _queuedActionCompleter = null;
+        _queuedSkipServer = false;
+        _queuedSkipClientAppId = null;
         if (queuedAction != null) {
-          logger.write('Build failed. Skipped queued ${queuedAction.name}.', tag: Tag.client);
+          final message = 'Build failed. Skipped queued ${queuedAction.name}.';
+          logger.write(message, tag: Tag.client);
+          if (completer != null && !completer.isCompleted) {
+            completer.completeError(Exception(message));
+          }
         }
       } else if (event.status == BuildStatus.started) {
         logger.write('Rebuilding web assets...', tag: Tag.builder, progress: ProgressState.running);

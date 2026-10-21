@@ -110,3 +110,54 @@ export class DynamicDebugConfigProvider
     return results;
   }
 }
+
+/**
+ * Observes DAP requests on attached `dart` debug sessions so VS Code's debug
+ * toolbar buttons (Hot Reload / Restart) also trigger the full Jaspr workflow.
+ *
+ * Because `onWillReceiveMessage` is passive and cannot cancel the DAP request
+ * from reaching Dart-Code's adapter, it passes `skipServer` / `skipClientAppId`
+ * so `jaspr daemon` skips reloading whichever VM Dart-Code is already reloading.
+ */
+export class JasprDebugAdapterTrackerFactory
+  implements vscode.DebugAdapterTrackerFactory
+{
+  createDebugAdapterTracker(
+    session: vscode.DebugSession
+  ): vscode.ProviderResult<vscode.DebugAdapterTracker> {
+    const processId = session.configuration._processId;
+    if (!processId) {
+      return undefined;
+    }
+    const daemon = JasprServeDaemon.getDaemonByProcessId(processId);
+    if (!daemon) {
+      return undefined;
+    }
+
+    const options = {
+      skipServer: Boolean(session.configuration._isServer),
+      skipClientAppId:
+        typeof session.configuration._appId === "string"
+          ? session.configuration._appId
+          : undefined,
+    };
+
+    return {
+      onWillReceiveMessage(message: any) {
+        if (message?.type === "request") {
+          if (message.command === "hotReload") {
+            daemon.reload(options);
+          } else if (
+            message.command === "restart" ||
+            message.command === "hotRestart" ||
+            ((message.command === "disconnect" ||
+              message.command === "terminate") &&
+              Boolean(message.arguments?.restart))
+          ) {
+            daemon.restart(options);
+          }
+        }
+      },
+    };
+  }
+}
