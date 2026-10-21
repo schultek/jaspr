@@ -110,3 +110,76 @@ export class DynamicDebugConfigProvider
     return results;
   }
 }
+
+/**
+ * Observes DAP requests on attached `dart` debug sessions so VS Code's debug
+ * toolbar buttons (Hot Reload / Restart) also trigger the full Jaspr workflow.
+ *
+ * Correlates `onWillReceiveMessage` requests with successful `onDidSendMessage`
+ * responses so the workflow only runs after the adapter finishes reloading its
+ * VM, and passes `skipServer` / `skipClientAppId` to avoid double-reloading
+ * sources.
+ */
+export class JasprDebugAdapterTrackerFactory
+  implements vscode.DebugAdapterTrackerFactory
+{
+  createDebugAdapterTracker(
+    session: vscode.DebugSession
+  ): vscode.ProviderResult<vscode.DebugAdapterTracker> {
+    const processId = session.configuration._processId;
+    if (!processId) {
+      return undefined;
+    }
+    const daemon = JasprServeDaemon.getDaemonByProcessId(processId);
+    if (!daemon) {
+      return undefined;
+    }
+
+    const options = {
+      skipServer: Boolean(session.configuration._isServer),
+      skipClientAppId:
+        typeof session.configuration._appId === "string"
+          ? session.configuration._appId
+          : undefined,
+    };
+    const pendingRequests = new Map<number, { isRestart: boolean }>();
+
+    return {
+      onWillReceiveMessage(message: any) {
+        if (message?.type === "request" && typeof message.seq === "number") {
+          if (message.command === "hotReload") {
+            pendingRequests.set(message.seq, { isRestart: false });
+          } else if (
+            message.command === "restart" ||
+            message.command === "hotRestart" ||
+            ((message.command === "disconnect" ||
+              message.command === "terminate") &&
+              Boolean(message.arguments?.restart))
+          ) {
+            pendingRequests.set(message.seq, { isRestart: true });
+          }
+        }
+      },
+      onDidSendMessage(message: any) {
+        if (
+          message?.type === "response" &&
+          typeof message.request_seq === "number"
+        ) {
+          const pending = pendingRequests.get(message.request_seq);
+          if (pending) {
+            pendingRequests.delete(message.request_seq);
+            if (message.success !== false) {
+              daemon.notifyExternalAction(pending.isRestart, options);
+            }
+          }
+        }
+      },
+      onWillStopSession() {
+        pendingRequests.clear();
+      },
+      onExit() {
+        pendingRequests.clear();
+      },
+    };
+  }
+}

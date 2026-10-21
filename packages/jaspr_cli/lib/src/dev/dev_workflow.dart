@@ -150,36 +150,59 @@ class DevWorkflow {
   }
 
   /// Hot reloads all connected clients, then reloads any changed stylesheets.
-  Future<void> reloadClients() async {
+  ///
+  /// Set [skipServer] to skip only the server VM source reload (while still
+  /// running `ext.jaspr.reload`), or [skipClientAppIds] to skip only
+  /// `performHotReload()` for those client VMs (while still running
+  /// `reassemble()` and HTML reload), e.g. when an attached debugger already
+  /// reloaded their sources.
+  ///
+  /// Returns `true` if all clients reloaded without errors.
+  Future<bool> reloadClients({bool skipServer = false, Set<String>? skipClientAppIds}) async {
     final deliveredSources = _reloadedSources.snapshot();
     flutter?.reload();
     final cssFuture = css.reload();
-    await server?.reload();
+    await server?.reload(skipSourceReload: skipServer);
 
     var allReloaded = true;
-    await clients.forEachConnection('Hot reload', (clientConnection) async {
-      if (!await clientConnection.performHotReload()) {
-        allReloaded = false;
-        // Skip reassemble and html reload if client hot-reload fails.
-        return;
+    final noErrors = await clients.forEachConnection('Hot reload', (clientConnection) async {
+      final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
+      if (!isSkipped) {
+        if (!await clientConnection.performHotReload()) {
+          allReloaded = false;
+          // Skip reassemble and html reload if client hot-reload fails.
+          return;
+        }
       }
       await clientConnection.reassemble();
       if (project.requireMode != JasprMode.client) {
         await clientConnection.reloadHtml();
       }
     });
-    if (allReloaded) {
+    if (allReloaded && noErrors) {
       _reloadedSources.removeDelivered(deliveredSources);
     }
 
     await _reloadStylesheets(cssFuture);
+    return allReloaded && noErrors;
   }
 
   /// Hot restarts all connected clients, then reloads any changed stylesheets.
   ///
   /// If [incremental] is `true`, the Flutter and CSS runners are only
   /// reloaded instead of fully restarted.
-  Future<void> restartClients({bool incremental = false}) async {
+  ///
+  /// Set [skipServer] to skip only the server VM source reload (while still
+  /// running `ext.jaspr.reload`), or [skipClientAppIds] to skip restarting
+  /// specific client VMs (e.g. when an attached debugger already initiated
+  /// their restart).
+  ///
+  /// Returns `true` if all clients restarted without errors.
+  Future<bool> restartClients({
+    bool incremental = false,
+    bool skipServer = false,
+    Set<String>? skipClientAppIds,
+  }) async {
     final deliveredSources = _reloadedSources.snapshot();
     final Future<List<String>> cssFuture;
     if (incremental) {
@@ -190,24 +213,28 @@ class DevWorkflow {
       cssFuture = css.restart();
     }
 
-    await server?.reload();
+    await server?.reload(skipSourceReload: skipServer);
 
     var allRestarted = true;
-    await clients.forEachConnection('Hot restart', (clientConnection) async {
-      if (await clientConnection.restart() == null) {
-        allRestarted = false;
-        // Skip html reload if client restart fails.
-        return;
+    final noErrors = await clients.forEachConnection('Hot restart', (clientConnection) async {
+      final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
+      if (!isSkipped) {
+        if (await clientConnection.restart() == null) {
+          allRestarted = false;
+          // Skip html reload if client restart fails.
+          return;
+        }
       }
       if (project.requireMode != JasprMode.client) {
         await clientConnection.reloadHtml();
       }
     });
-    if (allRestarted) {
+    if (allRestarted && noErrors) {
       _reloadedSources.removeDelivered(deliveredSources);
     }
 
     await _reloadStylesheets(cssFuture);
+    return allRestarted && noErrors;
   }
 
   /// Fully reloads the page in all connected clients.

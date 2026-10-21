@@ -42,15 +42,18 @@ class ClientManager {
   /// If [action] throws for a client, the error is logged as a warning
   /// prefixed with [actionName] and the remaining clients are still updated,
   /// so one disconnecting browser can't interrupt the others or later builds.
-  Future<void> forEachConnection(String actionName, Future<void> Function(ClientConnection) action) async {
+  /// Returns `true` if all clients succeeded without throwing, or `false` if any failed.
+  Future<bool> forEachConnection(String actionName, Future<void> Function(ClientConnection) action) async {
     // Connections can be added or removed while an action is awaiting an RPC.
     final connections = _clientConnections.values.toList(growable: false);
+    var allSucceeded = true;
     for (final connection in connections) {
       if (connection._isDisposed) continue;
 
       try {
         await action(connection);
       } catch (error, stackTrace) {
+        allSucceeded = false;
         workflow.logger.write(
           '$actionName failed for client ${connection.appConnection.request.appId}: $error',
           tag: .client,
@@ -59,6 +62,7 @@ class ClientManager {
         workflow.logger.write(stackTrace.toString(), tag: .client, level: .verbose);
       }
     }
+    return allSucceeded;
   }
 
   StreamSubscription<AppConnection>? _appsSubscription;
