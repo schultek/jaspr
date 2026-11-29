@@ -333,8 +333,12 @@ class ClientConnection {
   });
 
   Future<vm.Response?> refreshPage() => _callGuard.run(() async {
-    final reloadMethod =
-        _registeredMethodsForService['fullReload'] ?? _registeredMethodsForService['ext.dwds.reload'] ?? 'fullReload';
+    // DWDS only reloads the page itself when it debugs Chrome, where it
+    // registers the `fullReload` service. Otherwise the app reloads its own
+    // page. DWDS also registers `ext.dwds.reload` then, but only answers it
+    // with "Reload not implemented", which the caller would wait for until
+    // it times out.
+    final reloadMethod = _registeredMethodsForService['fullReload'] ?? 'ext.jaspr.reload_page';
     try {
       final response = await vmService?.callServiceExtension(reloadMethod);
       return response;
