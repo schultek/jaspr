@@ -237,6 +237,91 @@ void main() {
       });
     });
   }
+
+  test(
+    'connects the browser tabs to DWDS with web sockets, so that a closed tab no longer counts as a client',
+    () async {
+      await _withWorkflow('reload', (fixture) async {
+        // With server-sent events, DWDS keeps a tab that is gone for 3000 days
+        // and sends it every hot reload, which then times out for all tabs.
+        expect(fixture.workflow.debugSettings.useSseForInjectedClient, isFalse);
+      });
+    },
+  );
+
+  for (final (action, Future<void> Function(DevWorkflow) runUpdate, state, void Function(_Browser) closeTab) in [
+    (
+      'reload',
+      (DevWorkflow w) => w.reloadClients(),
+      'has no isolate left',
+      (_Browser browser) => when(() => browser.service.getVM()).thenAnswer((_) async {
+        return vm.VM(isolates: <vm.IsolateRef>[]);
+      }),
+    ),
+    (
+      'reload',
+      (DevWorkflow w) => w.reloadClients(),
+      'has no clients left',
+      (_Browser browser) => when(
+        () => browser.service.reloadSources(any()),
+      ).thenThrow(vm.RPCError('reloadSources', 109, 'Hot reload failed: No clients available.')),
+    ),
+    (
+      'restart',
+      (DevWorkflow w) => w.restartClients(incremental: true),
+      'has no clients left',
+      (_Browser browser) => when(
+        () => browser.service.callServiceExtension('hotRestart', args: any(named: 'args')),
+      ).thenThrow(vm.RPCError('hotRestart', 109, 'Hot restart failed: No clients available.')),
+    ),
+  ]) {
+    test('$action does not warn while no browser tab is open and DWDS $state', () async {
+      await _withWorkflow(null, (fixture) async {
+        final browser = await fixture.connectBrowser('browser');
+        // The tab was closed, but DWDS keeps the debug connection.
+        closeTab(browser);
+
+        await runUpdate(fixture.workflow);
+        fixture.buildDaemon.sendMessage(
+          BuildResults((b) {
+            b.results.add(
+              DefaultBuildResult((b) {
+                b.target = 'web';
+                b.status = BuildStatus.started;
+              }),
+            );
+          }),
+        );
+        await expectLater(
+          fixture.io.stdout.queue,
+          emitsWithTimeout(
+            emitsInOrder([
+              emitsThrough(
+                allOf(contains('Skipped the update, no browser tab is connected.'), isNot(contains('WARNING'))),
+              ),
+              // Nothing else was logged about the update.
+              contains('Rebuilding web assets'),
+            ]),
+          ),
+        );
+        expect(browser.calls, isNot(contains('ext.jaspr.reassemble')));
+        expect(browser.calls, isNot(contains(_reloadHtmlCall)));
+      });
+    });
+  }
+
+  test('still warns about other errors of a hot reload', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = await fixture.connectBrowser('browser');
+      when(() => browser.service.reloadSources(any())).thenThrow(vm.RPCError('reloadSources', 100, 'Something else.'));
+
+      await fixture.workflow.reloadClients();
+      await expectLater(
+        fixture.io.stdout.queue,
+        emitsWithTimeout(emitsThrough(allOf(contains('Hot reload failed for client browser'), contains('WARNING')))),
+      );
+    });
+  });
 }
 
 /// Runs [test] against a `jaspr serve` workflow started with the

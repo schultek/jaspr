@@ -229,17 +229,41 @@ class ClientConnection {
     }
   }
 
-  Future<vm.Response?> restart() => _callGuard.run(() async {
-    final restartMethod = _registeredMethodsForService['hotRestart'] ?? 'hotRestart';
-    final response = await vmService?.callServiceExtension(restartMethod);
-    return response;
-  });
+  Future<vm.Response?> restart() => _skipWithoutTab(
+    () => _callGuard.run(() async {
+      final restartMethod = _registeredMethodsForService['hotRestart'] ?? 'hotRestart';
+      final response = await vmService?.callServiceExtension(restartMethod);
+      return response;
+    }),
+  );
+
+  /// Runs [update] and returns `null` if no browser tab is left to update.
+  ///
+  /// DWDS keeps the debug connection after the last tab of this client was
+  /// closed. The next tab loads the current build.
+  Future<T?> _skipWithoutTab<T>(Future<T?> Function() update) async {
+    try {
+      return await update();
+    } on vm.RPCError catch (error) {
+      if (!error.message.contains('No clients available')) rethrow;
+      _logNoTab();
+      return null;
+    }
+  }
+
+  void _logNoTab() {
+    manager.workflow.logger.write(
+      'Skipped the update, no browser tab is connected.',
+      tag: Tag.client,
+      level: Level.verbose,
+    );
+  }
 
   /// Performs a hot reload and returns whether it succeeded.
   ///
   /// Returns `false` if the client didn't respond in time.
   Future<bool> performHotReload() async {
-    return await _callGuard.run(_performHotReload) ?? false;
+    return await _skipWithoutTab(() => _callGuard.run(_performHotReload)) ?? false;
   }
 
   Future<bool> _performHotReload() async {
@@ -255,11 +279,7 @@ class ClientConnection {
 
     final isolateId = (await vmService.getVM()).isolates?.firstOrNull?.id;
     if (isolateId == null) {
-      manager.workflow.logger.write(
-        'Tried to perform hot reload but no isolate was found.',
-        tag: Tag.client,
-        level: Level.warning,
-      );
+      _logNoTab();
       return false;
     }
 
