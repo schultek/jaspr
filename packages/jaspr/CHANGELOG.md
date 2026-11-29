@@ -6,6 +6,7 @@
   - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
   - Applied event handlers no longer fire more than once on elements inside nested views.
   - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
 
 ## 0.24.0-beta.2
 
