@@ -1,5 +1,6 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../jaspr_router.dart';
@@ -112,19 +113,21 @@ class Link extends StatelessComponent {
     );
   }
 
-  /// Whether the browser should handle [event] itself, for example to open the link in a new tab or window,
-  /// or to download it.
-  bool _isHandledByBrowser(web.Event event) {
+  /// Whether the browser should handle [event] itself,
+  /// for example to open the link in a new tab or window, or to download it.
+  static bool _isHandledByBrowser(web.Event event) {
     if (event.defaultPrevented) {
       return true;
     }
-    final mouseEvent = event as web.MouseEvent;
-    if (mouseEvent.button != 0 ||
-        mouseEvent.ctrlKey ||
-        mouseEvent.metaKey ||
-        mouseEvent.shiftKey ||
-        mouseEvent.altKey) {
-      return true;
+    if (event.isA<web.MouseEvent>()) {
+      final mouseEvent = event as web.MouseEvent;
+      if (mouseEvent.button != 0 ||
+          mouseEvent.ctrlKey ||
+          mouseEvent.metaKey ||
+          mouseEvent.shiftKey ||
+          mouseEvent.altKey) {
+        return true;
+      }
     }
     // Read from the element, since `target` and `download` can also be set through [attributes].
     final anchor = event.currentTarget as web.Element;
