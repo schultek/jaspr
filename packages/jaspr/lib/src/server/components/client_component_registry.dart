@@ -28,17 +28,18 @@ class ClientComponentRegistryElement extends ObserverElement {
     final binding = this.binding as ServerAppBinding;
 
     final entry = binding.options.clients?[element.component.runtimeType];
-    if (entry == null) {
-      return;
-    }
-
     if (!_didHandleClientScript) {
       if (binding.options.clientId case final clientId?) {
-        binding.addRenderAdapter(ClientScriptAdapter(clientId));
-      } else if (kDebugMode) {
+        binding.addRenderAdapter(ClientScriptAdapter(clientId, this));
+        _didHandleClientScript = true;
+      } else if (kDebugMode && entry != null) {
         binding.addRenderAdapter(NoClientScriptAdapter());
+        _didHandleClientScript = true;
       }
-      _didHandleClientScript = true;
+    }
+
+    if (entry == null) {
+      return;
     }
 
     clientElements[element] = entry;

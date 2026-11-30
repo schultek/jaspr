@@ -257,6 +257,29 @@ void main() {
     });
   });
 
+  group('global styles', () {
+    for (final (name, baseAttributes, href) in [
+      ('relative to a base with an href', {'href': '/app/'}, 'main.css'),
+      ('from the site root when the base only sets a target', {'target': '_blank'}, '/main.css'),
+    ]) {
+      test('links the stylesheet $name', () async {
+        final document = await _renderDocument(
+          Document(
+            base: null,
+            body: Document.head(
+              children: [
+                .element(tag: 'base', attributes: baseAttributes),
+              ],
+            ),
+          ),
+          options: const ServerOptions(stylesId: 'main.css'),
+        );
+
+        expect(document.head!.querySelector('link[rel="stylesheet"]')!.attributes['href'], href);
+      });
+    }
+  });
+
   group('template document', () {
     test('wraps component boundaries in a template and replaces target contents', () async {
       final output = await _renderDocument(
@@ -372,22 +395,30 @@ void main() {
   });
 }
 
-Future<String> _render(Component component, {bool standalone = false, Map<String, String> files = const {}}) async {
+Future<String> _render(
+  Component component, {
+  bool standalone = false,
+  Map<String, String> files = const {},
+  ServerOptions options = const ServerOptions(),
+}) async {
   final binding = ServerAppBinding((
     url: '/',
     basePath: '/',
     headers: .empty(),
   ), loadFile: (name) async => files[name]);
   addTearDown(binding.detachRootComponent);
-  binding.initializeOptions(const ServerOptions());
+  binding.initializeOptions(options);
   binding.attachRootComponent(component);
   return utf8.decode(await binding.render(standalone: standalone));
 }
 
 /// Renders [component] as a document,
 /// rejecting malformed output instead of letting the parser silently repair it.
-Future<dom.Document> _renderDocument(Component component, {Map<String, String> files = const {}}) async =>
-    HtmlParser(await _render(component, files: files), strict: true).parse();
+Future<dom.Document> _renderDocument(
+  Component component, {
+  Map<String, String> files = const {},
+  ServerOptions options = const ServerOptions(),
+}) async => HtmlParser(await _render(component, files: files, options: options), strict: true).parse();
 
 /// Describes the child nodes of [parent], ignoring whitespace added by formatting.
 List<String> _describeNodes(dom.Node parent) => [

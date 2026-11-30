@@ -1,21 +1,43 @@
 import 'dart:io';
 
+import '../components/client_component_registry.dart';
 import '../markup_render_object.dart';
 import 'head_scope_adapter.dart';
 
+/// Adds a deferred `<script>` that loads the
+/// client bundle at [clientId] to the document's `<head>`.
+///
+/// The script is skipped if a standalone render has no `@client` components to hydrate.
 final class ClientScriptAdapter extends HeadScopeAdapter {
-  ClientScriptAdapter(this.clientId);
+  ClientScriptAdapter(this.clientId, this.registry);
 
+  /// The path of the compiled client entrypoint, such as `main.client.dart.js`.
+  ///
+  /// It's resolved against the page's `<base>` if there is one, otherwise against the site root.
   final String clientId;
+
+  /// The registry of the `@client` components in the rendered output.
+  ///
+  /// Standalone renders include the script only if it registered any.
+  final ClientComponentRegistryElement registry;
+
+  @override
+  void apply(MarkupRenderObject root) {
+    // A standalone render has no document to load the script in,
+    // so only add it when the output has client components to hydrate.
+    if (binding.isStandalone && registry.clientElements.isEmpty) return;
+    super.apply(root);
+  }
 
   @override
   bool applyHead(MarkupRenderObject head) {
-    var scriptSrc = clientId;
-
-    // Use absolute path if no base tag is present, otherwise relative to the base.
-    final base = head.children.findWhere<MarkupRenderElement>((c) => c.tag == 'base');
-    if (base == null) {
-      scriptSrc = '/$scriptSrc';
+    // Use absolute path if no base URL is set, otherwise relative to the base.
+    // Only a base tag with an href sets the base URL, not one with just a target.
+    final String scriptSrc;
+    if (head.children.findWhere<MarkupRenderElement>((c) => c.tag == 'base' && c.attributes?['href'] != null) != null) {
+      scriptSrc = clientId;
+    } else {
+      scriptSrc = '/$clientId';
     }
 
     head.children.insertBefore(

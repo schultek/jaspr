@@ -6,8 +6,11 @@ final class GlobalStylesAdapter extends HeadScopeAdapter {
   bool applyHead(MarkupRenderObject head) {
     var stylesId = binding.options.stylesId;
     if (stylesId != null) {
-      // Use absolute path if no base tag is present, otherwise relative to the base.
-      final base = head.children.findWhere<MarkupRenderElement>((c) => c.tag == 'base');
+      // Use absolute path if no base URL is set, otherwise relative to the base.
+      // Only a base tag with an href sets the base URL, not one with just a target.
+      final base = head.children.findWhere<MarkupRenderElement>(
+        (c) => c.tag == 'base' && c.attributes?['href'] != null,
+      );
       if (base == null) {
         stylesId = '/$stylesId';
       }

@@ -1,5 +1,11 @@
 ## Unreleased 0.24.0-beta.3
 
+- Server-rendered pages now load the configured client script even when they contain no `@client` components.
+  This restores custom client entrypoint code on those pages and enables HTML/CSS hot reload there.
+  - The script is now added after the elements from `Document.head()` instead of before them, and resolves against a `<base href>` set with `Document.head()` or in a template.
+  - Pages that use `Document.template()` with `@client` components no longer render a stray `<head>` before the doctype.
+  - Standalone renders still only include the script when they contain `@client` components.
+- Fixed the stylesheet from `styles: standalone` loading relative to the page's URL instead of the site root when the page has a `<base>` without an `href`, such as `<base target="_blank">`.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
 - Fixed `Component.apply` above a `SlottedChildView` conflicting with the components rendered in its slots:

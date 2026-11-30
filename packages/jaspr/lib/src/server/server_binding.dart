@@ -60,7 +60,15 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     super.attachRootComponent(ClientComponentRegistry(child: app));
   }
 
+  /// Whether the current [render] outputs only the rendered markup,
+  /// without a document structure around it.
+  @internal
+  bool get isStandalone => _isStandalone;
+  bool _isStandalone = false;
+
   Future<Uint8List> render({bool standalone = false}) async {
+    _isStandalone = standalone;
+
     final rootElement = this.rootElement;
     if (rootElement == null) return _emptyResponse;
 

@@ -1,6 +1,9 @@
 @TestOn('vm')
 library;
 
+import 'dart:convert';
+
+import 'package:html/parser.dart' as html_parser;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:jaspr_test/server_test.dart';
@@ -174,6 +177,14 @@ void main() {
           },
         ),
       );
+    });
+
+    testServer('adds the client script when the page renders no client components', (tester) async {
+      tester.pumpComponent(div([text('Server-rendered content')]));
+
+      final response = await tester.request('/');
+
+      expect(response.document!.querySelectorAll('head script[src="/main.clients.dart.js"][defer]'), hasLength(1));
     });
 
     testServer('adds component markers and script', (tester) async {
@@ -983,4 +994,140 @@ void main() {
       );
     });
   });
+
+  group('client script', () {
+    test('adds the client script after the head elements of a document', () async {
+      final output = await _render(Document(title: 'Page', body: div([text('Content')])));
+
+      expect(
+        output,
+        equals(
+          '<!DOCTYPE html>\n'
+          '<html>\n'
+          '  <head>\n'
+          '    <base href="/"/>\n'
+          '    <meta charset="utf-8"/>\n'
+          '    <!--\$-->\n'
+          '    <title>Page</title>\n'
+          '    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>\n'
+          '    <!--/-->\n'
+          '    <script src="main.client.dart.js" defer></script>\n'
+          '  </head>\n'
+          '  <body><div>Content</div></body>\n'
+          '</html>\n',
+        ),
+      );
+    });
+
+    test('resolves the client script against a base from Document.head', () async {
+      final output = await _render(
+        Document(
+          base: null,
+          body: div([
+            Document.head(
+              children: [
+                Component.element(tag: 'base', attributes: {'href': '/app/'}),
+              ],
+            ),
+            App1(),
+          ]),
+        ),
+      );
+
+      expect(_scriptSources(output), ['main.client.dart.js']);
+    });
+
+    test('loads the client script from the site root when the base only sets a target', () async {
+      final output = await _render(
+        Document(
+          base: null,
+          body: div([
+            Document.head(
+              children: [
+                Component.element(tag: 'base', attributes: {'target': '_blank'}),
+              ],
+            ),
+            App1(),
+          ]),
+        ),
+      );
+
+      expect(_scriptSources(output), ['/main.client.dart.js']);
+    });
+
+    test('adds the client script inside the head of a template document', () async {
+      final output = await _render(
+        Document.template(attachTo: '#app', child: App1()),
+        files: {
+          'index.template.html':
+              '<!DOCTYPE html><html><head><title>Template</title></head><body><div id="app"></div></body></html>',
+        },
+      );
+
+      expect(
+        output,
+        equals(
+          '<!DOCTYPE html>\n'
+          '<html>\n'
+          '  <head><title>Template</title><script src="/main.client.dart.js" defer></script></head>\n'
+          '  <body><div id="app"><!--@app1--><div data-app="1"></div><!--/@app1--></div></body>\n'
+          '</html>\n',
+        ),
+      );
+    });
+
+    test('does not add the client script to a standalone render without client components', () async {
+      final output = await _render(div([text('Fragment')]), standalone: true);
+
+      expect(output, equals('<div>Fragment</div>\n'));
+    });
+
+    test('adds the client script to a standalone render with client components', () async {
+      final output = await _render(App1(), standalone: true);
+
+      expect(
+        output,
+        equals(
+          '<head><script src="/main.client.dart.js" defer></script></head>\n'
+          '<!--@app1-->\n'
+          '<div data-app="1"></div>\n'
+          '<!--/@app1-->\n',
+        ),
+      );
+    });
+
+    test('does not add a client script without a clientId', () async {
+      final output = await _render(
+        Document(body: div([text('Content')])),
+        options: ServerOptions(clients: {App1: ClientTarget<App1>('app1')}),
+      );
+
+      expect(_scriptSources(output), isEmpty);
+    });
+  });
 }
+
+/// Renders [component] with its own binding, using [options] or a `main.client.dart.js` client script by default.
+Future<String> _render(
+  Component component, {
+  ServerOptions? options,
+  bool standalone = false,
+  Map<String, String> files = const {},
+}) async {
+  final binding = ServerAppBinding((
+    url: '/',
+    basePath: '/',
+    headers: .empty(),
+  ), loadFile: (name) async => files[name]);
+  addTearDown(binding.detachRootComponent);
+  binding.initializeOptions(
+    options ?? ServerOptions(clientId: 'main.client.dart.js', clients: {App1: ClientTarget<App1>('app1')}),
+  );
+  binding.attachRootComponent(component);
+  return utf8.decode(await binding.render(standalone: standalone));
+}
+
+/// The `src` of every script in the [html] document.
+List<String?> _scriptSources(String html) => [
+  for (final script in html_parser.parse(html).querySelectorAll('script')) script.attributes['src'],
+];
