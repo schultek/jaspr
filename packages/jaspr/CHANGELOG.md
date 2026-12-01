@@ -4,6 +4,17 @@
   - Existing components keep their state when a new component has the same filename in another directory.
   - Pages now include the client script whenever a client entrypoint exists, even without `@client` components. Standalone fragments still only include it when they render a `@client` component.
   - **Breaking:** `ClientOptions.clients` is now a function that returns the client registrations. Regenerate `*.client.options.dart` files with `jaspr_builder` if they don't update automatically.
+- Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
+- Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
+- Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
+- Fixed `Component.apply` above a `SlottedChildView` conflicting with the components rendered in its slots:
+  - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
+  - Applied event handlers no longer fire more than once on elements inside nested views.
+  - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
+- Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
+- Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.
+- Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
 
 ## 0.24.0-beta.2
 
