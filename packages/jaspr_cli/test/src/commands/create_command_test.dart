@@ -3,12 +3,16 @@ import 'dart:io';
 import 'package:jaspr_cli/src/command_runner.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 import '../fakes/fake_io.dart';
 import '../fakes/fake_project.dart';
 
 void main() {
+  late String cliSdkConstraint;
+
   setUpAll(() {
+    cliSdkConstraint = _sdkConstraintFromPubspec(File('pubspec.yaml').readAsStringSync());
     registerFallbackValue(ProcessStartMode.normal);
   });
 
@@ -47,6 +51,7 @@ void main() {
         final pubspec = io.fs.file('myapp/pubspec.yaml').readAsStringSync();
         expect(pubspec, contains('name: myapp'));
         expect(pubspec, contains('jaspr:\n  mode: client'));
+        expect(_sdkConstraintFromPubspec(pubspec), cliSdkConstraint);
       });
     });
 
@@ -135,6 +140,7 @@ void main() {
         final pubspec = io.fs.file('myapp/pubspec.yaml').readAsStringSync();
         expect(pubspec, contains('name: myapp'));
         expect(pubspec, contains('jaspr:\n  mode: static'));
+        expect(_sdkConstraintFromPubspec(pubspec), cliSdkConstraint);
       });
     });
 
@@ -188,4 +194,9 @@ void main() {
       });
     });
   });
+}
+
+String _sdkConstraintFromPubspec(String pubspec) {
+  final yaml = loadYaml(pubspec) as YamlMap;
+  return (yaml['environment'] as YamlMap)['sdk'] as String;
 }
