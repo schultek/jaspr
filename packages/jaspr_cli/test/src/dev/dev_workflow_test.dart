@@ -334,6 +334,118 @@ void main() {
     });
   });
 
+  test('keeps an update the catch-up could not apply until an update applies it', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = await _connectBrowserOwingRestart(fixture);
+
+      // The restart fails again as part of the next update, without timing out.
+      await fixture.workflow.reloadClients();
+      expect(browser.calls, _restartCalls);
+      await expectLater(
+        fixture.io.stdout.queue,
+        emitsWithTimeout(emitsThrough(contains('Hot reload failed for client hanging'))),
+      );
+
+      // The reload after that must still not replace the restart.
+      browser.failingRpc = null;
+      browser.calls.clear();
+      await fixture.workflow.reloadClients();
+      expect(browser.calls, _restartCalls);
+
+      // Afterwards updates are applied as usual.
+      browser.calls.clear();
+      await fixture.workflow.reloadClients();
+      expect(browser.calls, _reloadCalls);
+    });
+  });
+
+  test('drops an update the catch-up could not apply when no browser tab is left', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = await _connectBrowserOwingRestart(fixture);
+      browser.failingRpc = null;
+
+      // The tab was closed, but DWDS keeps the debug connection.
+      when(
+        () => browser.service.callServiceExtension('hotRestart', args: any(named: 'args')),
+      ).thenThrow(vm.RPCError('hotRestart', 109, 'Hot restart failed: No clients available.'));
+      await fixture.workflow.reloadClients();
+
+      // The next tab loads the current build, so it only needs the reload.
+      when(() => browser.service.callServiceExtension('hotRestart', args: any(named: 'args'))).thenAnswer((_) async {
+        await browser._rpc('hotRestart');
+        return vm.Success();
+      });
+      browser.calls.clear();
+      await fixture.workflow.reloadClients();
+      expect(browser.calls, _reloadCalls);
+    });
+  });
+
+  test('keeps stylesheets the catch-up could not deliver for the next stylesheet reload', () async {
+    await _withWorkflow(null, (fixture) async {
+      fixture.workflow.clients.callTimeout = const Duration(milliseconds: 100);
+      final hanging = await fixture.connectBrowser('hanging');
+      final respond = Completer<void>();
+      hanging.beforeRpc = (method) async {
+        if (method == 'reloadSources') await respond.future;
+      };
+
+      await fixture.workflow.reloadClients().timeout(const Duration(seconds: 5));
+      final connection = fixture.workflow.clients.getConnection('hanging')!;
+      expect(await connection.reloadStylesheets(['main.css']), isNull, reason: 'The browser is skipped.');
+
+      // The browser responds again, but every attempt to deliver the stylesheet fails.
+      const stylesheetCall = 'ext.jaspr.reload_stylesheets';
+      hanging.failingRpc = stylesheetCall;
+      hanging.beforeRpc = null;
+      hanging.calls.clear();
+      respond.complete();
+      while (hanging.calls.where((call) => call == stylesheetCall).length < 5) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      // The catch-up ends after the pause that follows the last attempt.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      hanging.failingRpc = null;
+      expect(await connection.reloadStylesheets(['other.css']), isNotNull);
+      verify(
+        () => hanging.service.callServiceExtension(
+          stylesheetCall,
+          args: {
+            'urls': jsonEncode(['main.css', 'other.css']),
+          },
+        ),
+      ).called(1);
+    });
+  });
+
+  test('single calls reach a browser and skip it once it stopped responding', () async {
+    await _withWorkflow(null, (fixture) async {
+      fixture.workflow.clients.callTimeout = const Duration(milliseconds: 100);
+      final browser = await fixture.connectBrowser('browser');
+      final connection = fixture.workflow.clients.getConnection('browser')!;
+
+      expect(await connection.restart(), isNotNull);
+      expect(await connection.reassemble(), isNotNull);
+      expect(await connection.reloadHtml('/about'), isNotNull);
+      expect(browser.calls, ['hotRestart', 'ext.jaspr.reassemble', _reloadHtmlCall]);
+
+      final respond = Completer<void>();
+      browser.beforeRpc = (method) async {
+        if (method == 'reloadSources') await respond.future;
+      };
+      await fixture.workflow.reloadClients().timeout(const Duration(seconds: 5));
+      browser.calls.clear();
+      expect(await connection.restart(), isNull);
+      expect(await connection.reassemble(), isNull);
+      expect(await connection.reloadHtml('/about'), isNull);
+      expect(browser.calls, isEmpty);
+
+      respond.complete();
+      await pumpEventQueue();
+    });
+  });
+
   // A background tab throttled by the browser still answers, but may take
   // longer than the timeout for every call.
   test('catches up a browser that responds slower than the timeout', () async {
@@ -560,6 +672,33 @@ void main() {
       expect(browser.calls, [_refreshCall]);
     });
   });
+}
+
+/// Connects a browser that still owes a restart: it missed the restart while
+/// it didn't respond, and the catch-up failed.
+Future<_Browser> _connectBrowserOwingRestart(_WorkflowFixture fixture) async {
+  fixture.workflow.clients.callTimeout = const Duration(milliseconds: 100);
+  final browser = await fixture.connectBrowser('hanging');
+  final respond = Completer<void>();
+  browser.beforeRpc = (method) async {
+    if (method == 'reloadSources') await respond.future;
+  };
+  await fixture.workflow.reloadClients().timeout(const Duration(seconds: 5));
+  await fixture.workflow.restartClients(incremental: true).timeout(const Duration(seconds: 5));
+
+  browser.failingRpc = 'hotRestart';
+  browser.calls.clear();
+  respond.complete();
+  await pumpEventQueue();
+  expect(browser.calls, _restartCalls);
+  await expectLater(
+    fixture.io.stdout.queue,
+    emitsWithTimeout(emitsThrough(contains('Catching up failed for client hanging'))),
+  );
+
+  browser.beforeRpc = null;
+  browser.calls.clear();
+  return browser;
 }
 
 /// Runs [test] against a `jaspr serve` workflow started with the

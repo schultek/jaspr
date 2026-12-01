@@ -144,8 +144,12 @@ class ClientConnection {
     onResponsive: () => unawaited(_catchUp()),
   );
 
-  /// The update this client missed while it didn't respond.
+  /// The update this client missed while it didn't respond,
+  /// or that couldn't be applied since.
   ClientUpdate? _missedUpdate;
+
+  /// Whether the update that was applied last found no browser tab to update.
+  bool _foundNoTab = false;
 
   /// Whether this client is applying what it missed while it didn't respond.
   bool _isCatchingUp = false;
@@ -255,16 +259,26 @@ class ClientConnection {
       return false;
     }
 
-    // Include an update that the catch-up couldn't apply.
+    // Include an update that an earlier attempt couldn't apply.
+    final owed = _missedUpdate;
     _markMissed(update);
     final pending = _missedUpdate!;
     _missedUpdate = null;
 
-    final succeeded = await _apply(pending, _guarded);
-    // A refresh that timed out still reloads the page once it gets through,
-    // so there is nothing left to catch up on.
-    if (_callGuard.isUnresponsive && pending != .refresh) {
-      _markMissed(pending);
+    var succeeded = false;
+    _foundNoTab = false;
+    try {
+      succeeded = await _apply(pending, _guarded);
+    } finally {
+      if (_callGuard.isUnresponsive) {
+        // A refresh that timed out still reloads the page once it gets
+        // through, so there is nothing left to catch up on.
+        if (pending != .refresh) _markMissed(pending);
+      } else if (!succeeded && owed != null && !_foundNoTab) {
+        // The earlier update is still owed, so the next update includes it
+        // again. Without a tab it isn't: the next tab loads the current build.
+        _markMissed(owed);
+      }
     }
     return succeeded;
   }
@@ -377,6 +391,7 @@ class ClientConnection {
   }
 
   void _logNoTab() {
+    _foundNoTab = true;
     manager.workflow.logger.write(
       'Skipped the update, no browser tab is connected.',
       tag: Tag.client,
