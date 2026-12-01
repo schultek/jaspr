@@ -33,6 +33,10 @@ const List<String> _restartCalls = [
   'hotRestart',
 ];
 
+/// The extension of the Jaspr client that reloads the page.
+/// Used unless DWDS can reload the page itself, as it does when it debugs Chrome.
+const String _refreshCall = 'ext.jaspr.reload_page';
+
 void main() {
   for (final mode in JasprMode.values) {
     for (final (auto, shortcut, failingRpc, baseCalls) in [
@@ -84,7 +88,7 @@ void main() {
   for (final (action, Future<void> Function(DevWorkflow) runUpdate, firstRpc, expectedCalls) in [
     ('reload', (DevWorkflow w) => w.reloadClients(), 'getVM', _reloadCalls),
     ('restart', (DevWorkflow w) => w.restartClients(incremental: true), 'hotRestart', _restartCalls),
-    ('refresh', (DevWorkflow w) => w.refreshClients(), 'fullReload', ['fullReload']),
+    ('refresh', (DevWorkflow w) => w.refreshClients(), _refreshCall, [_refreshCall]),
   ]) {
     test('$action tolerates browsers connecting and disconnecting during an update', () async {
       await _withWorkflow(null, (fixture) async {
@@ -134,7 +138,7 @@ void main() {
   for (final (action, Future<void> Function(DevWorkflow) runUpdate, hangingRpc, expectedCalls) in [
     ('reload', (DevWorkflow w) => w.reloadClients(), 'reloadSources', _reloadCalls),
     ('restart', (DevWorkflow w) => w.restartClients(incremental: true), 'hotRestart', _restartCalls),
-    ('refresh', (DevWorkflow w) => w.refreshClients(), 'fullReload', ['fullReload']),
+    ('refresh', (DevWorkflow w) => w.refreshClients(), _refreshCall, [_refreshCall]),
   ]) {
     test('$action skips a browser that stops responding', () async {
       await _withWorkflow(null, (fixture) async {
@@ -215,7 +219,7 @@ void main() {
   for (final (action, Future<void> Function(DevWorkflow) runUpdate, expectedCalls) in [
     ('reload', (DevWorkflow w) => w.reloadClients(), [..._reloadCalls, _reloadHtmlCall]),
     ('restart', (DevWorkflow w) => w.restartClients(), [..._restartCalls, _reloadHtmlCall]),
-    ('refresh', (DevWorkflow w) => w.refreshClients(), ['fullReload']),
+    ('refresh', (DevWorkflow w) => w.refreshClients(), [_refreshCall]),
   ]) {
     test('$action waits for the server to reload before updating browsers', () async {
       await _withWorkflow(null, mode: JasprMode.server, (fixture) async {
@@ -320,6 +324,52 @@ void main() {
         fixture.io.stdout.queue,
         emitsWithTimeout(emitsThrough(allOf(contains('Hot reload failed for client browser'), contains('WARNING')))),
       );
+    });
+  });
+
+  /// Lets DWDS announce to the client of [browser] that it registered [service].
+  Future<void> registerService(_Browser browser, String service) async {
+    browser.loggingSocket.add(
+      jsonEncode({
+        'jsonrpc': '2.0',
+        'method': 'streamNotify',
+        'params': {
+          'streamId': 'Service',
+          'event': {
+            'type': 'Event',
+            'kind': 'ServiceRegistered',
+            'timestamp': 0,
+            'service': service,
+            'method': 's0.$service',
+            'alias': 'DWDS',
+          },
+        },
+      }),
+    );
+    await pumpEventQueue();
+  }
+
+  test('refresh reloads the page through DWDS when it debugs Chrome', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = await fixture.connectBrowser('browser');
+      // Only registered when DWDS debugs Chrome.
+      await registerService(browser, 'fullReload');
+      await registerService(browser, 'ext.dwds.reload');
+
+      await fixture.workflow.refreshClients();
+      expect(browser.calls, ['s0.fullReload']);
+    });
+  });
+
+  test('refresh lets the app reload its page when DWDS cannot', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = await fixture.connectBrowser('browser');
+      // Without Chrome debugging, DWDS registers this service as well,
+      // but only answers it with "Reload not implemented".
+      await registerService(browser, 'ext.dwds.reload');
+
+      await fixture.workflow.refreshClients();
+      expect(browser.calls, [_refreshCall]);
     });
   });
 }
