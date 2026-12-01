@@ -255,14 +255,26 @@ class FakeStdin extends Stream<List<int>> implements io.Stdin {
   /// [lineMode] is enabled.
   bool windowsTerminalModes = false;
 
+  /// Emulates a device that isn't a terminal although [hasTerminal] says so,
+  /// such as `/dev/null`. Its terminal modes can neither be read nor set.
+  bool terminalModesUnsupported = false;
+
   bool _echoMode = true;
   bool _lineMode = true;
 
   @override
-  bool get echoMode => _echoMode;
+  bool get echoMode {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error getting terminal echo mode');
+    }
+    return _echoMode;
+  }
 
   @override
   set echoMode(bool value) {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error setting terminal echo mode');
+    }
     if (windowsTerminalModes && value && !_lineMode) {
       throw const io.StdinException('Error setting terminal echo mode');
     }
@@ -273,10 +285,18 @@ class FakeStdin extends Stream<List<int>> implements io.Stdin {
   bool echoNewlineMode = false;
 
   @override
-  bool get lineMode => _lineMode;
+  bool get lineMode {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error getting terminal line mode');
+    }
+    return _lineMode;
+  }
 
   @override
   set lineMode(bool value) {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error setting terminal line mode');
+    }
     if (windowsTerminalModes && !value && _echoMode) {
       throw const io.StdinException('Error setting terminal line mode');
     }

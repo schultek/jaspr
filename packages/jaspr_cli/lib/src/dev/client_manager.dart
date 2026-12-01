@@ -260,7 +260,7 @@ class ClientConnection {
     final pending = _missedUpdate!;
     _missedUpdate = null;
 
-    final succeeded = await _apply(pending, _callGuard.run);
+    final succeeded = await _apply(pending, _guarded);
     // A refresh that timed out still reloads the page once it gets through,
     // so there is nothing left to catch up on.
     if (_callGuard.isUnresponsive && pending != .refresh) {
@@ -301,7 +301,7 @@ class ClientConnection {
         update = _missedUpdate;
         if (update != null) {
           _missedUpdate = null;
-          if (!await _apply(update, _unguarded)) break;
+          if (!await _apply(update, _skipWithoutTab)) break;
           update = null;
           continue;
         }
@@ -329,7 +329,7 @@ class ClientConnection {
     }
   }
 
-  static Future<T?> _unguarded<T>(Future<T?> Function() call) => call();
+  Future<T?> _guarded<T>(Future<T?> Function() call) => _skipWithoutTab(() => _callGuard.run(call));
 
   /// Runs the calls of [update] through [run] and returns whether it succeeded.
   Future<bool> _apply(ClientUpdate update, Future<T?> Function<T>(Future<T?> Function() call) run) async {
@@ -354,12 +354,34 @@ class ClientConnection {
     return true;
   }
 
-  Future<vm.Response?> restart() => _callGuard.run(_restart);
+  Future<vm.Response?> restart() => _skipWithoutTab(() => _callGuard.run(_restart));
 
   Future<vm.Response?> _restart() async {
     final restartMethod = _registeredMethodsForService['hotRestart'] ?? 'hotRestart';
     final response = await vmService?.callServiceExtension(restartMethod);
     return response;
+  }
+
+  /// Runs [update] and returns `null` if no browser tab is left to update.
+  ///
+  /// DWDS keeps the debug connection after the last tab of this client was
+  /// closed. The next tab loads the current build.
+  Future<T?> _skipWithoutTab<T>(Future<T?> Function() update) async {
+    try {
+      return await update();
+    } on vm.RPCError catch (error) {
+      if (!error.message.contains('No clients available')) rethrow;
+      _logNoTab();
+      return null;
+    }
+  }
+
+  void _logNoTab() {
+    manager.workflow.logger.write(
+      'Skipped the update, no browser tab is connected.',
+      tag: Tag.client,
+      level: Level.verbose,
+    );
   }
 
   /// Performs a hot reload and returns whether it succeeded.
@@ -376,11 +398,7 @@ class ClientConnection {
 
     final isolateId = (await vmService.getVM()).isolates?.firstOrNull?.id;
     if (isolateId == null) {
-      manager.workflow.logger.write(
-        'Tried to perform hot reload but no isolate was found.',
-        tag: Tag.client,
-        level: Level.warning,
-      );
+      _logNoTab();
       return false;
     }
 
@@ -461,8 +479,12 @@ class ClientConnection {
   }
 
   Future<vm.Response?> _refreshPage() async {
-    final reloadMethod =
-        _registeredMethodsForService['fullReload'] ?? _registeredMethodsForService['ext.dwds.reload'] ?? 'fullReload';
+    // DWDS only reloads the page itself when it debugs Chrome, where it
+    // registers the `fullReload` service. Otherwise the app reloads its own
+    // page. DWDS also registers `ext.dwds.reload` then, but only answers it
+    // with "Reload not implemented", which the caller would wait for until
+    // it times out.
+    final reloadMethod = _registeredMethodsForService['fullReload'] ?? 'ext.jaspr.reload_page';
     try {
       final response = await vmService?.callServiceExtension(reloadMethod);
       return response;

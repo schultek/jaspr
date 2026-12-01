@@ -18,6 +18,8 @@ void main() {
     bool? clickDefaultPrevented;
 
     setUp(() {
+      // Other browser tests can be navigating the same tab's history.
+      mockPlatform();
       clickDefaultPrevented = null;
       final listener = ((web.Event event) {
         clickDefaultPrevented = event.defaultPrevented;
@@ -54,6 +56,10 @@ void main() {
       return tester.dispatchEvent(find.tag('a'), web.MouseEvent('click', init));
     }
 
+    Future<void> dispatchPlainClick(ClientTester tester) {
+      return tester.dispatchEvent(find.tag('a'), web.Event('click', web.EventInit(bubbles: true, cancelable: true)));
+    }
+
     void expectHandledByRouter() {
       expect(find.text('a'), findsOneComponent);
       expect(clickDefaultPrevented, isTrue);
@@ -71,6 +77,22 @@ void main() {
       await clickLink(tester, web.MouseEventInit());
 
       expectHandledByRouter();
+    });
+
+    testClient('should navigate on a click dispatched as a plain Event', (tester) async {
+      pumpLink(tester);
+
+      await dispatchPlainClick(tester);
+
+      expectHandledByRouter();
+    });
+
+    testClient('should leave a plain Event click on a download link to the browser', (tester) async {
+      pumpLink(tester, attributes: {'download': ''});
+
+      await dispatchPlainClick(tester);
+
+      expectLeftToBrowser();
     });
 
     for (final (name, init) in [
