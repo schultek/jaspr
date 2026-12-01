@@ -27,6 +27,42 @@ void main() {
       );
     });
 
+    test('debug documents vary on the reload header and only reloads render the body alone', () async {
+      for (final reload in [null, 'false', 'true']) {
+        final result = await renderComponent(
+          p([.text('Hello')]),
+          request: Request('GET', Uri.http('localhost', '/'), headers: {'x-jaspr-reload': ?reload}),
+        );
+        expect(result.headers['vary'], ['X-Jaspr-Reload']);
+        expect(
+          result.body,
+          decodedMatches(
+            reload == 'true'
+                ? '<body><p>Hello</p></body>'
+                : '<!DOCTYPE html>\n<html><head></head><body><p>Hello</p></body></html>\n',
+          ),
+        );
+      }
+    });
+
+    test('preserves existing Vary fields when enabling hot reload', () async {
+      for (final (vary, expected) in [
+        ('Accept-Language', ['Accept-Language', 'X-Jaspr-Reload']),
+        ('Accept-Encoding, x-jaspr-reload', ['Accept-Encoding, x-jaspr-reload']),
+        ('*', ['*']),
+      ]) {
+        final result = await renderComponent(
+          Builder(
+            builder: (context) {
+              context.setHeader('Vary', vary);
+              return p([]);
+            },
+          ),
+        );
+        expect(result.headers['Vary'], expected);
+      }
+    });
+
     test('renders document component', () async {
       final result = await renderComponent(
         Document(

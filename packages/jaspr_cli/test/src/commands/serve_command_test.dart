@@ -5,6 +5,7 @@ import 'package:build_daemon/data/build_request.dart';
 import 'package:build_daemon/data/build_status.dart';
 import 'package:build_daemon/data/build_target_request.dart';
 import 'package:jaspr_cli/src/command_runner.dart';
+import 'package:jaspr_cli/src/commands/serve_command.dart';
 import 'package:jaspr_cli/src/project.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
@@ -368,6 +369,49 @@ void main() {
 
         expect(io.stdin.lineMode, isTrue);
         expect(io.stdin.echoMode, isTrue);
+      });
+    });
+
+    test('keeps serving when stdin is a device without terminal modes', () async {
+      await io.runZoned(() async {
+        // `hasTerminal` is also true for other character devices, such as
+        // /dev/null when the command runs without a terminal.
+        io.stdin.hasTerminalOverride = true;
+        io.stdin.terminalModesUnsupported = true;
+        io.setupFakeProject('myapp', mode: 'client');
+        io.stubDartSDK();
+
+        final buildDaemon = io.setupFakeBuildDaemon(verifyArgs: buildRunnerDartArgs);
+
+        Object? serveError;
+        var serveFinished = false;
+        final serveResult = runner
+            .run(['serve', '--verbose'])
+            .then<void>(
+              (_) => serveFinished = true,
+              onError: (Object error) {
+                serveError = error;
+                serveFinished = true;
+              },
+            );
+
+        await expectLater(
+          io.stdout.queue,
+          emitsWithTimeout(emitsThrough('[BUILDER] Starting initial build...')),
+        );
+        await io.runInitialBuild(buildDaemon);
+        await expectLater(
+          io.stdout.queue,
+          emitsWithTimeout(emitsThrough('[LOG] Serving at http://localhost:8080')),
+        );
+        await pumpEventQueue();
+
+        expect(serveError, isNull);
+        expect(serveFinished, isFalse, reason: 'The key shortcuts are skipped, the server keeps running.');
+
+        await (runner.commands['serve']! as ServeCommand).stop();
+        await serveResult;
+        expect(serveError, isNull);
       });
     });
 
