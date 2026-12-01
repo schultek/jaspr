@@ -422,12 +422,12 @@ class DomRenderFragment extends DomRenderObject
     );
   }
 
-  void removeChildren(DomRenderObject parent) {
+  void removeChildren(MultiChildDomRenderObject parent) {
     assert(parent == this.parent, 'Cannot remove fragment from a different parent.');
     assert(isAttached, 'Cannot remove fragment that is not attached to a parent.');
 
     if (kVerboseMode) {
-      print('Remove fragment $node from ${(parent as MultiChildDomRenderObject).attachTargetNode}');
+      print('Remove fragment $node from ${parent.attachTargetNode}');
     }
 
     final firstNode = firstChildNode;
@@ -445,7 +445,7 @@ class DomRenderFragment extends DomRenderObject
       final prevNode = currentNode != firstNode ? currentNode.previousSibling : null;
 
       assert(
-        currentNode.parentNode == (parent as MultiChildDomRenderObject).attachTargetNode,
+        currentNode.parentNode == parent.attachTargetNode,
         'Fragment child must be a child of the parent.',
       );
 
