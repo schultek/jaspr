@@ -162,6 +162,29 @@ void main() {
       expect(_scriptSources(response), ['/main.client.dart.js']);
     });
 
+    testServer('adds the client script after the head elements of a document', (tester) async {
+      tester.pumpComponent(Document(title: 'Page', body: div([text('Content')])));
+
+      final response = await tester.request('/');
+
+      expect(
+        response.body,
+        '<!DOCTYPE html>\n'
+        '<html>\n'
+        '  <head>\n'
+        '    <base href="/"/>\n'
+        '    <meta charset="utf-8"/>\n'
+        '    <!--\$-->\n'
+        '    <title>Page</title>\n'
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>\n'
+        '    <!--/-->\n'
+        '    <script src="main.client.dart.js" defer></script>\n'
+        '  </head>\n'
+        '  <body><div>Content</div></body>\n'
+        '</html>\n',
+      );
+    });
+
     testServer('keeps an explicit client script and its attributes', (tester) async {
       tester.pumpComponent(
         Document(
@@ -179,6 +202,35 @@ void main() {
       final scriptTag = response.document!.head!.querySelectorAll('script').single;
       expect(scriptTag.attributes['src'], 'http://test.server/app/./main.client.dart.js?v=1');
       expect(scriptTag.attributes.containsKey('async'), isTrue);
+    });
+
+    testServer('adds the entrypoint when the only matching script is a nomodule fallback', (tester) async {
+      tester.pumpComponent(
+        Document(
+          head: [
+            script(src: '/main.client.dart.js', attributes: {'noModule': ''}),
+          ],
+          body: p([]),
+        ),
+      );
+
+      final response = await tester.request('/');
+      expect(_scriptSources(response, 'head script[nomodule]'), ['/main.client.dart.js']);
+      expect(_scriptSources(response, 'head script[defer]:not([nomodule])'), ['main.client.dart.js']);
+    });
+
+    testServer('keeps a matching module script even when it has nomodule', (tester) async {
+      tester.pumpComponent(
+        Document(
+          head: [
+            script(src: '/main.client.dart.js', attributes: {'type': 'Module', 'nomodule': ''}),
+          ],
+          body: p([]),
+        ),
+      );
+
+      final response = await tester.request('/');
+      expect(_scriptSources(response), ['/main.client.dart.js']);
     });
 
     testServer('adds the entrypoint alongside scripts from a different directory or origin', (tester) async {
@@ -378,6 +430,30 @@ void main() {
         '<!--@app1-->\n'
         '<div data-app="1"></div>\n'
         '<!--/@app1-->\n',
+      );
+    });
+
+    test('adds the client script inside the head of a template document', () async {
+      const files = {
+        'index.template.html':
+            '<!DOCTYPE html><html><head><title>Template</title></head><body><div id="app"></div></body></html>',
+      };
+      final binding = ServerAppBinding((
+        url: '/',
+        basePath: '/',
+        headers: .empty(),
+      ), loadFile: (name) async => files[name]);
+      addTearDown(binding.detachRootComponent);
+      binding.initializeOptions(Jaspr.options);
+      binding.attachRootComponent(Document.template(attachTo: '#app', child: App1()));
+
+      expect(
+        utf8.decode(await binding.render()),
+        '<!DOCTYPE html>\n'
+        '<html>\n'
+        '  <head><title>Template</title><script src="/main.clients.dart.js" defer></script></head>\n'
+        '  <body><div id="app"><!--@app1--><div data-app="1"></div><!--/@app1--></div></body>\n'
+        '</html>\n',
       );
     });
 

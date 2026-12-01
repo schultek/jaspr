@@ -46,13 +46,17 @@ final class ClientScriptAdapter extends HeadScopeAdapter {
 /// Whether [object] or one of its descendants is a script that loads [url].
 ///
 /// A relative `src` is resolved against [baseUri], and its query is ignored.
-/// Scripts that the browser never runs are not counted, which are those in a `<noscript>`
-/// or in a `<template>` that doesn't declare a shadow root.
+/// Skips legacy `nomodule` fallbacks and scripts inside `<noscript>` or ordinary templates.
 bool _loadsScript(MarkupRenderObject object, Uri url, Uri baseUri) {
   if (object is MarkupRenderText) return false;
   if (object case MarkupRenderElement(:final tag, :final attributes)) {
-    if (tag == 'script') {
-      final src = attributes?['src']?.trim();
+    if (tag.toLowerCase() == 'script' && attributes != null) {
+      final scriptAttributes = {for (final entry in attributes.entries) entry.key.toLowerCase(): entry.value};
+      // Module-capable browsers skip classic nomodule scripts but still run module scripts.
+      if (scriptAttributes.containsKey('nomodule') && scriptAttributes['type']?.toLowerCase() != 'module') {
+        return false;
+      }
+      final src = scriptAttributes['src']?.trim();
       final uri = src == null || src.isEmpty ? null : Uri.tryParse(src);
       if (uri == null) return false;
       final target = baseUri.resolveUri(uri);
