@@ -91,7 +91,10 @@ void _render(_RenderMessage message) async {
 class _RenderMessage {
   final SetupFunction setup;
   final RequestLike request;
+
+  /// The absolute URL of the requested page, which [request] only has relative to its base path.
   final Uri requestedUri;
+
   final bool standalone;
   final SendPort sendPort;
 

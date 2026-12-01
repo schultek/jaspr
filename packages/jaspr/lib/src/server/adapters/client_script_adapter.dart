@@ -13,6 +13,11 @@ final class ClientScriptAdapter extends HeadScopeAdapter {
   ClientScriptAdapter(this.clientId, this.documentUri);
 
   final String clientId;
+
+  /// The URL of the rendered document, as requested by the browser.
+  ///
+  /// Script sources resolve against it, or against the URL of a `<base>` element relative to it,
+  /// to find a script that already loads the entrypoint.
   final Uri documentUri;
 
   @override

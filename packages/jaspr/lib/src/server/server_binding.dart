@@ -26,6 +26,10 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   final RequestLike request;
   final FileLoader _fileLoader;
+
+  /// The absolute URL of the requested page, which [request] only has relative to its [basePath].
+  ///
+  /// When it isn't given, such as in tests, [ClientScriptAdapter] gets [currentUrl] instead.
   final Uri? _requestedUri;
 
   @override

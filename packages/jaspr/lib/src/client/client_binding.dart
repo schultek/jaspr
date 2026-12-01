@@ -185,6 +185,11 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
     return null;
   }
 
+  /// Reloads the stylesheet of [oldLink] by inserting a new link with a fresh version after it.
+  ///
+  /// [oldLink] is removed once the new stylesheet loads, so the page isn't left unstyled meanwhile.
+  /// A failed load is retried up to [retries] times, keeping [oldLink] if they all fail.
+  /// The returned future completes either way and never with an error.
   Future<void> _reloadStylesheet(web.Element oldLink, {int retries = 5}) {
     final completer = Completer<void>();
     // Keep the link as it was written and only set its version,
@@ -234,6 +239,7 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
     return completer.future;
   }
 
+  /// The most recently requested page reload, which the next one waits for.
   Future<void> _lastPageReload = Future.value();
 
   /// Reloads the page with its current server-rendered content.
@@ -248,6 +254,10 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
   /// The path and query of the current page, which identify its server-rendered content.
   static String get _pageLocation => web.window.location.pathname + web.window.location.search;
 
+  /// Fetches the current page from the server and reloads the app with its body.
+  ///
+  /// Skips the reload if the page is no longer at [path], when one is given,
+  /// or if it navigates while the page is fetched.
   Future<void> _fetchAndReloadPage(String? path) async {
     // The page can navigate to another path while this reload waits for earlier ones.
     if (path != null && path != web.window.location.pathname) return;
