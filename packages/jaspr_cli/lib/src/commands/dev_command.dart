@@ -389,10 +389,14 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       return;
     }
 
-    final originalLineMode = stdin.lineMode;
-    final originalEchoMode = stdin.echoMode;
+    final bool originalLineMode;
+    final bool originalEchoMode;
 
     try {
+      // Reading the modes also fails if stdin is a device that isn't a
+      // terminal, such as /dev/null, which `hasTerminal` reports as one.
+      originalLineMode = stdin.lineMode;
+      originalEchoMode = stdin.echoMode;
       stdin.echoMode = false;
       stdin.lineMode = false;
     } catch (_) {

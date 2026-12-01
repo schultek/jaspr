@@ -1,5 +1,6 @@
 ## Unreleased 0.24.0-beta.3
 
+- Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Server-rendered pages now load the configured client script even when they contain no `@client` components.
   This restores custom client entrypoint code on those pages and enables HTML/CSS hot reload there.
   - The script is now added after the elements from `Document.head()` instead of before them, and resolves against a `<base href>` set with `Document.head()` or in a template.
@@ -12,6 +13,10 @@
   - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
   - Applied event handlers no longer fire more than once on elements inside nested views.
   - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
+- Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
+- Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.
+- Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
 
 ## 0.24.0-beta.2
 

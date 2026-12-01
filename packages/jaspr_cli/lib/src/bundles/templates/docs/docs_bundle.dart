@@ -62,7 +62,7 @@ final docsBundle = MasonBundle.fromJson(<String, dynamic>{
     },
     {
       "path": "pubspec.yaml",
-      "data": "bmFtZToge3tuYW1lfX0KZGVzY3JpcHRpb246IHt7ZGVzY3JpcHRpb259fQp2ZXJzaW9uOiAwLjAuMQoKZW52aXJvbm1lbnQ6CiAgc2RrOiBeMy4xMC4wCgpkZXBlbmRlbmNpZXM6CiAgamFzcHI6IF57e2phc3ByQ29yZVZlcnNpb259fQogIGphc3ByX2NvbnRlbnQ6IF57e2phc3ByQ29udGVudFZlcnNpb259fQogIGphc3ByX3JvdXRlcjogXnt7amFzcHJSb3V0ZXJWZXJzaW9ufX0KCmRldl9kZXBlbmRlbmNpZXM6CiAgYnVpbGRfcnVubmVyOiBeMi4xNS4xCiAgYnVpbGRfd2ViX2NvbXBpbGVyczogXjQuOC4xMgogIGphc3ByX2J1aWxkZXI6IF57e2phc3ByQnVpbGRlclZlcnNpb259fQogIGxpbnRzOiBeNi4wLjAKCmphc3ByOgogIG1vZGU6IHN0YXRpYwo=",
+      "data": "bmFtZToge3tuYW1lfX0KZGVzY3JpcHRpb246IHt7ZGVzY3JpcHRpb259fQp2ZXJzaW9uOiAwLjAuMQoKZW52aXJvbm1lbnQ6CiAgc2RrOiBeMy4xMy4wCgpkZXBlbmRlbmNpZXM6CiAgamFzcHI6IF57e2phc3ByQ29yZVZlcnNpb259fQogIGphc3ByX2NvbnRlbnQ6IF57e2phc3ByQ29udGVudFZlcnNpb259fQogIGphc3ByX3JvdXRlcjogXnt7amFzcHJSb3V0ZXJWZXJzaW9ufX0KCmRldl9kZXBlbmRlbmNpZXM6CiAgYnVpbGRfcnVubmVyOiBeMi4xNS4xCiAgYnVpbGRfd2ViX2NvbXBpbGVyczogXjQuOC4xMgogIGphc3ByX2J1aWxkZXI6IF57e2phc3ByQnVpbGRlclZlcnNpb259fQogIGxpbnRzOiBeNi4wLjAKCmphc3ByOgogIG1vZGU6IHN0YXRpYwo=",
       "type": "text",
     },
     {
@@ -85,6 +85,6 @@ final docsBundle = MasonBundle.fromJson(<String, dynamic>{
   "name": "docs",
   "description": "A documentation site built with Jaspr",
   "version": "0.1.0",
-  "environment": {"mason": ">=0.1.0-dev.52 <0.1.0"},
+  "environment": {"mason": "^0.1.3"},
   "vars": {},
 });
