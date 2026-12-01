@@ -204,34 +204,48 @@ void main() {
       expect(scriptTag.attributes.containsKey('async'), isTrue);
     });
 
-    testServer('adds the entrypoint when the only matching script is a nomodule fallback', (tester) async {
-      tester.pumpComponent(
-        Document(
-          head: [
-            script(src: '/main.client.dart.js', attributes: {'noModule': ''}),
-          ],
-          body: p([]),
-        ),
-      );
+    for (final attributes in [
+      {'type': 'text/plain'},
+      {'type': 'application/json'},
+      {'type': 'importmap'},
+      {'type': 'text/javascript; charset=utf-8'},
+      {'noModule': ''},
+      {'language': 'vbscript'},
+    ]) {
+      testServer('adds the entrypoint alongside an inert matching script with $attributes', (tester) async {
+        tester.pumpComponent(
+          Document(
+            head: [
+              script(src: '/main.client.dart.js', attributes: attributes),
+            ],
+            body: p([]),
+          ),
+        );
 
-      final response = await tester.request('/');
-      expect(_scriptSources(response, 'head script[nomodule]'), ['/main.client.dart.js']);
-      expect(_scriptSources(response, 'head script[defer]:not([nomodule])'), ['main.client.dart.js']);
-    });
+        final response = await tester.request('/');
+        expect(_scriptSources(response, 'head script'), ['/main.client.dart.js', 'main.client.dart.js']);
+      });
+    }
 
-    testServer('keeps a matching module script even when it has nomodule', (tester) async {
-      tester.pumpComponent(
-        Document(
-          head: [
-            script(src: '/main.client.dart.js', attributes: {'type': 'Module', 'nomodule': ''}),
-          ],
-          body: p([]),
-        ),
-      );
+    for (final attributes in [
+      {'type': '  Application/JavaScript  '},
+      {'type': 'Module', 'nomodule': ''},
+      {'language': 'JavaScript'},
+    ]) {
+      testServer('keeps a matching script with $attributes', (tester) async {
+        tester.pumpComponent(
+          Document(
+            head: [
+              script(src: '/main.client.dart.js', attributes: attributes),
+            ],
+            body: p([]),
+          ),
+        );
 
-      final response = await tester.request('/');
-      expect(_scriptSources(response), ['/main.client.dart.js']);
-    });
+        final response = await tester.request('/');
+        expect(_scriptSources(response), ['/main.client.dart.js']);
+      });
+    }
 
     testServer('adds the entrypoint alongside scripts from a different directory or origin', (tester) async {
       tester.pumpComponent(
