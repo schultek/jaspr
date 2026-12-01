@@ -540,11 +540,67 @@ class BuildCommand extends BaseCommand with ProxyHelper {
     if (exitCode == 0) {
       logger.write('Completed building web assets.', tag: Tag.builder, progress: ProgressState.completed);
 
+      _removeBuildFiles(outputDir);
+
       if (includeSourceMaps) {
         _fixSourceMaps(outputDir);
       }
     }
     return exitCode;
+  }
+
+  /// Dependencies that only take part in the build. `$sdk` holds the runtime files of DDC,
+  /// which a release build does not compile with.
+  static const _buildOnlyPackages = [
+    r'$sdk',
+    'analyzer',
+    'build_runner',
+    'build_web_compilers',
+    'dwds',
+    'vm_service',
+  ];
+
+  /// The intermediate files that jaspr_builder generates next to the libraries of a package.
+  static final _builderFile = RegExp(
+    r'(\.(client\.module|styles|codec|imports)|^(clients|styles|codec)\.bundle)\.json$',
+  );
+
+  /// Removes the files from [root] that belong to the build and not to the site.
+  ///
+  /// build_runner adds its own working files and the non-Dart files of every dependency to an
+  /// output directory, and leaves excluding them to the deploy step (dart-lang/build#1618).
+  void _removeBuildFiles(String root) {
+    // Only read by build_runner to update an existing output directory, and
+    // `jaspr build` starts from an empty one.
+    final manifest = File(p.join(root, '.build.manifest'));
+    if (manifest.existsSync()) manifest.deleteSync();
+
+    final dartTool = Directory(p.join(root, '.dart_tool'));
+    if (dartTool.existsSync()) dartTool.deleteSync(recursive: true);
+
+    // Other packages stay, since a site can load their files from `packages/<name>/`.
+    final packages = Directory(p.join(root, 'packages'));
+    if (!packages.existsSync()) return;
+
+    for (final file in packages.listSync(recursive: true).whereType<File>()) {
+      final segments = p.split(p.relative(file.path, from: packages.path));
+      // Dart sources are only in the output with `--include-source-maps`, and the
+      // source maps can refer to them.
+      final isBuildOnly = _buildOnlyPackages.contains(segments.first) && p.extension(file.path) != '.dart';
+      if (isBuildOnly || _builderFile.hasMatch(segments.last)) file.deleteSync();
+    }
+
+    _deleteIfEmpty(packages);
+  }
+
+  /// Deletes [directory] if it contains no files, and returns whether it did.
+  bool _deleteIfEmpty(Directory directory) {
+    var isEmpty = true;
+    for (final entity in directory.listSync()) {
+      if (entity is! Directory || !_deleteIfEmpty(entity)) isEmpty = false;
+    }
+    if (isEmpty) directory.deleteSync();
+    return isEmpty;
   }
 
   void _fixSourceMaps(String root) {
