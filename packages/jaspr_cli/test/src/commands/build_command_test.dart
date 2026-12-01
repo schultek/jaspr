@@ -641,17 +641,25 @@ void main() {
 
         await expectLater(io.stdout.queue, emitsWithTimeout('Building myapp in client rendering mode.'));
 
+        io.fs.file('/root/myapp/web/models/user.dart').createSync(recursive: true);
+
         const siteFiles = [
           'index.html',
           'main.client.dart.js',
+          // No library in web/ that this could be the module of.
+          'data/users.codec.json',
           'packages/codemirror/codemirror.js',
           'packages/myapp/data/styles.json',
+          // A bundle of jaspr_builder is only at the root of a package.
+          'packages/myapp/data/styles.bundle.json',
           // Only in the output with --include-source-maps.
           'packages/vm_service/src/vm_service.dart',
         ];
         const buildFiles = [
           '.build.manifest',
           '.dart_tool/package_config.json',
+          'models/user.codec.json',
+          'models/user.imports.json',
           r'packages/$sdk/dev_compiler/amd/require.js',
           'packages/analyzer/fix_data.yaml',
           'packages/build_runner/src/commands/serve/live_reload_client.js',
@@ -689,6 +697,7 @@ void main() {
         expect(
           entities.whereType<Directory>().map(relative),
           unorderedEquals([
+            'data',
             'packages',
             'packages/codemirror',
             'packages/myapp',
@@ -697,6 +706,51 @@ void main() {
             'packages/vm_service/src',
           ]),
         );
+      });
+    });
+
+    test('keeps the files of build-only packages without managed build options', () async {
+      await io.runZoned(() async {
+        io.setupFakeProject('myapp', mode: 'client');
+        io.stubDartSDK();
+
+        final buildDaemon = io.setupFakeBuildDaemon(verifyArgs: ['--release', '--verbose']);
+        final buildResult = runner.run(['build', '--verbose', '--no-managed-build-options']);
+
+        await expectLater(io.stdout.queue, emitsWithTimeout('Building myapp in client rendering mode.'));
+
+        // What a project gets that sets DDC as the compiler of its release build.
+        const siteFiles = [
+          'index.html',
+          'main.client.dart.js',
+          'main.client.dart.bootstrap.js',
+          'packages/build_web_compilers/src/dev_compiler/dart_sdk.js',
+          'packages/build_web_compilers/src/dev_compiler/require.js',
+          'packages/vm_service/vm_service.ddc.js',
+        ];
+        const buildFiles = [
+          '.build.manifest',
+          '.dart_tool/package_config.json',
+          'packages/myapp/clients.bundle.json',
+          'packages/myapp/components/counter.client.module.json',
+        ];
+
+        await io.runReleaseBuild(
+          buildDaemon,
+          writeOutput: () {
+            for (final file in [...siteFiles, ...buildFiles]) {
+              io.fs.file('/root/myapp/build/jaspr/$file').createSync(recursive: true);
+            }
+          },
+        );
+
+        await expectLater(io.stdout.queue, emitsWithTimeout(emitsThrough(contains('Completed building'))));
+        expect(await buildResult, equals(0));
+
+        final output = io.fs.directory('/root/myapp/build/jaspr');
+        final files = output.listSync(recursive: true).whereType<File>();
+
+        expect(files.map((file) => p.relative(file.path, from: output.path)), unorderedEquals(siteFiles));
       });
     });
   });

@@ -549,8 +549,7 @@ class BuildCommand extends BaseCommand with ProxyHelper {
     return exitCode;
   }
 
-  /// Dependencies that only take part in the build. `$sdk` holds the runtime files of DDC,
-  /// which a release build does not compile with.
+  /// Dependencies that only take part in the build.
   static const _buildOnlyPackages = [
     r'$sdk',
     'analyzer',
@@ -560,37 +559,62 @@ class BuildCommand extends BaseCommand with ProxyHelper {
     'vm_service',
   ];
 
-  /// The intermediate files that jaspr_builder generates next to the libraries of a package.
-  static final _builderFile = RegExp(
-    r'(\.(client\.module|styles|codec|imports)|^(clients|styles|codec)\.bundle)\.json$',
-  );
+  /// The intermediate files that jaspr_builder generates next to the libraries in `lib/`.
+  ///
+  /// It reads every file in `lib/` with one of these names as its own, so the build
+  /// fails if a package has another file named like this.
+  static final _libraryModule = RegExp(r'\.(client\.module|styles|codec|imports)\.json$');
+
+  /// The intermediate files that jaspr_builder generates once per package, directly in `lib/`.
+  static const _packageBundles = ['clients.bundle.json', 'styles.bundle.json', 'codec.bundle.json'];
+
+  /// The intermediate files that jaspr_builder also generates for libraries outside of `lib/`.
+  static final _webModule = RegExp(r'\.(codec|imports)\.json$');
 
   /// Removes the files from [root] that belong to the build and not to the site.
   ///
   /// build_runner adds its own working files and the non-Dart files of every dependency to an
   /// output directory, and leaves excluding them to the deploy step (dart-lang/build#1618).
   void _removeBuildFiles(String root) {
+    final output = Directory(root).absolute;
+
     // Only read by build_runner to update an existing output directory, and
     // `jaspr build` starts from an empty one.
-    final manifest = File(p.join(root, '.build.manifest'));
+    final manifest = File(p.join(output.path, '.build.manifest'));
     if (manifest.existsSync()) manifest.deleteSync();
 
-    final dartTool = Directory(p.join(root, '.dart_tool'));
+    final dartTool = Directory(p.join(output.path, '.dart_tool'));
     if (dartTool.existsSync()) dartTool.deleteSync(recursive: true);
 
-    // Other packages stay, since a site can load their files from `packages/<name>/`.
-    final packages = Directory(p.join(root, 'packages'));
-    if (!packages.existsSync()) return;
-
-    for (final file in packages.listSync(recursive: true).whereType<File>()) {
-      final segments = p.split(p.relative(file.path, from: packages.path));
-      // Dart sources are only in the output with `--include-source-maps`, and the
-      // source maps can refer to them.
-      final isBuildOnly = _buildOnlyPackages.contains(segments.first) && p.extension(file.path) != '.dart';
-      if (isBuildOnly || _builderFile.hasMatch(segments.last)) file.deleteSync();
+    for (final file in output.listSync(recursive: true).whereType<File>()) {
+      if (_isBuildFile(p.relative(file.path, from: output.path))) file.deleteSync();
     }
 
-    _deleteIfEmpty(packages);
+    for (final directory in output.listSync().whereType<Directory>()) {
+      _deleteIfEmpty(directory);
+    }
+  }
+
+  /// Whether the file at [path] in the web output is there for the build and not for the site.
+  bool _isBuildFile(String path) {
+    final segments = p.split(path);
+
+    // Other packages stay, since a site can load their files from `packages/<name>/`.
+    if (segments case ['packages', final package, _, ...]) {
+      // Without managed build options the project chooses the compiler. DDC loads its runtime
+      // from build_web_compilers, and compiles each package to files in `packages/<name>/`.
+      //
+      // Dart sources are only in the output with `--include-source-maps`, and the
+      // source maps can refer to them.
+      final isBuildOnly = managedBuildOptions && _buildOnlyPackages.contains(package) && p.extension(path) != '.dart';
+      final isBundle = segments.length == 3 && _packageBundles.contains(segments.last);
+      return isBuildOnly || isBundle || _libraryModule.hasMatch(path);
+    }
+
+    // build_runner keeps this name for the module of the library, so with the library
+    // in `web/` the file is not one of the project's own.
+    final library = File(p.join('web', path.replaceFirst(_webModule, '.dart'))).absolute;
+    return _webModule.hasMatch(path) && library.existsSync();
   }
 
   /// Deletes [directory] if it contains no files, and returns whether it did.
