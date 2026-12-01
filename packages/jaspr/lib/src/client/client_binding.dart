@@ -58,6 +58,12 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
         }
         return ServiceExtensionResponse.result('{}');
       });
+      registerExtension('ext.jaspr.reload_page', (method, parameters) async {
+        // Respond first. Once the page is gone, the caller would wait for the
+        // response until it times out.
+        Timer(const Duration(milliseconds: 100), () => web.window.location.reload());
+        return ServiceExtensionResponse.result('{}');
+      });
       return true;
     }());
   }
