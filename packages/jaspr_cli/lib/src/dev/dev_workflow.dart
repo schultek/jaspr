@@ -6,6 +6,7 @@ import 'package:build_daemon/data/build_status.dart' as daemon;
 import 'package:dwds/data/build_result.dart';
 import 'package:dwds/dwds.dart';
 import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_proxy/shelf_proxy.dart';
@@ -36,6 +37,10 @@ class DevWorkflow {
   Dwds _dwds;
   bool _useDwdsWebSocketConnection;
   final ToolConfiguration _toolConfiguration;
+
+  /// How DWDS is set up to talk to the browser.
+  @visibleForTesting
+  DebugSettings get debugSettings => _toolConfiguration.debugSettings;
   final AssetReader _assetReader;
 
   final ExpressionCompilerService? ddcService;
@@ -436,6 +441,13 @@ class DevWorkflow {
     final debugSettings = DebugSettings(
       enableDebugExtension: enableDebugging,
       enableDebugging: enableDebugging,
+      // With server-sent events, DWDS keeps the connection of a browser tab
+      // for 3000 days after the tab is gone, and relies on the next page load
+      // to take it over. That only works for the first tab that is closed.
+      // Every tab that is closed afterwards still counts as a client, so each
+      // hot reload waits for its response until it times out. A web socket is
+      // closed together with its tab.
+      useSseForInjectedClient: false,
       ddsConfiguration: DartDevelopmentServiceConfiguration(
         enable: true,
         serveDevTools: true,

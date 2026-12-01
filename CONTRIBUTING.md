@@ -30,7 +30,7 @@ Then you are welcome to open a PR with a fix.
 
 ### 1. Cloning and setup
 
-Make sure that you are at least on **Dart SDK version 3.8.0**.
+The workspace requires Dart SDK version 3.13.0 or greater.
 
 Clone the project with the following command:
 
