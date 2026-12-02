@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:async/async.dart';
 import 'package:build_daemon/data/server_log.dart' as s;
 import 'package:io/ansi.dart';
 import 'package:jaspr_cli/src/logging.dart';
 import 'package:test/test.dart';
+
+import 'src/fakes/fake_io.dart' show FakeStdin;
 
 void main() {
   group('Tag', () {
@@ -297,11 +300,14 @@ void main() {
       );
     });
 
-    test('chooseOne chooses option with arrow keys and Enter', () async {
+    test('chooseOne chooses an option and restores Windows console modes', () async {
+      final input = FakeStdin()
+        ..hasTerminalOverride = true
+        ..windowsTerminalModes = true;
       await IOOverrides.runZoned(
         () async {
           // Simulate: Down Arrow (27, 91, 66), then Enter (10)
-          termStdin.addBytes([27, 91, 66, 10]);
+          input.addBytes([27, 91, 66, 10]);
 
           final choice = await logger.chooseOne(
             'Select color',
@@ -309,6 +315,42 @@ void main() {
           );
 
           expect(choice, equals('Green')); // Second option selected
+          expect(input.lineMode, isTrue);
+          expect(input.echoMode, isTrue);
+        },
+        stdout: () => termStdout,
+        stdin: () => input,
+      );
+    });
+
+    test('takeRemainingInput hands off bytes left over from a prompt', () async {
+      await IOOverrides.runZoned(
+        () async {
+          termStdin.addInput('n\nr');
+          expect(await logger.confirm('Continue?'), isFalse);
+
+          final input = StreamQueue(logger.takeRemainingInput());
+          expect(await input.next, equals(utf8.encode('r')));
+
+          termStdin.addBytes(utf8.encode('q'));
+          expect(await input.next, equals(utf8.encode('q')));
+          await input.cancel();
+        },
+        stdout: () => termStdout,
+        stdin: () => termStdin,
+      );
+    });
+
+    test('takeRemainingInput hands off later input after a prompt read everything', () async {
+      await IOOverrides.runZoned(
+        () async {
+          termStdin.addInput('n\n');
+          expect(await logger.confirm('Continue?'), isFalse);
+
+          final input = StreamQueue(logger.takeRemainingInput());
+          termStdin.addBytes(utf8.encode('r'));
+          expect(await input.next, equals(utf8.encode('r')));
+          await input.cancel();
         },
         stdout: () => termStdout,
         stdin: () => termStdin,

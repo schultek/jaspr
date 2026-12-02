@@ -1,6 +1,5 @@
 // ignore_for_file: implementation_imports
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -414,12 +413,11 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
 
     guardResource(restoreTerminal);
 
-    StreamSubscription<List<int>>? sub;
     var inEscape = false;
     var inBracket = false;
     var isHandling = false;
 
-    sub = stdin.listen((bytes) async {
+    final sub = logger.takeRemainingInput().listen((bytes) async {
       for (final byte in bytes) {
         // Handle Ctrl+C (ETX) or Ctrl+D (EOT).
         if (byte == 3 || byte == 4) {
@@ -466,9 +464,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       }
     });
 
-    guardResource(() async {
-      await sub?.cancel();
-    });
+    guardResource(sub.cancel);
   }
 
   bool _isPerformingAction = false;
