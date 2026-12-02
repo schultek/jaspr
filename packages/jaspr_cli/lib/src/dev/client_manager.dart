@@ -27,7 +27,11 @@ class ClientManager {
 
   Stream<Map<String, Object?>> get clientEvents => _clientEvents.stream;
 
-  String? get clientDevToolsUri => _clientConnections.values.firstOrNull?.devToolsUri;
+  /// The DevTools URI of the first connected client that has one.
+  ///
+  /// Clients without one, such as a client whose debugger is still attaching, are skipped.
+  /// This is `null` if no client has a DevTools URI.
+  String? get clientDevToolsUri => _clientConnections.values.map((c) => c.devToolsUri).nonNulls.firstOrNull;
 
   ClientConnection? getConnection(String? appId) {
     if (appId == null) return null;
@@ -64,7 +68,6 @@ class ClientManager {
   StreamSubscription<AppConnection>? _appsSubscription;
 
   void listenTo(Dwds dwds) {
-    _isStopped = false;
     _appsSubscription?.cancel();
     _appsSubscription = dwds.connectedApps.listen((appConnection) {
       final appId = appConnection.request.appId;
@@ -86,11 +89,7 @@ class ClientManager {
     _clientConnections.remove(appId);
   }
 
-  bool _isStopped = false;
-  bool get isStopped => _isStopped;
-
   void stop() {
-    _isStopped = true;
     _appsSubscription?.cancel();
     _appsSubscription = null;
     for (final connection in _clientConnections.values) {
@@ -144,23 +143,19 @@ class ClientConnection {
     final appId = appConnection.request.appId;
 
     try {
-      final debugConnection = _debugConnection = await dwds.debugConnection(appConnection);
-      final debugUri = debugConnection.ddsUri ?? debugConnection.uri;
-      final wsUri = debugUri.startsWith('http') ? '${debugUri.replaceFirst('http', 'ws')}ws' : debugUri;
-      final httpUri = debugUri.startsWith('ws') ? 'http${debugUri.substring(2).replaceAll('/ws', '/')}' : debugUri;
-      final normalizedHttp = httpUri.endsWith('/') ? httpUri : '$httpUri/';
-      devToolsUri = '${normalizedHttp}devtools/?uri=$wsUri';
-      final vmService = _vmServiceClient = await vmServiceConnectUri(debugUri);
-
+      final debugConnection = await dwds.debugConnection(appConnection);
       if (_isDisposed) {
-        _vmServiceClient?.dispose();
-        _vmServiceClient = null;
+        await debugConnection.close();
         return;
       }
+      _debugConnection = debugConnection;
 
+      // Listen before connecting to the VM service, which can fail,
+      // so the connection is still removed once the browser disconnects.
       unawaited(
         debugConnection.onDone.then((_) {
-          if (!_isDisposed && !manager.isStopped && !manager.workflow.isShuttingDown) {
+          if (_isDisposed) return;
+          if (!manager.workflow.isShuttingDown) {
             sendEvent('client.log', {'appId': appId, 'log': 'Lost connection to device.'});
             sendEvent('client.stop', {'appId': appId});
           }
@@ -168,6 +163,15 @@ class ClientConnection {
           manager._removeConnection(appId);
         }),
       );
+
+      // DDS serves DevTools, see `serveDevTools` in `DevWorkflow.start`.
+      devToolsUri = debugConnection.devToolsUri;
+      final vmService = await vmServiceConnectUri(debugConnection.ddsUri ?? debugConnection.uri);
+      if (_isDisposed) {
+        await vmService.dispose();
+        return;
+      }
+      _vmServiceClient = vmService;
 
       sendEvent('client.start', {
         'appId': appId,
@@ -182,17 +186,14 @@ class ClientConnection {
       try {
         await vmService.streamListen('Stdout');
       } catch (_) {}
+      if (_isDisposed) return;
 
       try {
         _vmServiceSub = vmService.onServiceEvent.listen(_onServiceEvent);
         await vmService.streamListen('Service');
       } catch (_) {}
 
-      if (_isDisposed) {
-        _vmServiceClient?.dispose();
-        _vmServiceClient = null;
-        return;
-      }
+      if (_isDisposed) return;
 
       _stdOutSub = vmService.onStdoutEvent.listen((log) {
         sendEvent('client.log', {'appId': appId, 'log': utf8.decode(base64.decode(log.bytes!))});
@@ -203,6 +204,7 @@ class ClientConnection {
       // noop
     }
 
+    if (_isDisposed) return;
     _resultSub = manager.workflow.buildResults.listen((r) {
       _handleBuildResult(r, appId);
     });

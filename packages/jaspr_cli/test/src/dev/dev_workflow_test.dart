@@ -38,6 +38,57 @@ const List<String> _restartCalls = [
 const String _refreshCall = 'ext.jaspr.reload_page';
 
 void main() {
+  for (final attachSucceeds in [false, true]) {
+    test('disposing during debugger attachment skips app startup (attach succeeds: $attachSucceeds)', () async {
+      await _withWorkflow(null, (fixture) async {
+        final browser = _Browser('closing');
+        final attaching = Completer<void>();
+        final attached = Completer<DebugConnection>();
+        when(() => fixture.dwds.debugConnection(browser.app)).thenAnswer((_) {
+          attaching.complete();
+          return attached.future;
+        });
+        fixture.apps.add(browser.app);
+        await attaching.future;
+        fixture.workflow.clients.stop();
+        if (attachSucceeds) {
+          attached.complete(browser.debug);
+        } else {
+          attached.completeError(StateError('Debugger disconnected'));
+        }
+        await pumpEventQueue();
+        verifyNever(() => browser.app.runMain());
+        if (attachSucceeds) verify(() => browser.debug.close()).called(1);
+      });
+    });
+  }
+
+  test('disposing while connecting to the VM service skips app startup', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = _Browser('closing');
+      when(() => fixture.dwds.debugConnection(browser.app)).thenAnswer((_) async => browser.debug);
+      final connecting = Completer<void>();
+      final connected = Completer<Socket>();
+      when(() => fixture.io.sockets.connect('localhost', 9000)).thenAnswer((_) {
+        connecting.complete();
+        return connected.future;
+      });
+      fixture.apps.add(browser.app);
+      await connecting.future;
+      fixture.workflow.clients.stop();
+      verify(() => browser.debug.close()).called(1);
+
+      // The VM service connection that finishes after disposal is closed again.
+      final socket = FakeSocket(InternetAddress.loopbackIPv4, 0);
+      final pendingVmServiceSocket = fixture.io.upgradeToReverseWebSocket(socket);
+      connected.complete(socket);
+      final vmServiceSocket = await pendingVmServiceSocket;
+      await vmServiceSocket.drain<void>().timeout(const Duration(seconds: 5));
+      await pumpEventQueue();
+      verifyNever(() => browser.app.runMain());
+    });
+  });
+
   for (final mode in JasprMode.values) {
     for (final (auto, shortcut, failingRpc, baseCalls) in [
       ('reload', null, 'getVM', _reloadCalls),
@@ -472,6 +523,7 @@ class _WorkflowFixture {
     });
     await browser.started.future;
     expect(workflow.clients.getConnection(appId)?.vmService, same(browser.service));
+    expect(workflow.clients.getConnection(appId)?.devToolsUri, _Browser.devToolsUri);
     return browser;
   }
 
@@ -541,6 +593,7 @@ class _Browser {
     when(() => debug.ddsUri).thenReturn('ws://localhost:9000/ws');
     when(() => debug.uri).thenReturn('ws://localhost:9000/ws');
     when(() => debug.port).thenReturn(0);
+    when(() => debug.devToolsUri).thenReturn(devToolsUri);
     when(() => debug.onDone).thenAnswer((_) => done.future);
     when(() => debug.close()).thenAnswer((_) async {
       if (!done.isCompleted) done.complete();
@@ -561,6 +614,8 @@ class _Browser {
       return vm.Success();
     });
   }
+
+  static const devToolsUri = 'http://localhost:9000/devtools/?uri=ws://localhost:9000/ws';
 
   final app = _App();
   final debug = _Debug();
