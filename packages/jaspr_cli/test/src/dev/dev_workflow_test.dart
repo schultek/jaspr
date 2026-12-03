@@ -381,6 +381,40 @@ void main() {
     });
   });
 
+  test('drops a missed update when no browser tab is left for the catch-up', () async {
+    await _withWorkflow(null, (fixture) async {
+      fixture.workflow.clients.callTimeout = const Duration(milliseconds: 100);
+      final browser = await fixture.connectBrowser('hanging');
+      final respond = Completer<void>();
+      browser.beforeRpc = (method) async {
+        if (method == 'reloadSources') await respond.future;
+      };
+      await fixture.workflow.reloadClients().timeout(const Duration(seconds: 5));
+      await fixture.workflow.restartClients(incremental: true).timeout(const Duration(seconds: 5));
+
+      // The tab is closed before the catch-up, but DWDS keeps the debug connection.
+      when(
+        () => browser.service.callServiceExtension('hotRestart', args: any(named: 'args')),
+      ).thenThrow(vm.RPCError('hotRestart', 109, 'Hot restart failed: No clients available.'));
+      browser.beforeRpc = null;
+      respond.complete();
+      await pumpEventQueue();
+      await expectLater(
+        fixture.io.stdout.queue,
+        emitsWithTimeout(emitsThrough(contains('Skipped the update, no browser tab is connected.'))),
+      );
+
+      // The next tab loads the current build, so it only needs the reload.
+      when(() => browser.service.callServiceExtension('hotRestart', args: any(named: 'args'))).thenAnswer((_) async {
+        await browser._rpc('hotRestart');
+        return vm.Success();
+      });
+      browser.calls.clear();
+      await fixture.workflow.reloadClients();
+      expect(browser.calls, _reloadCalls);
+    });
+  });
+
   test('keeps stylesheets the catch-up could not deliver for the next stylesheet reload', () async {
     await _withWorkflow(null, (fixture) async {
       fixture.workflow.clients.callTimeout = const Duration(milliseconds: 100);

@@ -315,6 +315,7 @@ class ClientConnection {
         update = _missedUpdate;
         if (update != null) {
           _missedUpdate = null;
+          _foundNoTab = false;
           if (!await _apply(update, _skipWithoutTab)) break;
           update = null;
           continue;
@@ -335,8 +336,9 @@ class ClientConnection {
       logger.write(stackTrace.toString(), tag: .client, level: .verbose);
     } finally {
       // An update that couldn't be applied stays missed and is included in the
-      // next update, instead of being retried forever.
-      if (update != null) {
+      // next update, instead of being retried forever. Without a tab there is
+      // nothing left to apply: the next tab loads the current build.
+      if (update != null && !_foundNoTab) {
         _markMissed(update);
       }
       _isCatchingUp = false;
