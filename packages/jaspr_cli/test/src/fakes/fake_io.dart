@@ -46,6 +46,7 @@ class FakeIO {
   final FakeStdin stdin;
   final FakeIOSink stdout;
   final FakeIOSink stderr;
+  bool stdoutHasTerminal = false;
 
   int? _exitCode;
   int? get exitCode => _exitCode;
@@ -82,7 +83,7 @@ class FakeIO {
         return socket;
       },
       stdin: () => stdin,
-      stdout: () => FakeStdout(stdout.sink),
+      stdout: () => FakeStdout(stdout.sink, hasTerminal: stdoutHasTerminal),
       stderr: () => FakeStdout(stderr.sink),
       // ignore: sdk_version_since
       exit: (e) {
@@ -157,12 +158,12 @@ class FakeProcess extends Mock implements io.Process {
 class MockProcessRunner extends Mock implements ProcessRunner {}
 
 class FakeStdout implements io.Stdout {
-  FakeStdout(this.sink);
+  FakeStdout(this.sink, {this.hasTerminal = false});
 
   final IOSink sink;
 
   @override
-  bool get hasTerminal => false;
+  final bool hasTerminal;
 
   @override
   io.IOSink get nonBlocking => sink;
@@ -171,10 +172,10 @@ class FakeStdout implements io.Stdout {
   bool get supportsAnsiEscapes => false;
 
   @override
-  int get terminalColumns => throw io.StdoutException('terminalColumns not supported');
+  int get terminalColumns => hasTerminal ? 80 : throw io.StdoutException('terminalColumns not supported');
 
   @override
-  int get terminalLines => throw io.StdoutException('terminalLines not supported');
+  int get terminalLines => hasTerminal ? 24 : throw io.StdoutException('terminalLines not supported');
 
   @override
   Encoding get encoding => sink.encoding;
