@@ -4,9 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:http_parser/http_parser.dart';
 import 'package:meta/meta.dart';
-// ignore: implementation_imports
-import 'package:shelf/src/headers.dart';
 
 import '../../jaspr.dart';
 import 'adapters/document_structure_helper.dart';
@@ -30,7 +29,23 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   /// The headers of the [request], looked up without regard to case.
   @internal
-  late final Headers headers = Headers.from(request.headers);
+  late final Map<String, List<String>> headersAll = UnmodifiableMapView(
+    CaseInsensitiveMap.fromEntries(
+      request.headers.entries
+          .where((header) => header.value.isNotEmpty)
+          .map((header) => MapEntry(header.key, List<String>.unmodifiable(header.value))),
+    ),
+  );
+
+  /// The request headers with repeated values joined by commas,
+  /// or by semicolons for the `Cookie` header.
+  @internal
+  late final Map<String, String> headers = UnmodifiableMapView(
+    CaseInsensitiveMap.fromEntries([
+      for (final MapEntry(:key, :value) in headersAll.entries)
+        MapEntry(key, value.join(key.toLowerCase() == HttpHeaders.cookieHeader ? '; ' : ',')),
+    ]),
+  );
 
   @override
   bool get isClient => false;
@@ -43,7 +58,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   /// Unmodifiable view of the cookies sent with the [request].
   late final Map<String, String> cookies = () {
-    if (headers[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
+    if (headersAll[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
       return UnmodifiableMapView({
         for (final cookie in cookies.map((cookie) => Cookie.fromSetCookieValue(cookie.trim())))
           cookie.name: cookie.value,
@@ -99,7 +114,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     if (kDebugMode && document != null) {
       const reloadHeader = 'X-Jaspr-Reload';
       _varyOn(reloadHeader);
-      if (headers.singleValues[reloadHeader] == 'true') {
+      if (headersAll[reloadHeader] case ['true']) {
         return utf8.encode(document.body.renderToHtml());
       }
     }

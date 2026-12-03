@@ -24,11 +24,15 @@ void main() {
     const headers = {
       'Accept': ['text/html', 'application/json'],
       'X-Custom': ['one'],
-      'Cookie': ['a=1; b=2'],
+      'Cookie': ['a=1; b=2', 'c=3'],
     };
 
     test('joins repeated values in context.headers.', () async {
       expect(await renderWith(headers, reading((c) => c.headers['accept']!)), 'text/html,application/json');
+    });
+
+    test('joins repeated cookie values with semicolons in context.headers.', () async {
+      expect(await renderWith(headers, reading((c) => c.headers['cookie']!)), 'a=1; b=2; c=3');
     });
 
     test('looks up context.headers case-insensitively.', () async {
@@ -42,8 +46,40 @@ void main() {
       );
     });
 
+    test('keeps a read-only snapshot of the header map and its lists.', () {
+      final values = ['one', 'two'];
+      final source = {'X-Custom': values};
+      final binding = ServerAppBinding((url: '/', basePath: '/', headers: source), loadFile: (_) async => null);
+      final headersAll = binding.headersAll;
+
+      source.clear();
+      values.clear();
+      expect(headersAll['x-custom'], ['one', 'two']);
+      expect(binding.headers['x-custom'], 'one,two');
+      expect(() => headersAll.clear(), throwsUnsupportedError);
+      expect(() => headersAll['x-custom']!.clear(), throwsUnsupportedError);
+      expect(() => binding.headers.clear(), throwsUnsupportedError);
+    });
+
+    test('skips empty lists and keeps the last nonempty entry for each header name.', () {
+      final source = {
+        'Accept': ['first'],
+        'ACCEPT': ['last'],
+        'accept': <String>[],
+        'Missing': <String>[],
+        'Empty': [''],
+      };
+      final binding = ServerAppBinding((url: '/', basePath: '/', headers: source), loadFile: (_) async => null);
+      expect(binding.headersAll['accept'], ['last']);
+      expect(binding.headers.containsKey('missing'), isFalse);
+      expect(binding.headers['empty'], '');
+    });
+
     test('parses context.cookies from the cookie header.', () async {
-      expect(await renderWith(headers, reading((c) => c.cookies.entries.join(','))), 'MapEntry(a: 1),MapEntry(b: 2)');
+      expect(
+        await renderWith(headers, reading((c) => c.cookies.entries.join(','))),
+        'MapEntry(a: 1),MapEntry(b: 2),MapEntry(c: 3)',
+      );
     });
 
     test('has no cookies without a cookie header.', () async {
