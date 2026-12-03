@@ -57,6 +57,11 @@ abstract class Logger {
   Future<bool> confirm(String message, {bool defaultValue = false, String? hint});
   Future<T> chooseOne<T>(String message, {required List<T> choices, String Function(T)? display});
 
+  /// Hands off unread input after the last interactive prompt.
+  ///
+  /// Call this at most once. Prompts can't read input afterwards.
+  Stream<List<int>> takeRemainingInput() => stdin;
+
   // Persistent footer methods
   void setFooter(List<String> lines);
   void clearFooter();
@@ -101,9 +106,21 @@ class _Logger extends Logger {
 
   late final _Progress _progress = _Progress(this);
 
-  StreamQueue<List<int>> get _queue => _stdinQueue ??= StreamQueue(stdin);
-  StreamQueue<List<int>>? _stdinQueue;
+  late final _queue = StreamQueue(stdin);
   final List<int> _byteBuffer = [];
+
+  @override
+  Stream<List<int>> takeRemainingInput() {
+    final rest = _queue.rest;
+    if (_byteBuffer.isEmpty) return rest;
+
+    // A shortcut can arrive in the same stdin chunk as the prompt's newline.
+    final buffered = List.of(_byteBuffer, growable: false);
+    _byteBuffer.clear();
+    final controller = StreamController<List<int>>()..add(buffered);
+    unawaited(controller.addStream(rest).whenComplete(controller.close));
+    return controller.stream;
+  }
 
   Future<int> _readByte() async {
     if (_byteBuffer.isEmpty) {
@@ -370,8 +387,8 @@ class _Logger extends Logger {
     final originalLineMode = stdin.lineMode;
     final originalEchoMode = stdin.echoMode;
     try {
-      stdin.lineMode = false;
       stdin.echoMode = false;
+      stdin.lineMode = false;
 
       while (true) {
         final bytes = await _readByte();

@@ -306,6 +306,30 @@ void main() {
       });
     });
 
+    test('handles buffered shortcuts after the missing builder dependency prompt', () async {
+      await io.runZoned(() async {
+        io.stdin.hasTerminalOverride = true;
+        io.stdoutHasTerminal = true;
+        io.setupFakeProject('myapp');
+        final pubspec = io.fs.file('pubspec.yaml');
+        pubspec.writeAsStringSync(pubspec.readAsStringSync().replaceFirst(RegExp(r'  jaspr_builder: .*\n'), ''));
+        io.stubDartSDK();
+        final buildDaemon = io.setupFakeBuildDaemon();
+
+        io.stdin.addBytes(utf8.encode('n\r\nr'));
+        final serve = runner.run(['serve', '--verbose']);
+        await expectLater(
+          io.stdout.queue,
+          emitsWithTimeout(emitsThrough(contains('Missing dependency on jaspr_builder'))),
+        );
+        await expectLater(io.stdout.queue, emitsWithTimeout(emitsThrough(contains('Starting initial build...'))));
+        await io.runInitialBuild(buildDaemon);
+        await expectLater(io.stdout.queue, emitsWithTimeout(emitsThrough(contains('Reload complete.'))));
+        io.stdin.addBytes(utf8.encode('q'));
+        expect(await serve, 0);
+      });
+    });
+
     test('handles keyboard shortcuts with Windows terminal mode constraints', () async {
       await io.runZoned(() async {
         io.stdin.hasTerminalOverride = true;
