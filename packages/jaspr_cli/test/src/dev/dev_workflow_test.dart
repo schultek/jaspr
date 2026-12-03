@@ -89,6 +89,50 @@ void main() {
     });
   });
 
+  test('uses the DevTools URI from the second client while the first debugger is attaching', () async {
+    await _withWorkflow(null, (fixture) async {
+      final first = _Browser('first');
+      final attaching = Completer<void>();
+      final attached = Completer<DebugConnection>();
+      when(() => fixture.dwds.debugConnection(first.app)).thenAnswer((_) {
+        attaching.complete();
+        return attached.future;
+      });
+      fixture.apps.add(first.app);
+      await attaching.future;
+
+      try {
+        await fixture.connectBrowser('second');
+        expect(fixture.workflow.clients.getConnection('first')!.devToolsUri, isNull);
+        expect(fixture.workflow.clientDevToolsUri, _Browser.devToolsUri);
+      } finally {
+        fixture.workflow.clients.stop();
+        attached.complete(first.debug);
+        await pumpEventQueue();
+      }
+    });
+  });
+
+  test('reconnects the same app ID after VM service setup fails and the browser disconnects', () async {
+    await _withWorkflow(null, (fixture) async {
+      final browser = _Browser('reconnecting');
+      when(() => fixture.dwds.debugConnection(browser.app)).thenAnswer((_) async => browser.debug);
+      // Deliver the error after the HTTP client starts waiting for the socket.
+      when(() => fixture.io.sockets.connect('localhost', 9000)).thenAnswer(
+        (_) => Future<Socket>(() => throw const SocketException('VM service unavailable')),
+      );
+      fixture.apps.add(browser.app);
+      await browser.started.future;
+      verify(() => fixture.io.sockets.connect('localhost', 9000)).called(1);
+      expect(fixture.workflow.clients.getConnection('reconnecting'), isNotNull);
+
+      await browser.disconnect();
+      expect(fixture.workflow.clients.getConnection('reconnecting'), isNull);
+      final reconnected = await fixture.connectBrowser('reconnecting');
+      verify(() => fixture.dwds.debugConnection(reconnected.app)).called(1);
+    });
+  });
+
   for (final mode in JasprMode.values) {
     for (final (auto, shortcut, failingRpc, baseCalls) in [
       ('reload', null, 'getVM', _reloadCalls),
@@ -590,8 +634,8 @@ class _Browser {
     when(() => app.request).thenReturn(ConnectRequest(appId: appId, instanceId: appId, entrypointPath: 'main.dart'));
     when(() => app.runMain()).thenAnswer((_) => started.complete());
     when(() => debug.vmService).thenReturn(service);
-    when(() => debug.ddsUri).thenReturn('ws://localhost:9000/ws');
-    when(() => debug.uri).thenReturn('ws://localhost:9000/ws');
+    when(() => debug.ddsUri).thenReturn(_vmServiceUri);
+    when(() => debug.uri).thenReturn(_vmServiceUri);
     when(() => debug.port).thenReturn(0);
     when(() => debug.devToolsUri).thenReturn(devToolsUri);
     when(() => debug.onDone).thenAnswer((_) => done.future);
@@ -615,7 +659,10 @@ class _Browser {
     });
   }
 
-  static const devToolsUri = 'http://localhost:9000/devtools/?uri=ws://localhost:9000/ws';
+  static const _vmServiceUri = 'ws://localhost:9000/ws';
+
+  // The encoded query value lets the tests detect a client that rebuilds the DDS link.
+  static final devToolsUri = Uri.http('localhost:9000', '/devtools/', {'uri': _vmServiceUri}).toString();
 
   final app = _App();
   final debug = _Debug();
