@@ -71,7 +71,8 @@ extension FakeBuildDaemonIO on FakeIO {
     );
   }
 
-  Future<void> runReleaseBuild(FakeBuildDaemon buildDaemon) async {
+  /// [writeOutput] stands in for build_runner writing the output directory during the build.
+  Future<void> runReleaseBuild(FakeBuildDaemon buildDaemon, {void Function()? writeOutput}) async {
     await expectLater(
       this.stdout.queue,
       emitsInOrderWithTimeout([
@@ -87,6 +88,8 @@ extension FakeBuildDaemonIO on FakeIO {
         isA<BuildRequest>(),
       ]),
     );
+
+    writeOutput?.call();
 
     buildDaemon.sendMessage(
       BuildResults((b) {

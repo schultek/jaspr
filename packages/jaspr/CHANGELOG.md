@@ -12,6 +12,7 @@
 - Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
 - Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.
 - Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
+- Fixed `jaspr build` leaving files of the build in its output, where a static host or the built server published them with the site. It now removes `.build.manifest`, `.dart_tool/`, the assets in `packages/` of dependencies that are only used during the build (`analyzer`, `build_runner`, `build_web_compilers`, `dwds`, `vm_service` and `$sdk`) and the intermediate `.json` files of `jaspr_builder`.
 
 ## 0.24.0-beta.2
 
