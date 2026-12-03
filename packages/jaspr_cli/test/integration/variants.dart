@@ -84,6 +84,7 @@ extension on RenderingMode {
   Set<String> get resources => {};
   Set<(String, Matcher)> get outputs => {
     ('main.client.dart.js', fileExists),
+    ('.build.manifest', isNot(fileExists)),
     if (this == RenderingMode.client) ('main.css', fileExists),
   };
 }

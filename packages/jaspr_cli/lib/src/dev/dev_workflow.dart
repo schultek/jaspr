@@ -6,6 +6,7 @@ import 'package:build_daemon/data/build_status.dart' as daemon;
 import 'package:dwds/data/build_result.dart';
 import 'package:dwds/dwds.dart';
 import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_proxy/shelf_proxy.dart';
@@ -18,6 +19,7 @@ import 'client_manager.dart';
 import 'client_runner.dart';
 import 'css_runner.dart';
 import 'flutter_runner.dart';
+import 'reloaded_sources.dart';
 import 'server_runner.dart';
 import 'util.dart';
 
@@ -35,10 +37,16 @@ class DevWorkflow {
   Dwds _dwds;
   bool _useDwdsWebSocketConnection;
   final ToolConfiguration _toolConfiguration;
+
+  /// How DWDS is set up to talk to the browser.
+  @visibleForTesting
+  DebugSettings get debugSettings => _toolConfiguration.debugSettings;
   final AssetReader _assetReader;
 
   final ExpressionCompilerService? ddcService;
   final Logger logger;
+
+  final ReloadedSources _reloadedSources;
 
   late final ClientManager clients;
   late final ChromeRunner chrome;
@@ -90,6 +98,7 @@ class DevWorkflow {
     required this._useDwdsWebSocketConnection,
     required this._toolConfiguration,
     required this._assetReader,
+    required this._reloadedSources,
     required this.logger,
     this.ddcService,
   }) {
@@ -140,31 +149,38 @@ class DevWorkflow {
         .listen(null);
   }
 
+  /// Hot reloads all connected clients, then reloads any changed stylesheets.
   Future<void> reloadClients() async {
+    final deliveredSources = _reloadedSources.snapshot();
     flutter?.reload();
     final cssFuture = css.reload();
     await server?.reload();
 
-    for (final clientConnection in clients.connections) {
-      await clientConnection.performHotReload();
+    var allReloaded = true;
+    await clients.forEachConnection('Hot reload', (clientConnection) async {
+      if (!await clientConnection.performHotReload()) {
+        allReloaded = false;
+        // Skip reassemble and html reload if client hot-reload fails.
+        return;
+      }
       await clientConnection.reassemble();
       if (project.requireMode != JasprMode.client) {
         await clientConnection.reloadHtml();
       }
+    });
+    if (allReloaded) {
+      _reloadedSources.removeDelivered(deliveredSources);
     }
 
-    final changedCssFiles = await cssFuture;
-    if (changedCssFiles.isNotEmpty) {
-      for (final clientConnection in clients.connections) {
-        await clientConnection.reloadStylesheets(changedCssFiles);
-      }
-      for (final file in changedCssFiles) {
-        logger.write('Reloaded $file', tag: Tag.css);
-      }
-    }
+    await _reloadStylesheets(cssFuture);
   }
 
+  /// Hot restarts all connected clients, then reloads any changed stylesheets.
+  ///
+  /// If [incremental] is `true`, the Flutter and CSS runners are only
+  /// reloaded instead of fully restarted.
   Future<void> restartClients({bool incremental = false}) async {
+    final deliveredSources = _reloadedSources.snapshot();
     final Future<List<String>> cssFuture;
     if (incremental) {
       flutter?.reload();
@@ -176,25 +192,27 @@ class DevWorkflow {
 
     await server?.reload();
 
-    for (final clientConnection in clients.connections) {
-      await clientConnection.restart();
+    var allRestarted = true;
+    await clients.forEachConnection('Hot restart', (clientConnection) async {
+      if (await clientConnection.restart() == null) {
+        allRestarted = false;
+        // Skip html reload if client restart fails.
+        return;
+      }
       if (project.requireMode != JasprMode.client) {
         await clientConnection.reloadHtml();
       }
+    });
+    if (allRestarted) {
+      _reloadedSources.removeDelivered(deliveredSources);
     }
 
-    final changedCssFiles = await cssFuture;
-    if (changedCssFiles.isNotEmpty) {
-      for (final clientConnection in clients.connections) {
-        await clientConnection.reloadStylesheets(changedCssFiles);
-      }
-      for (final file in changedCssFiles) {
-        logger.write('Reloaded $file', tag: Tag.css);
-      }
-    }
+    await _reloadStylesheets(cssFuture);
   }
 
+  /// Fully reloads the page in all connected clients.
   Future<void> refreshClients() async {
+    final deliveredSources = _reloadedSources.snapshot();
     flutter?.reload();
     final cssFuture = css.reload();
     await server?.reload();
@@ -205,8 +223,29 @@ class DevWorkflow {
       }
     }
 
-    for (final client in clients.connections) {
-      await client.refreshPage();
+    var allRefreshed = true;
+    await clients.forEachConnection('Refresh', (client) async {
+      if (await client.refreshPage() == null) {
+        allRefreshed = false;
+      }
+    });
+    if (allRefreshed) {
+      _reloadedSources.removeDelivered(deliveredSources);
+    }
+  }
+
+  /// Waits for [cssFuture] and, if any stylesheets changed,
+  /// reloads them in all connected clients.
+  Future<void> _reloadStylesheets(Future<List<String>> cssFuture) async {
+    final changedCssFiles = await cssFuture;
+    if (changedCssFiles.isEmpty) return;
+
+    await clients.forEachConnection(
+      'Stylesheet reload',
+      (clientConnection) => clientConnection.reloadStylesheets(changedCssFiles),
+    );
+    for (final file in changedCssFiles) {
+      logger.write('Reloaded $file', tag: Tag.css);
     }
   }
 
@@ -241,6 +280,7 @@ class DevWorkflow {
     required Project project,
     required Logger logger,
     required void Function(FutureOr<void> Function()) guard,
+    List<String> experiments = const [],
     bool enableDebugging = true,
     bool launchInChrome = false,
     ReloadConfiguration reload = ReloadConfiguration.hotRestart,
@@ -252,22 +292,20 @@ class DevWorkflow {
     }
 
     const target = 'web';
-    final reloadedSources = <Map<String, Object>>[];
+    final reloadedSources = ReloadedSources();
     var pipeline = const Pipeline();
 
     // Only provide relevant build results as a broadcast stream.
     final filteredBuildResults = clientRunner.buildResults.asyncMap<BuildResult>((results) {
       if (moduleFormat == 'ddc') {
-        reloadedSources.clear();
         results.changedAssets?.forEach((uri) {
           if (uri.path.endsWith('.ddc.js')) {
             final libraryId = ddcUriToLibraryId(uri);
-            final reloadedSource = {
+            reloadedSources.add(libraryId, {
               'src': ddcUriToSourceUrl('', target, uri),
               'module': libraryId,
               'libraries': [libraryId],
-            };
-            reloadedSources.add(reloadedSource);
+            });
           }
         });
       }
@@ -312,6 +350,16 @@ class DevWorkflow {
       }
     });
 
+    // Also stop waiting when the build daemon goes away before the initial
+    // build completes. The listener that propagates `clientRunner.done` to the
+    // workflow is only installed after this wait.
+    clientRunner.done.then((_) {
+      if (!initialBuildCompleter.isCompleted) {
+        aborted = true;
+        initialBuildCompleter.completeError(Object());
+      }
+    });
+
     clientRunner.startBuild();
 
     final BuildResult initialResult;
@@ -326,6 +374,9 @@ class DevWorkflow {
       timer.cancel();
       await initialBuildSub.cancel();
     }
+
+    // The initial page load already contains everything the initial build produced.
+    reloadedSources.clear();
 
     if (initialResult.status == BuildStatus.failed) {
       logger.write(
@@ -342,6 +393,7 @@ class DevWorkflow {
     final css = await CssRunner.watch(
       project: project,
       logger: logger,
+      experiments: experiments,
     );
 
     var cascade = Cascade();
@@ -356,7 +408,7 @@ class DevWorkflow {
     final buildSettings = BuildSettings(
       canaryFeatures: moduleFormat == 'ddc',
       isFlutterApp: false,
-      experiments: [],
+      experiments: experiments,
     );
 
     final reloadedSourcesUri = Uri.parse('/reloaded_sources.json');
@@ -389,6 +441,13 @@ class DevWorkflow {
     final debugSettings = DebugSettings(
       enableDebugExtension: enableDebugging,
       enableDebugging: enableDebugging,
+      // With server-sent events, DWDS keeps the connection of a browser tab
+      // for 3000 days after the tab is gone, and relies on the next page load
+      // to take it over. That only works for the first tab that is closed.
+      // Every tab that is closed afterwards still counts as a client, so each
+      // hot reload waits for its response until it times out. A web socket is
+      // closed together with its tab.
+      useSseForInjectedClient: false,
       ddsConfiguration: DartDevelopmentServiceConfiguration(
         enable: true,
         serveDevTools: true,
@@ -420,7 +479,10 @@ class DevWorkflow {
     if (moduleFormat == 'ddc') {
       cascade = cascade.add((Request req) {
         if (req.url.path == 'reloaded_sources.json') {
-          return Response.ok(jsonEncode(reloadedSources), headers: {'content-type': 'application/json'});
+          return Response.ok(
+            jsonEncode(reloadedSources.toJson()),
+            headers: {'content-type': 'application/json'},
+          );
         }
         return Response.notFound('');
       });
@@ -450,6 +512,7 @@ class DevWorkflow {
       useDwdsWebSocketConnection: useDwdsWebSocketConnection,
       toolConfiguration: toolConfiguration,
       assetReader: assetReader,
+      reloadedSources: reloadedSources,
       ddcService: ddcService,
       logger: logger,
     );

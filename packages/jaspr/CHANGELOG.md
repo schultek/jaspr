@@ -1,8 +1,64 @@
-## Unreleased 0.24.0-beta.1
+## Unreleased 0.24.0-beta.3
 
-- Fixed issue with hot-reload in client mode.
 - `RequestLike` is exported from `package:jaspr/server.dart`, and its `headers` are a `Map<String, List<String>>`
   instead of shelf's internal `Headers` class.
+- Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
+- Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
+- Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
+- Fixed `Component.apply` above a `SlottedChildView` conflicting with the components rendered in its slots:
+  - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
+  - Applied event handlers no longer fire more than once on elements inside nested views.
+  - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
+- Fixed `jaspr serve` crashing after the prompt to add `jaspr_builder`, and `jaspr create` crashing when selecting an option on Windows.
+- Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
+- Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.
+- Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
+- Fixed `jaspr build` leaving files of the build in its output, where a static host or the built server published them with the site. It now removes `.build.manifest`, `.dart_tool/`, the assets in `packages/` of dependencies that are only used during the build (`analyzer`, `build_runner`, `build_web_compilers`, `dwds`, `vm_service` and `$sdk`) and the intermediate `.json` files of `jaspr_builder`.
+
+## 0.24.0-beta.2
+
+- **Breaking**: Changed `open` on `dialog()` and `details()` to `bool?`. When it is not set, the browser controls the attribute, which fixes a rebuild closing a dialog opened with `showModal()` or `show()` and a `details` element the user opened. Pass `open: false` to keep the element closed.
+
+- **Breaking**: Usages of `Component.apply` are now tracked across server-client boundaries and encoded on affected client component markers and elements. 
+  - Using `Component.apply` on the server to wrap a client component now properly affects child components on the client after hydration.
+  - Using `Component.apply` on the client to wrap a server component now properly applies properties to affected dom elements.
+
+### Fixes
+
+- Fixed `Component.apply` not applying to server-rendered components inside `@client` components on the client, and fixed applied properties not being removed from slotted child elements when toggled off.
+  - Applied properties and classes are now tracked and cleanly removed on toggle-off without clearing the child element's own properties.
+  - Slotted child views reset applied parameters and event listeners on reload before re-hydration.
+- Fixed a server built with `dart build cli` on Linux with Dart 3.14 or later not finding its `web` directory and failing with "Could not resolve project directory containing pubspec.yaml" when no `pubspec.yaml` is above it. Since Dart 3.14 such a bundle keeps the snapshot in `lib/libdartaot<name>.so`, which `Platform.script` points at.
+- Fixed `jaspr serve` with Flutter embedding or plugins failing on Flutter 3.50, which moved the precompiled DDC SDK to `kernel/ddc/canary` and `kernel/ddc/stable`.
+- Fixed `jaspr build` and `jaspr serve` stopping a build daemon that another Jaspr process in the same directory started, which left that process serving empty 503 responses.
+- Fixed `jaspr serve` not noticing when its build daemon exits without a shutdown notification. It now stops with an error instead of answering every request with an empty 503.
+- Fixed `jaspr build` writing an invalid `sitemap.xml` when a route contains a character that XML requires to be escaped, such as the `&` in `/terms&conditions`.
+
+## 0.24.0-beta.1
+
+### New Features and Improvements
+
+- Added support for passing a `ComponentMount` function (`Component Function(String)`) to `@decoder` methods (positional or named) to decode custom models with `Component` fields in `@client` components.
+
+- Added `ServerApp.reassemble()` for servers that render Jaspr and reload code themselves.
+  It notifies `ServerApp.onReassemble` listeners, such as the caches in `jaspr_content`.
+
+- With `--skip-server`, `jaspr serve` and `jaspr daemon` run the proxy on `--port` when it is passed, so the server can be started with `JASPR_PROXY_PORT` up front.
+
+### Fixes
+
+- Fixed HTML duplication after hot-reload in client mode.
+- Fixed hot-reload losing changes when a new build starts before the previous reload has finished.
+- Fixed `jaspr serve` blocking all following reloads when a connected browser stops responding (e.g. a phone with the screen turned off).
+
+- Fixed styles hot-reload recompiling all dependencies on every change on Windows.
+- Fixed key shortcuts in `jaspr serve` not working on Windows.
+
+- Fixed a fragment staying in the DOM after it is removed or replaced when its first or last child renders nothing, such as `Component.empty()`.
+- Fixed a `Component.apply` above a `SlottedChildView` not applying to the start and end elements of its `ChildSlot.between` slots.
+
+- `kReleaseMode` is now also true in product builds of the Dart VM, such as `dart compile exe` or `dart build cli`, not only with `-Djaspr.flags.release=true`. A server that embeds Jaspr and is built without `jaspr build` no longer renders in debug mode. This matches what `kDebugMode` was already documented to do.
 
 ## 0.24.0-beta.0
 
@@ -78,6 +134,7 @@
 - Require Dart 3.13 or later.
 - Updated `package:analyzer` requirement to `>=13.3.0 <15.0.0`.
 - Added `@Target` meta annotation to `@client`, `@encoder`, `@decoder`, and `@Import` annotations to indicate where they are allowed to be used.
+- Added `--enable-experiment` to `jaspr build` and `jaspr serve` for Dart language experiments. It is passed on to `build_runner`, the server and the stylesheet generation.
 - Fixed DOM nodes sometimes staying in place after their component is removed, keeping the component's event listeners, which could make handlers fire more than once.
 - Fixed style generation in `standalone` mode when importing web libraries like `package:web` or `dart:js_interop`.
 - Fixed hydration of nullable `@client` parameters that use custom codecs when their value is `null`.

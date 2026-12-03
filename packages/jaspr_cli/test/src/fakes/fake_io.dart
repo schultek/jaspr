@@ -46,6 +46,7 @@ class FakeIO {
   final FakeStdin stdin;
   final FakeIOSink stdout;
   final FakeIOSink stderr;
+  bool stdoutHasTerminal = false;
 
   int? _exitCode;
   int? get exitCode => _exitCode;
@@ -82,7 +83,7 @@ class FakeIO {
         return socket;
       },
       stdin: () => stdin,
-      stdout: () => FakeStdout(stdout.sink),
+      stdout: () => FakeStdout(stdout.sink, hasTerminal: stdoutHasTerminal),
       stderr: () => FakeStdout(stderr.sink),
       // ignore: sdk_version_since
       exit: (e) {
@@ -157,12 +158,12 @@ class FakeProcess extends Mock implements io.Process {
 class MockProcessRunner extends Mock implements ProcessRunner {}
 
 class FakeStdout implements io.Stdout {
-  FakeStdout(this.sink);
+  FakeStdout(this.sink, {this.hasTerminal = false});
 
   final IOSink sink;
 
   @override
-  bool get hasTerminal => false;
+  final bool hasTerminal;
 
   @override
   io.IOSink get nonBlocking => sink;
@@ -171,10 +172,10 @@ class FakeStdout implements io.Stdout {
   bool get supportsAnsiEscapes => false;
 
   @override
-  int get terminalColumns => throw io.StdoutException('terminalColumns not supported');
+  int get terminalColumns => hasTerminal ? 80 : throw io.StdoutException('terminalColumns not supported');
 
   @override
-  int get terminalLines => throw io.StdoutException('terminalLines not supported');
+  int get terminalLines => hasTerminal ? 24 : throw io.StdoutException('terminalLines not supported');
 
   @override
   Encoding get encoding => sink.encoding;
@@ -250,14 +251,58 @@ class FakeStdin extends Stream<List<int>> implements io.Stdin {
     _controller.add(utf8.encode('$line\n'));
   }
 
+  /// Emulates the Windows console, where [lineMode] can only be disabled while
+  /// [echoMode] is disabled, and [echoMode] can only be enabled while
+  /// [lineMode] is enabled.
+  bool windowsTerminalModes = false;
+
+  /// Emulates a device that isn't a terminal although [hasTerminal] says so,
+  /// such as `/dev/null`. Its terminal modes can neither be read nor set.
+  bool terminalModesUnsupported = false;
+
+  bool _echoMode = true;
+  bool _lineMode = true;
+
   @override
-  bool echoMode = true;
+  bool get echoMode {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error getting terminal echo mode');
+    }
+    return _echoMode;
+  }
+
+  @override
+  set echoMode(bool value) {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error setting terminal echo mode');
+    }
+    if (windowsTerminalModes && value && !_lineMode) {
+      throw const io.StdinException('Error setting terminal echo mode');
+    }
+    _echoMode = value;
+  }
 
   @override
   bool echoNewlineMode = false;
 
   @override
-  bool lineMode = true;
+  bool get lineMode {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error getting terminal line mode');
+    }
+    return _lineMode;
+  }
+
+  @override
+  set lineMode(bool value) {
+    if (terminalModesUnsupported) {
+      throw const io.StdinException('Error setting terminal line mode');
+    }
+    if (windowsTerminalModes && !value && _echoMode) {
+      throw const io.StdinException('Error setting terminal line mode');
+    }
+    _lineMode = value;
+  }
 
   void addBytes(List<int> bytes) {
     _controller.add(bytes);
