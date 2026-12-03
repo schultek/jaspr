@@ -1,5 +1,7 @@
 ## Unreleased 0.24.0-beta.3
 
+- **Breaking**: Changed the `ChildSlotRenderObject` constructors to take the view's `SlottedDomRenderObject` first, as a custom `ChildSlot` receives it in `createRenderObject`.
+- Fixed hydration failing with "Null check operator used on a null value." when a `@client` component mounts a server component parameter in a new parent element and the parameter has a nested `@client` component at its root.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
