@@ -1,7 +1,13 @@
 ## Unreleased 0.24.0-beta.3
 
-- `RequestLike` is exported from `package:jaspr/server.dart`, and its `headers` are a `Map<String, List<String>>`
-  instead of shelf's internal `Headers` class.
+- **Breaking**: `ResponseLike`, the result of `renderComponent()`, changed from a record typedef to a class.
+  - Read it through its getters, such as `result.body`, or destructure it with `final ResponseLike(:statusCode, :body, :headers) = result;` instead of a record pattern.
+  - Create one with `ResponseLike(statusCode: 200, body: bytes, headers: {})` instead of a record literal.
+  - Call `result.toShelf()` to convert it to a shelf `Response`.
+- **Breaking**: `RequestLike`, the request a `ServerAppBinding` renders, is now a class exported from `package:jaspr/server.dart`.
+  - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
+  - Its `headers` are a `Map<String, List<String>>` instead of shelf's internal `Headers` class, so lookups are no longer case-insensitive. Use `context.headers` or `context.headersAll` to look up request headers in any case.
+- Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.

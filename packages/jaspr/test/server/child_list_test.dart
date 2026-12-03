@@ -12,11 +12,10 @@ import 'child_list_helpers.dart';
 void main() {
   group('child list', () {
     Future<RenderObjectElement> renderServerApp(Component app) async {
-      final binding = ServerAppBinding((
-        url: '/',
-        basePath: '/',
-        headers: const {},
-      ), loadFile: (_) async => null);
+      final binding = ServerAppBinding(
+        RequestLike(url: '/', basePath: '/', headers: const {}),
+        loadFile: (_) async => null,
+      );
       binding.initializeOptions(ServerOptions());
       binding.attachRootComponent(app);
 

@@ -8,9 +8,15 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:test/test.dart';
 
+/// Creates a binding for a request to `/` with [headers].
+ServerAppBinding bindingWith(Map<String, List<String>> headers) => ServerAppBinding(
+  RequestLike(url: '/', basePath: '/', headers: headers),
+  loadFile: (_) async => null,
+);
+
 /// Renders [app] with a binding over [headers] and returns the body.
 Future<String> renderWith(Map<String, List<String>> headers, Component app) async {
-  final binding = ServerAppBinding((url: '/', basePath: '/', headers: headers), loadFile: (_) async => null);
+  final binding = bindingWith(headers);
   binding.initializeOptions(ServerOptions());
   binding.attachRootComponent(app);
   return utf8.decode(await binding.render(standalone: true)).trim();
@@ -49,7 +55,7 @@ void main() {
     test('keeps a read-only snapshot of the header map and its lists.', () {
       final values = ['one', 'two'];
       final source = {'X-Custom': values};
-      final binding = ServerAppBinding((url: '/', basePath: '/', headers: source), loadFile: (_) async => null);
+      final binding = bindingWith(source);
       final headersAll = binding.headersAll;
 
       source.clear();
@@ -69,7 +75,7 @@ void main() {
         'Missing': <String>[],
         'Empty': [''],
       };
-      final binding = ServerAppBinding((url: '/', basePath: '/', headers: source), loadFile: (_) async => null);
+      final binding = bindingWith(source);
       expect(binding.headersAll['accept'], ['last']);
       expect(binding.headers.containsKey('missing'), isFalse);
       expect(binding.headers['empty'], '');
@@ -88,6 +94,13 @@ void main() {
   });
 
   group('a shelf request', () {
+    test('keeps the mount path separate from the page path and query.', () {
+      final request = Request('GET', Uri.parse('https://example.com/app/page?q=one')).change(path: 'app');
+      final renderRequest = RequestLike.fromShelf(request);
+      expect(renderRequest.basePath, '/app/');
+      expect(renderRequest.url, '/page?q=one');
+    });
+
     test('reaches context.headers through renderComponent.', () async {
       Jaspr.initializeApp();
       final request = Request('GET', Uri.parse('http://localhost/'), headers: {'X-Custom': 'shelf'});

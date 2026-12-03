@@ -20,7 +20,8 @@ There are two main functions that enable this:
 
 - `Handler serveApp(AppHandler handler)` bundles everything jaspr does on the server into a custom shelf handler.
   The handler can then be passed to your backend or server implementation.
-- `String renderComponent(Component app)` directly renders the provided component into an HTML string.
+- `Future<ResponseLike> renderComponent(Component app)` directly renders the provided component and returns
+  the HTTP status code, body bytes, and headers. In a shelf handler, return `(await renderComponent(app)).toShelf()`.
 
 <Warning>
 When using your own backend setup, you can still do `jaspr serve`, however auto-reload won't work
