@@ -1,5 +1,13 @@
 ## Unreleased 0.24.0-beta.3
 
+- **Breaking**: `ResponseLike`, the result of `renderComponent()`, changed from a record typedef to a class.
+  - Read it through its getters, such as `result.body`, or destructure it with `final ResponseLike(:statusCode, :body, :headers) = result;` instead of a record pattern.
+  - Create one with `ResponseLike(statusCode: 200, body: bytes, headers: {})` instead of a record literal.
+  - Call `result.toShelf()` to convert it to a shelf `Response`.
+- **Breaking**: `RequestLike`, the request a `ServerAppBinding` renders, is now a class exported from `package:jaspr/server.dart`.
+  - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
+  - Its `headers` (`Map<String, String>`) and `headersAll` (`Map<String, List<String>>`) are unmodifiable and case-insensitive, matching `context.headers` and `context.headersAll`.
+- Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
 - Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.

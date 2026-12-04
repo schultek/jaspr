@@ -373,11 +373,10 @@ void main() {
 }
 
 Future<String> _render(Component component, {bool standalone = false, Map<String, String> files = const {}}) async {
-  final binding = ServerAppBinding((
-    url: '/',
-    basePath: '/',
-    headers: .empty(),
-  ), loadFile: (name) async => files[name]);
+  final binding = ServerAppBinding(
+    RequestLike(url: '/', basePath: '/', headers: const {}),
+    loadFile: (name) async => files[name],
+  );
   addTearDown(binding.detachRootComponent);
   binding.initializeOptions(const ServerOptions());
   binding.attachRootComponent(component);
