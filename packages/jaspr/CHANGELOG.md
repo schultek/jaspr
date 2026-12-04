@@ -4,6 +4,7 @@
   - Existing components keep their state when a new component has the same filename in another directory.
   - Pages now include the client script whenever a client entrypoint exists, even without `@client` components. Standalone fragments still only include it when they render a `@client` component.
   - **Breaking:** `ClientOptions.clients` is now a function that returns the client registrations. Regenerate `*.client.options.dart` files with `jaspr_builder` if they don't update automatically.
+- Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
