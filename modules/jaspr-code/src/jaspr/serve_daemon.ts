@@ -32,6 +32,56 @@ export class JasprServeDaemon implements vscode.Disposable {
   private randomId: number = 0;
   private runName: string = "";
 
+  private static _activeDaemons: Map<number, JasprServeDaemon> = new Map();
+  public static activeDaemon: JasprServeDaemon | undefined;
+
+  public static getDaemonByProcessId(
+    processId: number
+  ): JasprServeDaemon | undefined {
+    return this._activeDaemons.get(processId);
+  }
+
+  public static getActiveDaemon(): JasprServeDaemon | undefined {
+    // Prefer the daemon owning the currently selected debug session so
+    // multi-project workspaces target the user's active session first.
+    const activeSession = vscode.debug.activeDebugSession;
+    if (activeSession?.configuration?._processId) {
+      const daemon = this.getDaemonByProcessId(
+        activeSession.configuration._processId
+      );
+      if (daemon && daemon.status === "running") {
+        return daemon;
+      }
+    }
+    if (this.activeDaemon && this.activeDaemon.status === "running") {
+      return this.activeDaemon;
+    }
+    for (const daemon of this._activeDaemons.values()) {
+      if (daemon.status === "running") {
+        return daemon;
+      }
+    }
+    return undefined;
+  }
+
+  private nextRequestId: number = 1;
+  private lastReloadTime: number = 0;
+  private lastRestartTime: number = 0;
+  // Reported by `daemon.connected`; used to negotiate CLI capabilities
+  // (e.g. workflow-level reload/restart without `appId` in >= 0.5.0).
+  private protocolVersion: string | undefined;
+  // The CLI registers its `client` domain only after the initial build finishes;
+  // requests triggered earlier are queued until readiness is signaled.
+  private clientDomainReady: boolean = false;
+  private pendingAction:
+    | { fullRestart: boolean; options?: { skipServer?: boolean; skipClientAppId?: string } }
+    | undefined;
+  // Active client `appId`s from `client.debugPort` / `client.stop`, used for
+  // older CLIs (< 0.5.0) that require `appId` and for DAP deduplication.
+  private clientAppIds: Set<string> = new Set();
+  // Maps in-flight JSON-RPC request IDs to method names to surface errors.
+  private pendingRequests: Map<string, string> = new Map();
+
   async start(
     context: vscode.ExtensionContext,
     folder?: vscode.WorkspaceFolder,
@@ -45,6 +95,10 @@ export class JasprServeDaemon implements vscode.Disposable {
     this.folder = folder;
     this.randomId = Math.floor(Math.random() * 1000000);
     this.runName = debugConfiguration?.name ?? "Jaspr";
+
+    JasprServeDaemon.activeDaemon = this;
+    JasprServeDaemon._activeDaemons.set(this.randomId, this);
+    void vscode.commands.executeCommand("setContext", "jaspr:isRunning", true);
 
     this.statusBarItem = await vscode.window.createStatusBarItem(
       vscode.StatusBarAlignment.Left,
@@ -114,6 +168,15 @@ export class JasprServeDaemon implements vscode.Disposable {
         }
       })
     );
+
+    this._disposables.push(
+      vscode.debug.onDidTerminateDebugSession((session) => {
+        const index = this.sessions.indexOf(session);
+        if (index !== -1) {
+          this.sessions.splice(index, 1);
+        }
+      })
+    );
   }
 
   async _startTerminal(context: vscode.ExtensionContext) {
@@ -136,6 +199,15 @@ export class JasprServeDaemon implements vscode.Disposable {
 
             if (data.length === 1 && data.charCodeAt(0) === 3) {
               // Ctrl+C
+              this.stop();
+              return;
+            }
+
+            if (data === "r") {
+              this.reload();
+            } else if (data === "R") {
+              this.restart();
+            } else if (data === "q") {
               this.stop();
             }
           },
@@ -163,6 +235,7 @@ export class JasprServeDaemon implements vscode.Disposable {
     this.process = startJaspr(args, folder ?? "");
     if (!this.process) {
       this.emitter.fire("Failed to start Jaspr process.\r\n");
+      void this.stop();
       return;
     }
     this.process.stdout.setEncoding("utf8");
@@ -198,7 +271,109 @@ export class JasprServeDaemon implements vscode.Disposable {
     });
   }
 
+  public reload(options?: { skipServer?: boolean; skipClientAppId?: string }): void {
+    const now = Date.now();
+    if (now - this.lastReloadTime < 250) {
+      return;
+    }
+    this.lastReloadTime = now;
+    this.triggerReloadOrRestart(false, options);
+  }
+
+  public restart(options?: { skipServer?: boolean; skipClientAppId?: string }): void {
+    const now = Date.now();
+    if (now - this.lastRestartTime < 250) {
+      return;
+    }
+    this.lastRestartTime = now;
+    this.triggerReloadOrRestart(true, options);
+  }
+
+  /**
+   * Protocol 0.5.0+ supports workflow-level `client.restart` without `appId`
+   * (plus `skipServer` / `skipClientAppId` flags). Earlier CLIs require `appId`.
+   */
+  private supportsWorkflowReload(): boolean {
+    if (!this.protocolVersion) {
+      return false;
+    }
+    const parts = this.protocolVersion.split(".").map((p) => parseInt(p, 10));
+    const major = parts[0] || 0;
+    const minor = parts[1] || 0;
+    return major > 0 || minor >= 5;
+  }
+
+  private markClientDomainReady(): void {
+    if (this.clientDomainReady) {
+      return;
+    }
+    this.clientDomainReady = true;
+    const action = this.pendingAction;
+    this.pendingAction = undefined;
+    if (action) {
+      this.triggerReloadOrRestart(action.fullRestart, action.options);
+    }
+  }
+
+  private triggerReloadOrRestart(
+    fullRestart: boolean,
+    options?: { skipServer?: boolean; skipClientAppId?: string }
+  ): void {
+    if (this.status !== "running" || !this.process) {
+      return;
+    }
+    if (!this.clientDomainReady) {
+      if (fullRestart || !this.pendingAction?.fullRestart) {
+        this.pendingAction = { fullRestart, options };
+      }
+      return;
+    }
+    if (this.supportsWorkflowReload()) {
+      this.sendRequest("client.restart", {
+        fullRestart,
+        ...(options?.skipServer ? { skipServer: true } : {}),
+        ...(options?.skipClientAppId
+          ? { skipClientAppId: options.skipClientAppId }
+          : {}),
+      });
+      return;
+    }
+    const targetAppIds = [...this.clientAppIds].filter(
+      (id) => id !== options?.skipClientAppId
+    );
+    if (this.clientAppIds.size === 0) {
+      void vscode.window.showWarningMessage(
+        "Hot reload/restart requires a connected client or a newer version of jaspr_cli."
+      );
+      return;
+    }
+    for (const appId of targetAppIds) {
+      this.sendRequest("client.restart", { appId, fullRestart });
+    }
+  }
+
+  public sendRequest(method: string, params?: any): void {
+    if (this.status !== "running" || !this.process) {
+      return;
+    }
+    const id = `${++this.nextRequestId}`;
+    this.pendingRequests.set(id, method);
+    const request = [{ method, params, id }];
+    this.process.stdin.write(JSON.stringify(request) + "\n");
+  }
+
   async stop(): Promise<void> {
+    if (JasprServeDaemon.activeDaemon === this) {
+      JasprServeDaemon.activeDaemon = undefined;
+    }
+    JasprServeDaemon._activeDaemons.delete(this.randomId);
+    if (JasprServeDaemon._activeDaemons.size === 0) {
+      void vscode.commands.executeCommand("setContext", "jaspr:isRunning", false);
+    }
+    this.pendingAction = undefined;
+    this.clientDomainReady = false;
+    this.clientAppIds.clear();
+    this.pendingRequests.clear();
     this.process?.stdin.write('[{"method":"daemon.shutdown", "id": "0"}]\n');
     this.statusBarCloseItem?.hide();
     const sess = this.sessions;
@@ -250,8 +425,40 @@ export class JasprServeDaemon implements vscode.Disposable {
   }
 
   handleEvent(event: any) {
+    if (event.id !== undefined) {
+      const id = String(event.id);
+      const method = this.pendingRequests.get(id);
+      this.pendingRequests.delete(id);
+      if (event.error) {
+        const msg =
+          typeof event.error === "string"
+            ? event.error
+            : JSON.stringify(event.error);
+        this.emitter.fire(`Request ${method ?? id} failed: ${msg}\r\n`);
+        void vscode.window.showErrorMessage(
+          `Jaspr ${method ?? "request"} failed: ${msg}`
+        );
+      } else if (
+        event.result &&
+        typeof event.result.code === "number" &&
+        event.result.code !== 0
+      ) {
+        const msg = event.result.message || `exit code ${event.result.code}`;
+        this.emitter.fire(`Request ${method ?? id} failed: ${msg}\r\n`);
+        void vscode.window.showErrorMessage(
+          `Jaspr ${method ?? "request"} failed: ${msg}`
+        );
+      }
+      return;
+    }
+
     var eventName = event.event;
     var params = event.params;
+
+    if (eventName === "daemon.connected") {
+      this.protocolVersion = params?.version;
+      return;
+    }
 
     if (eventName === "daemon.log") {
       let log: string = params.message || "";
@@ -261,11 +468,23 @@ export class JasprServeDaemon implements vscode.Disposable {
       return;
     }
 
+    if (eventName === "client.ready") {
+      this.markClientDomainReady();
+      return;
+    }
+
     if (eventName === "client.debugPort") {
-      this.attachDebugger("Client", params.wsUri);
+      if (params?.appId) {
+        this.clientAppIds.add(params.appId);
+      }
+      this.markClientDomainReady();
+      this.attachDebugger("Client", params.wsUri, params?.appId);
       return;
     }
     if (eventName === "client.stop") {
+      if (params?.appId) {
+        this.clientAppIds.delete(params.appId);
+      }
       const session = this.sessions.find(
         (s) =>
           s.configuration._processId === this.randomId &&
@@ -278,6 +497,7 @@ export class JasprServeDaemon implements vscode.Disposable {
     }
 
     if (eventName === "server.started") {
+      this.markClientDomainReady();
       this.attachDebugger("Server", params.vmServiceUri);
       return;
     }
@@ -285,7 +505,7 @@ export class JasprServeDaemon implements vscode.Disposable {
     //this.emitter.fire(JSON.stringify(event) + "\r\n");
   }
 
-  attachDebugger(name: string, vmServiceUri: string) {
+  attachDebugger(name: string, vmServiceUri: string, appId?: string) {
     if (
       this.sessions.find((s) => s.configuration.vmServiceUri === vmServiceUri)
     ) {
@@ -298,6 +518,8 @@ export class JasprServeDaemon implements vscode.Disposable {
       type: "dart",
       vmServiceUri: vmServiceUri,
       _processId: this.randomId,
+      _isServer: name === "Server",
+      ...(appId ? { _appId: appId } : {}),
     };
 
     vscode.debug.startDebugging(this.folder, debugConfig);

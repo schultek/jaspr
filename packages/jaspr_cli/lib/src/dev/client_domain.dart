@@ -11,15 +11,25 @@ import 'util.dart';
 
 /// A collection of method and events relevant to the running application.
 class ClientDomain extends Domain {
-  ClientDomain(Daemon daemon, this.workflow) : super(daemon, 'client') {
+  ClientDomain(
+    Daemon daemon,
+    this.workflow, {
+    required this.onReload,
+    required this.onRestart,
+  }) : super(daemon, 'client') {
+    registerHandler('reload', _reload);
     registerHandler('restart', _restart);
     registerHandler('callServiceExtension', _callServiceExtension);
     registerHandler('stop', _stop);
 
     _handleAppConnections();
+    // Signal that the `client` domain is registered and ready for requests.
+    sendEvent('client.ready');
   }
 
   final DevWorkflow workflow;
+  final Future<void> Function({bool skipServer, String? skipClientAppId}) onReload;
+  final Future<void> Function({bool skipServer, String? skipClientAppId}) onRestart;
 
   StreamSubscription<dynamic>? _clientEventSubscription;
 
@@ -41,50 +51,54 @@ class ClientDomain extends Domain {
     return response?.json;
   }
 
+  Future<Map<String, Object?>> _reload(Map<String, Object?> args) async {
+    return _restart({...args, 'fullRestart': false});
+  }
+
   Future<Map<String, Object?>> _restart(Map<String, Object?> args) async {
-    final appId = getStringArg(args, 'appId', required: true);
-    final appState = workflow.clients.getConnection(appId);
-    if (appState == null) {
-      throw ArgumentError.value(appId, 'appId', 'Not found');
-    }
     final fullRestart = getBoolArg(args, 'fullRestart') ?? false;
-    if (!fullRestart) {
-      final stopwatch = Stopwatch()..start();
-      sendEvent('app.progress', {
-        'appId': appId,
-        'id': '0',
-        'message': 'Performing hot reload...',
-        'progressId': 'hot.reload',
-      });
-      final response = await appState.reassemble();
-      sendEvent('app.progress', {
-        'appId': appId,
-        'id': '0',
-        'finished': true,
-        'progressId': 'hot.reload',
-      });
-      sendEvent('app.log', {'appId': appId, 'log': 'Reloaded application in ${stopwatch.elapsedMilliseconds}ms'});
-      return {'code': response?.type == 'Success' ? 0 : 1, 'message': response.toString()};
-    }
-    // TODO(grouma) - Support pauseAfterRestart.
-    // var pauseAfterRestart = getBoolArg(args, 'pause') ?? false;
+    final appId = getStringArg(args, 'appId', required: false);
+    final skipServer = getBoolArg(args, 'skipServer') ?? false;
+    final skipClientAppId = getStringArg(args, 'skipClientAppId', required: false);
+
     final stopwatch = Stopwatch()..start();
+    final actionName = fullRestart ? 'hot restart' : 'hot reload';
+    final progressId = fullRestart ? 'hot.restart' : 'hot.reload';
 
     sendEvent('app.progress', {
-      'appId': appId,
+      'appId': ?appId,
       'id': '0',
-      'message': 'Performing hot restart...',
-      'progressId': 'hot.restart',
+      'message': 'Performing $actionName...',
+      'progressId': progressId,
     });
-    final response = await appState.restart();
-    sendEvent('app.progress', {
-      'appId': appId,
-      'id': '0',
-      'finished': true,
-      'progressId': 'hot.restart',
-    });
-    sendEvent('app.log', {'appId': appId, 'log': 'Restarted application in ${stopwatch.elapsedMilliseconds}ms'});
-    return {'code': response?.type == 'Success' ? 0 : 1, 'message': response.toString()};
+
+    try {
+      if (fullRestart) {
+        await onRestart(skipServer: skipServer, skipClientAppId: skipClientAppId);
+      } else {
+        await onReload(skipServer: skipServer, skipClientAppId: skipClientAppId);
+      }
+
+      sendEvent('app.progress', {
+        'appId': ?appId,
+        'id': '0',
+        'finished': true,
+        'progressId': progressId,
+      });
+      sendEvent('app.log', {
+        'appId': ?appId,
+        'log': '${fullRestart ? 'Restarted' : 'Reloaded'} application in ${stopwatch.elapsedMilliseconds}ms',
+      });
+      return {'code': 0};
+    } catch (e) {
+      sendEvent('app.progress', {
+        'appId': ?appId,
+        'id': '0',
+        'finished': true,
+        'progressId': progressId,
+      });
+      return {'code': 1, 'message': e.toString()};
+    }
   }
 
   Future<bool> _stop(Map<String, Object?> args) async {
