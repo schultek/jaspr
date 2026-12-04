@@ -8,6 +8,7 @@
   - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
   - Its `headers` (`Map<String, String>`) and `headersAll` (`Map<String, List<String>>`) are unmodifiable and case-insensitive, matching `context.headers` and `context.headersAll`.
 - Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
+- Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
