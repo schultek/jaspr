@@ -56,15 +56,15 @@ void main() {
       final values = ['one', 'two'];
       final source = {'X-Custom': values};
       final binding = bindingWith(source);
-      final headersAll = binding.headersAll;
+      final headersAll = binding.request.headersAll;
 
       source.clear();
       values.clear();
       expect(headersAll['x-custom'], ['one', 'two']);
-      expect(binding.headers['x-custom'], 'one,two');
+      expect(binding.request.headers['x-custom'], 'one,two');
       expect(() => headersAll.clear(), throwsUnsupportedError);
       expect(() => headersAll['x-custom']!.clear(), throwsUnsupportedError);
-      expect(() => binding.headers.clear(), throwsUnsupportedError);
+      expect(() => binding.request.headers.clear(), throwsUnsupportedError);
     });
 
     test('skips empty lists and keeps the last nonempty entry for each header name.', () {
@@ -76,9 +76,9 @@ void main() {
         'Empty': [''],
       };
       final binding = bindingWith(source);
-      expect(binding.headersAll['accept'], ['last']);
-      expect(binding.headers.containsKey('missing'), isFalse);
-      expect(binding.headers['empty'], '');
+      expect(binding.request.headersAll['accept'], ['last']);
+      expect(binding.request.headers.containsKey('missing'), isFalse);
+      expect(binding.request.headers['empty'], '');
     });
 
     test('parses context.cookies from the cookie header.', () async {

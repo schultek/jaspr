@@ -3,9 +3,12 @@
 library;
 
 import 'dart:async';
+import 'dart:collection';
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:http_parser/http_parser.dart';
 import 'package:shelf/shelf.dart';
 
 import 'options.dart';
@@ -16,25 +19,56 @@ import 'server_binding.dart';
 ///
 /// Jaspr creates one for each shelf request it handles.
 /// A server that creates its own [ServerAppBinding] passes one in.
-final class RequestLike({
-  /// The path and query relative to [basePath], starting with a slash.
-  required final String url,
+final class RequestLike {
+  /// Creates a render request for [url] and [basePath] with a read-only,
+  /// case-insensitive snapshot of [headers].
+  RequestLike({
+    required this.url,
+    required this.basePath,
+    required Map<String, List<String>> headers,
+  }) : headersAll = UnmodifiableMapView(
+         CaseInsensitiveMap.fromEntries(
+           headers.entries
+               .where((header) => header.value.isNotEmpty)
+               .map((header) => MapEntry(header.key, List<String>.unmodifiable(header.value))),
+         ),
+       );
 
-  /// The path the app is mounted at, starting and ending with a slash.
-  required final String basePath,
+  RequestLike._({
+    required this.url,
+    required this.basePath,
+    required this.headersAll,
+  });
 
-  /// The request headers. Header names can use any casing.
-  required final Map<String, List<String>> headers,
-}) {
   /// Creates a render request from a shelf [Request].
   factory RequestLike.fromShelf(Request request) {
     final url = request.url.normalizePath().toString();
-    return RequestLike(
+    // Headers are already unmodifiable in shelf, so we can skip the
+    // wrapping by using the private constructor.
+    return RequestLike._(
       url: url.startsWith('/') ? url : '/$url',
       basePath: request.handlerPath,
-      headers: request.headersAll,
+      headersAll: request.headersAll,
     );
   }
+
+  /// The path and query relative to [basePath], starting with a slash.
+  final String url;
+
+  /// The path the app is mounted at, starting and ending with a slash.
+  final String basePath;
+
+  /// The request headers, looked up without regard to case.
+  final Map<String, List<String>> headersAll;
+
+  /// The request headers with repeated values joined by commas,
+  /// or by semicolons for the `Cookie` header.
+  late final Map<String, String> headers = UnmodifiableMapView(
+    CaseInsensitiveMap.fromEntries([
+      for (final MapEntry(:key, :value) in headersAll.entries)
+        MapEntry(key, value.join(key.toLowerCase() == HttpHeaders.cookieHeader ? '; ' : ',')),
+    ]),
+  );
 }
 
 /// The response produced by [renderComponent].
