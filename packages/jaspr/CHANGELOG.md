@@ -8,6 +8,7 @@
   - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
   - Applied event handlers no longer fire more than once on elements inside nested views.
   - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed a browser that `jaspr serve` skipped because it didn't respond in time (e.g. a tab in the background) showing outdated content until the next change. It now catches up on the reload it missed as soon as it responds again.
 - Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
 - Fixed `jaspr serve` crashing after the prompt to add `jaspr_builder`, and `jaspr create` crashing when selecting an option on Windows.
 - Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
