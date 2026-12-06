@@ -31,13 +31,18 @@ void main() {
         // Override jaspr dependencies from path.
         await bootstrap(variant, dirs.root());
 
-        final serveResult = runner.run('serve -v', dir: dirs.app, checkExitCode: false);
+        // Pass a free port: without one, `serve` moves on to another port when 8080 is taken.
+        final socket = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+        final port = socket.port;
+        await socket.close();
+
+        final serveResult = runner.run('serve -v --port $port', dir: dirs.app, checkExitCode: false);
 
         // Wait until server is started.
         await Future<void>.delayed(Duration(seconds: 10));
         while (true) {
           try {
-            await http.head(Uri.parse('http://localhost:8080'));
+            await http.head(Uri.parse('http://localhost:$port'));
             break;
           } on SocketException catch (_) {}
           await Future<void>.delayed(Duration(seconds: 5));
@@ -46,7 +51,7 @@ void main() {
         final paths = variant.resources;
         for (final path in paths) {
           await expectLater(
-            http.get(Uri.parse(p.url.join('http://localhost:8080', path))).then((r) {
+            http.get(Uri.parse(p.url.join('http://localhost:$port', path))).then((r) {
               print("Fetched '$path' -> ${r.statusCode}");
 
               return r;
