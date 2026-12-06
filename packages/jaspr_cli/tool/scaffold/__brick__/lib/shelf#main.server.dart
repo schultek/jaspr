@@ -76,7 +76,8 @@ void main() async {
   // Object to resolve async locking of reloads.
   var reloadLock = activeReloadLock = Object();
 
-  var server = await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080, shared: true);
+  var port = int.parse(Platform.environment['PORT'] ?? '8080');
+  var server = await shelf_io.serve(handler, InternetAddress.anyIPv4, port, shared: true);
 
   // If the reload lock changed, another reload happened and we should abort.
   if (reloadLock != activeReloadLock) {
