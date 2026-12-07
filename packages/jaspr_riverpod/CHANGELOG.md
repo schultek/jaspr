@@ -1,3 +1,33 @@
+## Unreleased 0.5.0-beta-1
+
+- Require `package:riverpod` version `3.5.0` or later.
+- Deprecated `context.exists`, following Riverpod's deprecation of `ref.exists`.
+  Use `context.read(provider.exists)` instead, or `context.watch(provider.exists)` to rebuild when it changes.
+- `provider.listenable` is now available from `package:jaspr_riverpod/jaspr_riverpod.dart`.
+  In a component's `build` method, watch it to get a `ValueListenable`, for example to pass to `ValueListenableBuilder` so that only the builder rebuilds when the value changes:
+
+  ```dart
+  return ValueListenableBuilder(
+    listenable: context.watch(provider.listenable),
+    builder: (context, value) => Component.text('$value'),
+  );
+  ```
+
+- The following are now exported by `package:jaspr_riverpod/jaspr_riverpod.dart`:
+
+  - `ProviderReference`
+  - `AsyncValueIsLoadingException`
+
+- The following are now exported by `package:jaspr_riverpod/misc.dart`, as they are by `package:riverpod/misc.dart`:
+
+  - `CustomProviderListenable`
+  - `ProviderTransformer2`
+  - `SyncProviderTransformer2`
+  - `WhenComplete`
+  - `ProviderDisposedException`
+  - `debugTrackProviderCreation`
+  - `debugTrackProviderHistory`
+
 ## 0.5.0-beta-0
 
 - Require Dart 3.13 or later.
