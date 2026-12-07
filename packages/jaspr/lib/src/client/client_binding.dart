@@ -13,7 +13,6 @@ import '../foundation/basic_types.dart';
 import '../foundation/binding.dart';
 import '../foundation/constants.dart';
 import '../framework/framework.dart';
-import 'component_anchors.dart';
 import 'dom_render_object.dart';
 import 'options.dart';
 import 'utils.dart';
@@ -296,28 +295,9 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
   }
 
   /// Replaces the page with the server-rendered [body] and reloads the app against it.
-  ///
-  /// Does nothing if the page navigates while the new client components in [body] load,
-  /// as [body] is the content of the page it navigated away from.
   @visibleForTesting
   Future<void> reloadBody(web.HTMLElement body) async {
     final newNode = _attachTarget == 'body' ? body : body.querySelector(_attachTarget)!;
-
-    // Load new client components before reloading.
-    // An anchor only resolves synchronously once its nested clients do,
-    // so an existing client that gained a deferred descendant would
-    // otherwise remount and lose its state.
-    // Loading errors are reported when the client app loads its slots.
-    // Outside debug mode, extracting anchors strips their data from the markers,
-    // which the client app still needs to read when it extracts them again.
-    if (kDebugMode) {
-      final pageLocation = _pageLocation;
-      await [
-        for (final anchor in extractAnchors(nodes: [newNode]))
-          if (!anchor.isResolved) anchor.resolve().catchError((_) {}),
-      ].wait;
-      if (_pageLocation != pageLocation) return;
-    }
 
     final rootRenderObject = rootElement!.renderObject as RootDomRenderObject;
     rootRenderObject.setRootNode(newNode);

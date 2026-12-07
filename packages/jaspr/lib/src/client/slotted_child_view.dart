@@ -7,6 +7,7 @@ import 'package:universal_web/web.dart' as web;
 import '../dom/type_checks.dart';
 import '../framework/applied_dom_values.dart';
 import '../framework/framework.dart';
+import 'client_binding.dart';
 import 'dom_render_object.dart';
 import 'utils.dart';
 
@@ -36,6 +37,12 @@ abstract class ChildSlot extends Component {
   /// The [start] and [end] nodes must share a parent and be part of the view's nodes.
   factory ChildSlot.between({required web.Node start, required web.Node end, required Component child, Key? key}) =
       _RangeChildSlot;
+
+  /// Returns a placeholder component that preserves a [ChildSlot]'s unhydrated DOM content.
+  ///
+  /// Can be used when the child is asynchronous and you want to preserve the DOM content
+  /// while the child is loading.
+  static Component preserveContent({Key? key}) => _PreserveContent(key: key);
 
   /// The component this slot renders.
   Component get child;
@@ -742,15 +749,72 @@ class ChildSlotRenderObject extends DomRenderObject
   /// The current contents, which can differ from the nodes originally hydrated.
   Iterable<web.Node> get _contentNodes => siblingsUntil(_start == null ? node.firstChild : _start.nextSibling, _end);
 
+  int _preserveContentCount = 0;
+  bool _finalizePending = false;
+
   @override
   void attach(DomRenderObject child, {DomRenderObject? after}) {
+    if (child is _PreserveContentRenderObject) {
+      _preserveContentCount++;
+      child.parent = this;
+      return;
+    }
     attachChild(child, after, startNode: _start);
   }
 
   @override
   void remove(DomRenderObject child) {
+    if (child is _PreserveContentRenderObject) {
+      _preserveContentCount--;
+      child.parent = null;
+      if (_preserveContentCount == 0 && _finalizePending) {
+        ClientAppBinding.ensureInitialized().addPostFrameCallback(() {
+          if (parent != null) {
+            finalize();
+          }
+        });
+      }
+      return;
+    }
     removeChild(child);
   }
+
+  @override
+  void finalize() {
+    // Defer finalization of this slot while it contains a [_PreserveContentRenderObject].
+    if (_preserveContentCount > 0) {
+      _finalizePending = true;
+      return;
+    }
+    _finalizePending = false;
+    super.finalize();
+  }
+}
+
+/// A placeholder [DomRenderFragment] created by [ChildSlot.preserveContent] that
+/// preserves a [ChildSlotRenderObject]'s unhydrated DOM content by deferring
+/// its [ChildSlotRenderObject.finalize] while attached.
+class _PreserveContentRenderObject extends DomRenderFragment {
+  _PreserveContentRenderObject(DomRenderObject parent) : super(parent, const []);
+}
+
+class _PreserveContent extends Component {
+  const _PreserveContent({super.key});
+
+  @override
+  Element createElement() => _PreserveContentElement(this);
+}
+
+class _PreserveContentElement extends LeafRenderObjectElement {
+  _PreserveContentElement(_PreserveContent super.component);
+
+  @override
+  RenderObject createRenderObject() {
+    return _PreserveContentRenderObject(parentRenderObjectElement!.renderObject as DomRenderObject);
+  }
+
+  @override
+  void updateRenderObject(RenderObject renderObject) {}
 }
 
 /// Indexes the roots once and shares ancestor lookups across membership checks.

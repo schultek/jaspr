@@ -151,7 +151,7 @@ void main() {
     await _click('existing', 'Existing: 2');
   });
 
-  testClient('keeps the page when it navigates while a new client loads', (tester) async {
+  testClient('ignores a stale deferred client load after another reload', (tester) async {
     final loading = Completer<void>();
     await _start(
       tester,
@@ -163,17 +163,15 @@ void main() {
       ),
     );
 
-    final reload = tester.binding.reloadBody(_parseBody('<p id="page">Reloaded</p>${_client('added')}'));
-    await pumpEventQueue();
+    await _reload(tester, _parseBody('<p id="page">First</p>${_client('added')}'));
+    expect(web.document.getElementById('page')!.textContent, 'First');
+    expect(_button('added').textContent, 'Server');
 
-    // The body being reloaded is the content of the page that is navigated away from.
-    web.window.history.pushState(null, '', '/other');
-    addTearDown(() => web.window.history.replaceState(null, '', '/'));
+    await _reload(tester, _parseBody('<p id="page">Second</p>'));
     loading.complete();
-    await reload;
     await pumpEventQueue();
 
-    expect(web.document.getElementById('page')!.textContent, 'Current');
+    expect(web.document.getElementById('page')!.textContent, 'Second');
     expect(web.document.getElementById('added'), isNull);
   });
 

@@ -433,7 +433,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'outer': ClientLoader((params) => section([params.mount(params.get<String>('child'))])),
             'inner': ClientLoader(
               (_) => StatefulBuilder(
@@ -475,7 +475,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'outer': ClientLoader((params) => svg([params.mount(params.get<String>('child'))])),
             'inner': ClientLoader((_) => const circle([])),
           },
