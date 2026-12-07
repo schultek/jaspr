@@ -36,11 +36,18 @@ void main() {
         final port = socket.port;
         await socket.close();
 
-        final serveResult = runner.run('serve -v --port $port', dir: dirs.app, checkExitCode: false);
+        var serveExited = false;
+        final serveResult = runner
+            .run('serve -v --port $port', dir: dirs.app, checkExitCode: false)
+            .whenComplete(() => serveExited = true);
 
         // Wait until server is started.
         await Future<void>.delayed(Duration(seconds: 10));
         while (true) {
+          // Another process can take the port after the socket above is closed, then `serve` exits.
+          if (serveExited) {
+            fail('`jaspr serve` exited with code ${await serveResult} before the server on port $port responded.');
+          }
           try {
             await http.head(Uri.parse('http://localhost:$port'));
             break;
