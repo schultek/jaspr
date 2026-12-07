@@ -7,19 +7,15 @@ import 'package:jaspr/server.dart';
 import 'package:jaspr_test/jaspr_test.dart';
 import 'package:jaspr_test/server_test.dart';
 
-// ignore: implementation_imports
-import 'package:shelf/src/headers.dart';
-
 import 'child_list_helpers.dart';
 
 void main() {
   group('child list', () {
     Future<RenderObjectElement> renderServerApp(Component app) async {
-      final binding = ServerAppBinding((
-        url: '/',
-        basePath: '/',
-        headers: Headers.empty(),
-      ), loadFile: (_) async => null);
+      final binding = ServerAppBinding(
+        RequestLike(url: '/', basePath: '/', headers: const {}),
+        loadFile: (_) async => null,
+      );
       binding.initializeOptions(ServerOptions());
       binding.attachRootComponent(app);
 

@@ -37,7 +37,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   /// Unmodifiable view of the cookies sent with the [request].
   late final Map<String, String> cookies = () {
-    if (request.headers[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
+    if (request.headersAll[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
       return UnmodifiableMapView({
         for (final cookie in cookies.map((cookie) => Cookie.fromSetCookieValue(cookie.trim())))
           cookie.name: cookie.value,
@@ -93,7 +93,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     if (kDebugMode && document != null) {
       const reloadHeader = 'X-Jaspr-Reload';
       _varyOn(reloadHeader);
-      if (request.headers.singleValues[reloadHeader] == 'true') {
+      if (request.headersAll[reloadHeader] case ['true']) {
         return utf8.encode(document.body.renderToHtml());
       }
     }

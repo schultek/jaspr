@@ -138,8 +138,8 @@ Handler createHandler(
 
     final fileLoader = proxyFileLoader(request, staticHandler);
     return handle(request, (setup) async {
-      final (:body, :headers, :statusCode) = await render(setup, request, fileLoader, false);
-      return Response(statusCode, body: body, headers: headers);
+      final response = await render(setup, request, fileLoader, false);
+      return response.toShelf();
     });
   });
 

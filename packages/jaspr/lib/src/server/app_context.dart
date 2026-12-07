@@ -14,11 +14,11 @@ extension AppContext on BuildContext {
 
   /// The HTTP headers of the current request with case-insensitive keys.
   ///
-  /// If a header occurs more than once in the query string, they are mapped to
-  /// by concatenating them with a comma.
+  /// If a header has multiple values, they are joined with a comma,
+  /// except for `Cookie` values, which are joined with `; `.
   ///
   /// The returned map is unmodifiable.
-  Map<String, String> get headers => _binding.request.headers.singleValues;
+  Map<String, String> get headers => _binding.request.headers;
 
   /// The HTTP headers of the current request with multiple values with case-insensitive keys.
   ///
@@ -27,7 +27,7 @@ extension AppContext on BuildContext {
   /// for that occurrence.
   ///
   /// The returned map and the lists it contains are unmodifiable.
-  Map<String, List<String>> get headersAll => _binding.request.headers;
+  Map<String, List<String>> get headersAll => _binding.request.headersAll;
 
   /// The cookies sent with the current request.
   Map<String, String> get cookies => _binding.cookies;
