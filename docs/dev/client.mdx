@@ -60,15 +60,13 @@ The root component depends on your rendering mode:
     </Warning>
   </TabItem>
   <TabItem value="client" label="Client Mode">
-    You can use any component as your root component. You can choose where to mount it by setting the `attachTo` parameter to any valid CSS selector.
+    You can use any component as your root component. By default, `runApp` mounts it on `body`. To choose another element, pass its CSS selector to `attachTo`.
 
     ```dart
-    // Attaches the MyApp component to the body element (default).
-    runApp(MyApp(), attachTo: 'body');
-
-    // Attaches the MyApp component to the element with id "app".
-    runApp(MyApp(), attachTo: '#app');
+    final binding = runApp(MyApp(), attachTo: '#app');
     ```
+
+    The client binding supports one mounted root at a time. To remount, call `binding.detachRootComponent()` before calling `runApp` again.
 
     You can also selectively attach components to specific parts of your page, which is described further down in the [Hydration](#hydration) section.
   </TabItem>
