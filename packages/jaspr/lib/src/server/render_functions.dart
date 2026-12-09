@@ -93,8 +93,7 @@ Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loa
   final renderRequest = RequestLike.fromShelf(request);
 
   if (!Jaspr.useIsolates) {
-    final binding = ServerAppBinding(renderRequest, loadFile: loadFile, requestedUri: request.requestedUri);
-    return _renderResponse(binding, setup, standalone);
+    return _renderResponse(ServerAppBinding(renderRequest, loadFile: loadFile), setup, standalone);
   }
 
   final resultCompleter = Completer<ResponseLike>.sync();
@@ -117,7 +116,7 @@ Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loa
   });
 
   try {
-    final message = _RenderMessage(setup, renderRequest, request.requestedUri, standalone, port.sendPort);
+    final message = _RenderMessage(setup, renderRequest, standalone, port.sendPort);
     await Isolate.spawn(_render, message, onError: errorPort.sendPort);
 
     return await resultCompleter.future;
@@ -134,7 +133,6 @@ void _render(_RenderMessage message) async {
 
   final binding = ServerAppBinding(
     message.request,
-    requestedUri: message.requestedUri,
     loadFile: (name) {
       receivePort ??= ReceivePort();
       message.sendPort.send(_LoadFileRequest(name, receivePort!.sendPort));
@@ -154,14 +152,10 @@ Future<ResponseLike> _renderResponse(ServerAppBinding binding, SetupFunction set
 class _RenderMessage {
   final SetupFunction setup;
   final RequestLike request;
-
-  /// The absolute URL of the requested page, which [request] only has relative to its base path.
-  final Uri requestedUri;
-
   final bool standalone;
   final SendPort sendPort;
 
-  _RenderMessage(this.setup, this.request, this.requestedUri, this.standalone, this.sendPort);
+  _RenderMessage(this.setup, this.request, this.standalone, this.sendPort);
 }
 
 class _LoadFileRequest {

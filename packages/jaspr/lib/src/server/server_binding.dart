@@ -20,17 +20,12 @@ typedef FileLoader = Future<String?> Function(String);
 
 /// Global component binding for the server.
 class ServerAppBinding extends AppBinding with ComponentsBinding {
-  ServerAppBinding(this.request, {required FileLoader loadFile, this._requestedUri}) : _fileLoader = loadFile {
+  ServerAppBinding(this.request, {required FileLoader loadFile}) : _fileLoader = loadFile {
     addRenderAdapter(GlobalStylesAdapter());
   }
 
   final RequestLike request;
   final FileLoader _fileLoader;
-
-  /// The absolute URL of the requested page, which [request] only has relative to its [basePath].
-  ///
-  /// When it isn't given, such as in tests, [ClientScriptAdapter] gets [currentUrl] instead.
-  final Uri? _requestedUri;
 
   @override
   bool get isClient => false;
@@ -66,7 +61,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     // Client entrypoints can also run code without any @client components.
     // Standalone fragments are the exception, see [ClientScriptAdapter].
     if (options.clientId case final clientId?) {
-      addRenderAdapter(ClientScriptAdapter(clientId, _requestedUri ?? Uri.parse(currentUrl)));
+      addRenderAdapter(ClientScriptAdapter(clientId));
     }
     super.attachRootComponent(ClientComponentRegistry(child: app));
   }

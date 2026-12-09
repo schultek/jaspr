@@ -2,7 +2,7 @@
 
 - Fixed hot reload when adding new `@client` components, including the first client on a page.
   - Existing components keep their state when a new component has the same filename in another directory.
-  - Pages now include the client script whenever a client entrypoint exists, even without `@client` components. Standalone fragments still only include it when they render a `@client` component.
+  - **Breaking:** Pages now include the script of the server entrypoint's peer `.client.dart` file even when they render no `@client` components. Remove any script tag you added for it manually, as the client code would otherwise run twice. Standalone fragments still only include the script when they render a `@client` component.
   - **Breaking:** `ClientOptions.clients` is now a function that returns the client registrations. Regenerate `*.client.options.dart` files with `jaspr_builder` if they don't update automatically.
 - **Breaking**: `ResponseLike`, the result of `renderComponent()`, changed from a record typedef to a class.
   - Read it through its getters, such as `result.body`, or destructure it with `final ResponseLike(:statusCode, :body, :headers) = result;` instead of a record pattern.

@@ -146,12 +146,12 @@ class AppWithApplyAndServerComponent extends StatelessComponent {
   }
 }
 
-/// The `src` of each script in the document of [response] that matches [selector].
-Iterable<String?> _scriptSources(DocumentResponse response, [String selector = 'script']) =>
-    response.document!.querySelectorAll(selector).map((element) => element.attributes['src']);
+/// The sources of the scripts in document order.
+Iterable<String?> _scriptSources(DocumentResponse response) =>
+    response.document!.querySelectorAll('script').map((element) => element.attributes['src']);
 
 void main() {
-  group('with a client entrypoint', () {
+  group('with a peer client entrypoint', () {
     setUp(() => Jaspr.initializeApp(options: ServerOptions(clientId: 'main.client.dart.js')));
 
     testServer('adds the client script without @client components', (tester) async {
@@ -183,171 +183,6 @@ void main() {
         '  <body><div>Content</div></body>\n'
         '</html>\n',
       );
-    });
-
-    testServer('keeps an explicit client script and its attributes', (tester) async {
-      tester.pumpComponent(
-        Document(
-          base: null,
-          head: [
-            .element(tag: 'base', attributes: {'target': '_self'}),
-            .element(tag: 'base', attributes: {'href': '/app/'}),
-            script(src: 'http://test.server/app/./main.client.dart.js?v=1', async: true),
-          ],
-          body: p([]),
-        ),
-      );
-
-      final response = await tester.request('/other/page');
-      final scriptTag = response.document!.head!.querySelectorAll('script').single;
-      expect(scriptTag.attributes['src'], 'http://test.server/app/./main.client.dart.js?v=1');
-      expect(scriptTag.attributes.containsKey('async'), isTrue);
-    });
-
-    for (final attributes in [
-      {'type': 'text/plain'},
-      {'type': 'application/json'},
-      {'type': 'importmap'},
-      {'type': 'text/javascript; charset=utf-8'},
-      {'noModule': ''},
-      {'language': 'vbscript'},
-    ]) {
-      testServer('adds the entrypoint alongside an inert matching script with $attributes', (tester) async {
-        tester.pumpComponent(
-          Document(
-            head: [
-              script(src: '/main.client.dart.js', attributes: attributes),
-            ],
-            body: p([]),
-          ),
-        );
-
-        final response = await tester.request('/');
-        expect(_scriptSources(response, 'head script'), ['/main.client.dart.js', 'main.client.dart.js']);
-      });
-    }
-
-    for (final attributes in [
-      {'type': '  Application/JavaScript  '},
-      {'type': 'Module', 'nomodule': ''},
-      {'language': 'JavaScript'},
-    ]) {
-      testServer('keeps a matching script with $attributes', (tester) async {
-        tester.pumpComponent(
-          Document(
-            head: [
-              script(src: '/main.client.dart.js', attributes: attributes),
-            ],
-            body: p([]),
-          ),
-        );
-
-        final response = await tester.request('/');
-        expect(_scriptSources(response), ['/main.client.dart.js']);
-      });
-    }
-
-    testServer('adds the entrypoint alongside scripts from a different directory or origin', (tester) async {
-      tester.pumpComponent(
-        Document(
-          base: null,
-          head: [
-            script(src: 'main.client.dart.js'),
-            script(src: '//cdn.example/main.client.dart.js'),
-          ],
-          body: p([]),
-        ),
-      );
-
-      final response = await tester.request('/app/page', handlerPath: '/app');
-      expect(_scriptSources(response), [
-        'main.client.dart.js',
-        '//cdn.example/main.client.dart.js',
-        '/main.client.dart.js',
-      ]);
-    });
-
-    testServer('adds an absolute entrypoint when no base sets a URL', (tester) async {
-      tester.pumpComponent(
-        Document(
-          base: null,
-          head: [
-            .element(tag: 'base', attributes: {'target': '_blank'}),
-          ],
-          body: p([]),
-        ),
-      );
-
-      final response = await tester.request('/blog/post');
-      expect(_scriptSources(response), ['/main.client.dart.js']);
-    });
-
-    testServer('keeps an explicit client script added with Document.head', (tester) async {
-      tester.pumpComponent(
-        Document(
-          body: .fragment([
-            Document.head(children: [script(src: '/main.client.dart.js', defer: true)]),
-            p([]),
-          ]),
-        ),
-      );
-
-      final response = await tester.request('/blog/post');
-      expect(_scriptSources(response), ['/main.client.dart.js']);
-    });
-
-    testServer('keeps an explicit client script in the body', (tester) async {
-      tester.pumpComponent(
-        Document(
-          body: div([
-            p([]),
-            script(src: '/main.client.dart.js', defer: true),
-          ]),
-        ),
-      );
-
-      final response = await tester.request('/blog/post');
-      expect(_scriptSources(response), ['/main.client.dart.js']);
-    });
-
-    for (final tag in ['template', 'noscript']) {
-      testServer('adds the entrypoint when its only script is in a $tag', (tester) async {
-        tester.pumpComponent(
-          Document(
-            body: div([
-              .element(
-                tag: tag,
-                children: [
-                  div([script(src: '/main.client.dart.js', defer: true)]),
-                ],
-              ),
-            ]),
-          ),
-        );
-
-        // The browser never runs that script, so the client would not start.
-        // The added script is relative to the base URL that the document sets by default.
-        final response = await tester.request('/blog/post');
-        expect(_scriptSources(response, 'head script'), ['main.client.dart.js']);
-      });
-    }
-
-    testServer('keeps an explicit client script in a declarative shadow root', (tester) async {
-      tester.pumpComponent(
-        Document(
-          body: div([
-            .element(
-              tag: 'template',
-              attributes: {'shadowrootmode': 'open'},
-              children: [script(src: '/main.client.dart.js', defer: true)],
-            ),
-          ]),
-        ),
-      );
-
-      // The browser attaches the content of that template to the page, where its script runs.
-      final response = await tester.request('/blog/post');
-      expect(_scriptSources(response, 'head script'), isEmpty);
     });
 
     group('and a stylesheet', () {
@@ -386,8 +221,10 @@ void main() {
     });
   });
 
-  group('without a client entrypoint', () {
-    setUp(() => Jaspr.initializeApp(options: ServerOptions()));
+  group('without a peer client entrypoint', () {
+    setUp(() {
+      Jaspr.initializeApp(options: ServerOptions(clients: {App1: ClientTarget<App1>('app1')}));
+    });
 
     testServer('adds no script', (tester) async {
       tester.pumpComponent(p([.text('No clients')]));
@@ -395,6 +232,19 @@ void main() {
       final response = await tester.request('/');
 
       expect(_scriptSources(response), isEmpty);
+    });
+
+    testServer('renders a client component with a manually included script', (tester) async {
+      tester.pumpComponent(
+        Document(
+          head: [script(src: 'custom.client.dart.js', defer: true)],
+          body: App1(),
+        ),
+      );
+
+      final response = await tester.request('/');
+
+      expect(_scriptSources(response), ['custom.client.dart.js']);
     });
   });
 
