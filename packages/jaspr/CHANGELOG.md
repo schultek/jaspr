@@ -18,6 +18,7 @@
   - A view that replaces another over the same nodes no longer loses values that both views apply.
 - Fixed a browser that `jaspr serve` skipped because it didn't respond in time (e.g. a tab in the background) showing outdated content until the next change. It now catches up on the reload it missed as soon as it responds again.
 - Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
+- Fixed `renderComponent()` throwing "Could not resolve project directory containing pubspec.yaml" when the program runs outside its package, such as a kernel or AOT snapshot, even when it loads no template. A missing project directory is now treated like a missing `web` directory.
 - Fixed `jaspr serve` crashing after the prompt to add `jaspr_builder`, and `jaspr create` crashing when selecting an option on Windows.
 - Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
 - Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.

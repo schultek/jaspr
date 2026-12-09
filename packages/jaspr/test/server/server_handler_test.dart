@@ -185,4 +185,47 @@ void main() {
       expect(compiledExecutableDir(p.join('app', 'main.aot'), p.join('sdk', 'bin', 'dartaotruntime')), isNull);
     });
   });
+
+  group('findRootProjectDir', () {
+    late Directory tempDir;
+
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('jaspr_project_dir');
+    });
+
+    tearDown(() {
+      tempDir.deleteSync(recursive: true);
+    });
+
+    Uri scriptIn(String dir) => Uri.file(p.join(dir, 'page.dill'));
+    final dart = p.join('sdk', 'bin', 'dart');
+
+    test('returns the closest directory with a pubspec.yaml above the script', () {
+      File(p.join(tempDir.path, 'pubspec.yaml')).writeAsStringSync('name: app');
+      final binDir = Directory(p.join(tempDir.path, 'bin'))..createSync();
+
+      expect(
+        findRootProjectDir(script: scriptIn(binDir.path), resolvedExecutable: dart, workingDir: binDir.path),
+        equals(tempDir.path),
+      );
+    });
+
+    test('falls back to the working directory', () {
+      final scriptDir = Directory(p.join(tempDir.path, 'snapshot'))..createSync();
+      final projectDir = Directory(p.join(tempDir.path, 'project'))..createSync();
+      File(p.join(projectDir.path, 'pubspec.yaml')).writeAsStringSync('name: app');
+
+      expect(
+        findRootProjectDir(script: scriptIn(scriptDir.path), resolvedExecutable: dart, workingDir: projectDir.path),
+        equals(projectDir.path),
+      );
+    });
+
+    test('returns null instead of throwing when there is no pubspec.yaml', () {
+      expect(
+        findRootProjectDir(script: scriptIn(tempDir.path), resolvedExecutable: dart, workingDir: tempDir.path),
+        isNull,
+      );
+    });
+  });
 }

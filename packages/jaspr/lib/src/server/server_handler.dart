@@ -23,17 +23,32 @@ const String kDevWeb = String.fromEnvironment('jaspr.dev.web');
 ///
 /// Defaults to the `web` directory of the root project,
 /// unless overridden with the `jaspr.dev.web` environment declaration.
-final String webDir = kDevWeb.isNotEmpty ? kDevWeb : path.join(_findRootProjectDir(), 'web');
+///
+/// This is `null` when no project directory can be found, for example for a kernel or
+/// AOT snapshot that runs outside its package. Like a missing `web` directory, this only
+/// matters once a file is actually loaded from it.
+final String? webDir = kDevWeb.isNotEmpty
+    ? kDevWeb
+    : switch (findRootProjectDir(
+        script: Platform.script,
+        resolvedExecutable: Platform.resolvedExecutable,
+        workingDir: Directory.current.path,
+      )) {
+        final projectDir? => path.join(projectDir, 'web'),
+        null => null,
+      };
 
-String _findRootProjectDir() {
-  final script = Platform.script;
+/// Returns the root project directory of the running program,
+/// or `null` if it can't be found.
+@visibleForTesting
+String? findRootProjectDir({required Uri script, required String resolvedExecutable, required String workingDir}) {
   // The script has no file path when it's not a file,
   // such as the data uri of a hybrid isolate spawned by `package:test`.
   final scriptPath = script.scheme.isEmpty || script.isScheme('file') ? script.toFilePath() : null;
 
   // When running as a compiled executable,
   // its directory is the project directory.
-  final executableDir = scriptPath != null ? compiledExecutableDir(scriptPath, Platform.resolvedExecutable) : null;
+  final executableDir = scriptPath != null ? compiledExecutableDir(scriptPath, resolvedExecutable) : null;
   if (executableDir != null) {
     return executableDir;
   }
@@ -41,16 +56,9 @@ String _findRootProjectDir() {
   // Otherwise search upwards for a `pubspec.yaml`,
   // starting from the script's directory when it has one,
   // then fall back to looking from the current working directory.
-  final workingDir = Directory.current.path;
-  final foundDir = scriptPath != null
+  return scriptPath != null
       ? _tryFindRootProjectDir(path.dirname(scriptPath)) ?? _tryFindRootProjectDir(workingDir)
       : _tryFindRootProjectDir(workingDir);
-
-  if (foundDir == null) {
-    throw Exception('Could not resolve project directory containing pubspec.yaml');
-  }
-
-  return foundDir;
 }
 
 /// Returns the directory of [executablePath] if [scriptPath] shows that
@@ -90,11 +98,16 @@ String? _tryFindRootProjectDir(String startingDir) {
   return _tryFindRootProjectDir(parentDir);
 }
 
-Handler staticFileHandler([http.Client? client]) => jasprProxyPort != null
-    ? createProxyHandler(client)
-    : Directory(webDir).existsSync()
-    ? createStaticHandler(webDir, defaultDocument: 'index.html')
-    : (_) => Response.notFound('');
+Handler staticFileHandler([http.Client? client]) {
+  if (jasprProxyPort != null) {
+    return createProxyHandler(client);
+  }
+  final dir = webDir;
+  if (dir != null && Directory(dir).existsSync()) {
+    return createStaticHandler(dir, defaultDocument: 'index.html');
+  }
+  return (_) => Response.notFound('');
+}
 
 typedef SetupHandler = FutureOr<Response> Function(Request, FutureOr<Response> Function(SetupFunction setup));
 
