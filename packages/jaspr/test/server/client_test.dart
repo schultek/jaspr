@@ -452,11 +452,10 @@ void main() {
         'index.template.html':
             '<!DOCTYPE html><html><head><title>Template</title></head><body><div id="app"></div></body></html>',
       };
-      final binding = ServerAppBinding((
-        url: '/',
-        basePath: '/',
-        headers: .empty(),
-      ), loadFile: (name) async => files[name]);
+      final binding = ServerAppBinding(
+        RequestLike(url: '/', basePath: '/', headers: const {}),
+        loadFile: (name) async => files[name],
+      );
       addTearDown(binding.detachRootComponent);
       binding.initializeOptions(Jaspr.options);
       binding.attachRootComponent(Document.template(attachTo: '#app', child: App1()));
