@@ -2,7 +2,9 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:http/http.dart' as http;
 import 'package:jaspr/server.dart';
@@ -227,5 +229,29 @@ void main() {
         isNull,
       );
     });
+  });
+
+  // Runs in a new process, because the top-level `webDir` is only computed once.
+  test('renderComponent works without a project directory', () async {
+    final tempDir = Directory.systemTemp.createTempSync('jaspr_outside_package');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+    final script = File(
+      'test/server/outside_package/render_documents.dart',
+    ).copySync(p.join(tempDir.path, 'render_documents.dart'));
+    final packageConfig = await Isolate.packageConfig;
+
+    final result = await Process.run(
+      Platform.resolvedExecutable,
+      ['--packages=${packageConfig!.toFilePath()}', script.path],
+      workingDirectory: tempDir.path,
+    );
+    expect(result.exitCode, equals(0), reason: '${result.stderr}');
+
+    final output = jsonDecode(result.stdout as String) as Map<String, Object?>;
+    expect(output['document'], contains('<body><p>Hello</p></body>'));
+    expect(
+      output['templateError'],
+      equals('TemplateNotFoundError: The template "index.template.html" was not found.'),
+    );
   });
 }
