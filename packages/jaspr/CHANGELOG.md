@@ -1,7 +1,16 @@
 ## Unreleased 0.24.0-beta.3
 
+- **Breaking**: `ResponseLike`, the result of `renderComponent()`, changed from a record typedef to a class.
+  - Read it through its getters, such as `result.body`, or destructure it with `final ResponseLike(:statusCode, :body, :headers) = result;` instead of a record pattern.
+  - Create one with `ResponseLike(statusCode: 200, body: bytes, headers: {})` instead of a record literal.
+  - Call `result.toShelf()` to convert it to a shelf `Response`.
+- **Breaking**: `RequestLike`, the request a `ServerAppBinding` renders, is now a class exported from `package:jaspr/server.dart`.
+  - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
+  - Its `headers` (`Map<String, String>`) and `headersAll` (`Map<String, List<String>>`) are unmodifiable and case-insensitive, matching `context.headers` and `context.headersAll`.
+- Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
 - **Breaking**: Changed the `ChildSlotRenderObject` constructors to take the view's `SlottedDomRenderObject` first, as a custom `ChildSlot` receives it in `createRenderObject`.
 - Fixed hydration failing with "Null check operator used on a null value." when a `@client` component mounts a server component parameter in a new parent element and the parameter has a nested `@client` component at its root.
+- Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
 - Fixed `Animation(count: double.infinity)` rendering `infinity`, which is not a valid `animation-iteration-count`, so the browser dropped the whole `animation` declaration. It now renders `infinite`.
@@ -9,12 +18,16 @@
   - A slot's child now keeps its own attributes, rather than the applied ones, when the slot is added after the first render or moves to another view with its key.
   - Applied event handlers no longer fire more than once on elements inside nested views.
   - A view that replaces another over the same nodes no longer loses values that both views apply.
+- Fixed a browser that `jaspr serve` skipped because it didn't respond in time (e.g. a tab in the background) showing outdated content until the next change. It now catches up on the reload it missed as soon as it responds again.
 - Fixed `jaspr serve` crashing with a `StdinException` right after starting when stdin is a device without a terminal, such as `/dev/null` (e.g. when started with `nohup` or from a script).
 - Fixed `jaspr serve` crashing after the prompt to add `jaspr_builder`, and `jaspr create` crashing when selecting an option on Windows.
 - Fixed release builds returning body-only HTML when a request included `X-Jaspr-Reload: true`.
 - Fixed hot reload and hot restart in `jaspr serve` timing out for every browser tab once tabs or browsers were closed. DWDS kept counting a closed tab as a client and waited for its response.
 - Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
 - Fixed `jaspr build` leaving files of the build in its output, where a static host or the built server published them with the site. It now removes `.build.manifest`, `.dart_tool/`, the assets in `packages/` of dependencies that are only used during the build (`analyzer`, `build_runner`, `build_web_compilers`, `dwds`, `vm_service` and `$sdk`) and the intermediate `.json` files of `jaspr_builder`.
+- Client-side `runApp()` now throws a `StateError` if a root component is already mounted. Call `detachRootComponent()` on the binding returned by `runApp()` before mounting another root.
+- Fixed projects created with `--backend shelf` ignoring the port `jaspr serve` runs on, so `--port`, or another port when 8080 is taken, left the server unreachable. The created server now listens on the `PORT` environment variable, like the default server.
+- Fixed `jaspr create` from a prerelease CLI adding the latest stable `jaspr_router`, `jaspr_content` and `jaspr_flutter_embed`, which require the previous `jaspr` version, so `dart pub get` failed in new projects with routing, Flutter embedding or the docs template. The CLI now adds the versions released together with it.
 
 ## 0.24.0-beta.2
 

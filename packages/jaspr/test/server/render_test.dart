@@ -181,6 +181,21 @@ void main() {
       expect(result.body, equals([1, 2, 3]));
     });
 
+    test('converts a render result to shelf with its status, bytes, and repeated headers', () async {
+      final result = ResponseLike(
+        statusCode: 201,
+        body: Uint8List.fromList([0, 255]),
+        headers: {
+          'Set-Cookie': ['a=1', 'b=2'],
+        },
+      );
+
+      final response = result.toShelf();
+      expect(response.statusCode, 201);
+      expect(await response.read().expand((chunk) => chunk).toList(), [0, 255]);
+      expect(response.headersAll['set-cookie'], ['a=1', 'b=2']);
+    });
+
     test('forbids rendering custom objects', () async {
       await renderComponent(
         Builder(

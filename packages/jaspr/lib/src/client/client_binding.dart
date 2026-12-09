@@ -98,6 +98,9 @@ class ClientAppBinding extends AppBinding with ComponentsBinding {
 
   @override
   void attachRootComponent(Component app, {String attachTo = 'body'}) {
+    if (rootElement != null) {
+      throw StateError('A root component is already mounted. Call detachRootComponent() before mounting another.');
+    }
     _attachTarget = attachTo;
     super.attachRootComponent(app);
   }

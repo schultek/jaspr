@@ -19,7 +19,7 @@ resolution: workspace
 dependencies:
   jaspr: ^0.24.0-beta.0
   meta: ^1.9.1
-  riverpod: ^3.3.2
+  riverpod: ^3.5.0
 
 dev_dependencies:
   jaspr_test: ">=0.1.0 <1.0.0"
