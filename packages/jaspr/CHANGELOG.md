@@ -24,6 +24,7 @@
 - Fixed `jaspr serve --auto refresh` not reloading the page unless Chrome was launched with `--launch-in-chrome`. DWDS can only reload the page when it debugs Chrome, so the app now reloads its own page otherwise.
 - Fixed `jaspr build` leaving files of the build in its output, where a static host or the built server published them with the site. It now removes `.build.manifest`, `.dart_tool/`, the assets in `packages/` of dependencies that are only used during the build (`analyzer`, `build_runner`, `build_web_compilers`, `dwds`, `vm_service` and `$sdk`) and the intermediate `.json` files of `jaspr_builder`.
 - Client-side `runApp()` now throws a `StateError` if a root component is already mounted. Call `detachRootComponent()` on the binding returned by `runApp()` before mounting another root.
+- Fixed `jaspr create` from a prerelease CLI adding the latest stable `jaspr_router`, `jaspr_content` and `jaspr_flutter_embed`, which require the previous `jaspr` version, so `dart pub get` failed in new projects with routing, Flutter embedding or the docs template. The CLI now adds the versions released together with it.
 
 ## 0.24.0-beta.2
 
