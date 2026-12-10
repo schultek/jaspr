@@ -1,4 +1,4 @@
-## Unreleased 0.5.0-beta-1
+## 0.5.0-beta-1
 
 - Require `package:riverpod` version `3.5.0` or later.
 - Deprecated `context.exists`, following Riverpod's deprecation of `ref.exists`.

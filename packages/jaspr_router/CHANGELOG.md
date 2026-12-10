@@ -1,4 +1,4 @@
-## Unreleased 0.10.0-beta.3
+## 0.10.0-beta.3
 
 - Fixed `Link` throwing when a click is dispatched with a plain `Event('click')`.
 

@@ -1,4 +1,4 @@
-## Unreleased 0.6.0-beta.2
+## 0.6.0-beta.2
 
 ### New Features and Improvements
 

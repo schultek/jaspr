@@ -1,4 +1,4 @@
-## Unreleased 0.24.0-beta.3
+## 0.24.0-beta.3
 
 ### New Features and Improvements
 
