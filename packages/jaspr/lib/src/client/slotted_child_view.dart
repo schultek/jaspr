@@ -749,13 +749,13 @@ class ChildSlotRenderObject extends DomRenderObject
   /// The current contents, which can differ from the nodes originally hydrated.
   Iterable<web.Node> get _contentNodes => siblingsUntil(_start == null ? node.firstChild : _start.nextSibling, _end);
 
-  int _preserveContentCount = 0;
+  final Set<_PreserveContentRenderObject> _preservedContent = {};
   bool _finalizePending = false;
 
   @override
   void attach(DomRenderObject child, {DomRenderObject? after}) {
     if (child is _PreserveContentRenderObject) {
-      _preserveContentCount++;
+      _preservedContent.add(child);
       child.parent = this;
       return;
     }
@@ -765,9 +765,9 @@ class ChildSlotRenderObject extends DomRenderObject
   @override
   void remove(DomRenderObject child) {
     if (child is _PreserveContentRenderObject) {
-      _preserveContentCount--;
+      _preservedContent.remove(child);
       child.parent = null;
-      if (_preserveContentCount == 0 && _finalizePending) {
+      if (_preservedContent.isEmpty && _finalizePending) {
         ClientAppBinding.ensureInitialized().addPostFrameCallback(() {
           if (parent != null) {
             finalize();
@@ -782,7 +782,7 @@ class ChildSlotRenderObject extends DomRenderObject
   @override
   void finalize() {
     // Defer finalization of this slot while it contains a [_PreserveContentRenderObject].
-    if (_preserveContentCount > 0) {
+    if (_preservedContent.isNotEmpty) {
       _finalizePending = true;
       return;
     }
@@ -810,7 +810,12 @@ class _PreserveContentElement extends LeafRenderObjectElement {
 
   @override
   RenderObject createRenderObject() {
-    return _PreserveContentRenderObject(parentRenderObjectElement!.renderObject as DomRenderObject);
+    final parent = parentRenderObjectElement!.renderObject;
+    assert(
+      parent is ChildSlotRenderObject,
+      'ChildSlot.preserveContent() must be a direct render child of a ChildSlot.',
+    );
+    return _PreserveContentRenderObject(parent as DomRenderObject);
   }
 
   @override

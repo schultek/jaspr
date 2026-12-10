@@ -83,13 +83,14 @@ class ClientComponentAnchor extends ComponentAnchor {
   }
 
   Component build() {
+    Component? builtComponent;
     return StatefulBuilder(
       key: _ClientAnchorKey(key),
       builder: (context, setState) {
         if (_builder case final clientBuilder?) {
           _onResolved = null;
           _isMounted = null;
-          return _build(clientBuilder);
+          return builtComponent ??= _build(clientBuilder);
         }
 
         _isMounted = () => context.mounted;
