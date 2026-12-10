@@ -90,7 +90,6 @@ void main() {
 Future<void> bootstrap(
   TestVariant variant,
   Directory dir, {
-  bool standaloneStyles = false,
   Map<String, dynamic>? packageOverrides,
 }) async {
   final jasprDir = (Process.runSync('git', ['rev-parse', '--show-toplevel'], runInShell: true).stdout as String).trim();
@@ -108,14 +107,6 @@ Future<void> bootstrap(
       },
     }),
   );
-
-  if (standaloneStyles) {
-    final pubspec = File(p.join(dir.path, 'myapp', 'pubspec.yaml'));
-    final jasprOptions = 'jaspr:\n  mode: ${variant.mode.name}';
-    pubspec.writeAsStringSync(
-      pubspec.readAsStringSync().replaceFirst(jasprOptions, '$jasprOptions\n  styles: standalone'),
-    );
-  }
 
   await run('dart pub get', dir: Directory(p.join(dir.path, 'myapp')));
 }

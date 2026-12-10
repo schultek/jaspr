@@ -24,7 +24,8 @@ dev_dependencies:
   lints: ^6.0.0{{/flutter}}
 
 jaspr:
-  mode: {{mode}}{{#plugins}}
+  mode: {{mode}}
+  styles: standalone{{#plugins}}
   flutter: plugins{{/plugins}}{{#flutter}}
   flutter: embedded
 
