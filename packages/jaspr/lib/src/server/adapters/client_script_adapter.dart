@@ -1,22 +1,29 @@
 import 'dart:io';
 
 import '../markup_render_object.dart';
+import 'client_component_adapter.dart';
+import 'document_structure_helper.dart';
 import 'head_scope_adapter.dart';
 
+/// Adds the script of the client entrypoint to the document's head.
+///
+/// A standalone fragment only gets the script if it renders a @client component,
+/// as it is otherwise embedded in a page that the fragment knows nothing about.
 final class ClientScriptAdapter extends HeadScopeAdapter {
   ClientScriptAdapter(this.clientId);
 
+  /// The path of the client entrypoint's compiled script, relative to `lib/`,
+  /// such as `main.client.dart.js`.
   final String clientId;
 
   @override
   bool applyHead(MarkupRenderObject head) {
-    var scriptSrc = clientId;
-
-    // Use absolute path if no base tag is present, otherwise relative to the base.
-    final base = head.children.findWhere<MarkupRenderElement>((c) => c.tag == 'base');
-    if (base == null) {
-      scriptSrc = '/$scriptSrc';
+    if (binding.isStandalone && !binding.hasRenderAdapter<ClientComponentAdapter>()) {
+      return false;
     }
+
+    // Emit a src relative to the base URL if one is set, otherwise from the root.
+    final scriptSrc = findBaseWithHref(head) != null ? clientId : '/$clientId';
 
     head.children.insertBefore(
       head.createChildRenderElement('script')..update(null, null, null, {'src': scriptSrc, 'defer': ''}, null),

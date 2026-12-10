@@ -79,7 +79,7 @@ You can have multiple entrypoints, e.g. for different flavors, by following the 
 <Tabs groupId="mode_combined">
   <TabItem value="static|server" label="Static & Server Mode">
 
-    If you have a peer `<filename>.server.dart` file next to your `<filename>.client.dart` entrypoint, the client bundle is **automatically included** during the server-side rendering.
+    If you have a peer `<filename>.server.dart` file next to your `<filename>.client.dart` entrypoint, the client bundle is **automatically included** in every page during the server-side rendering, even pages without `@client` components. Don't add a script tag for it yourself, as the client code would then run twice.
 
     For standalone client entrypoints, you need to manually include a script tag pointing to `<filename>.client.dart.js` in your page (usually in `Document(head: [...])`):
 
