@@ -33,6 +33,7 @@
 - Client-side `runApp()` now throws a `StateError` if a root component is already mounted. Call `detachRootComponent()` on the binding returned by `runApp()` before mounting another root.
 - Fixed projects created with `--backend shelf` ignoring the port `jaspr serve` runs on, so `--port`, or another port when 8080 is taken, left the server unreachable. The created server now listens on the `PORT` environment variable, like the default server.
 - Fixed `jaspr create` from a prerelease CLI adding the latest stable `jaspr_router`, `jaspr_content` and `jaspr_flutter_embed`, which require the previous `jaspr` version, so `dart pub get` failed in new projects with routing, Flutter embedding or the docs template. The CLI now adds the versions released together with it.
+- Exported `NotificationListener` from `package:jaspr/jaspr.dart`.
 
 ## 0.24.0-beta.2
 
