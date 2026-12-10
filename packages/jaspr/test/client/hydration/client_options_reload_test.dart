@@ -127,6 +127,42 @@ void main() {
     await _click('added', 'Added: 1');
   });
 
+  testClient('hydrates parent while nested deferred client is still loading', (tester) async {
+    final loading = Completer<void>();
+    final marker = DomValidator.clientMarkerPrefix;
+    final body = _parseBody(
+      '<!--${marker}shell data<{"child":"s${marker}1"}>-->'
+      '<div><button id="shell">Server</button>'
+      '<!--s${marker}1--><div>'
+      '<!--${marker}added--><button id="added">Server</button><span id="extra">Extra</span><!--/${marker}added-->'
+      '</div><!--/s${marker}1--></div>'
+      '<!--/${marker}shell-->',
+    );
+
+    await _start(
+      tester,
+      body,
+      ClientOptions(
+        clients: () => {
+          'shell': ClientLoader((params) => _Shell(child: params.mount(params.get<String>('child')))),
+          'added': ClientLoader((_) => const _Counter('added', 'Added'), loader: () => loading.future),
+        },
+      ),
+    );
+
+    // Parent hydrates and is interactive while the nested client's server DOM stays intact.
+    await _click('shell', 'Shell: 1');
+    expect(_button('added').textContent, 'Server');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    loading.complete();
+    await pumpEventQueue();
+
+    expect(web.document.getElementById('extra'), isNull);
+    expect(_button('added').textContent, 'Added: 0');
+    await _click('added', 'Added: 1');
+  });
+
   testClient('still reloads when a new client fails to load', (tester) async {
     var hasAdded = false;
     await _start(
