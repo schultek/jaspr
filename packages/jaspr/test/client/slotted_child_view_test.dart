@@ -2124,6 +2124,49 @@ void main() {
         ['applied', 'own applied', 'applied'],
       );
     });
+
+    testClient('preserves unhydrated content until preserveContent is replaced and then finalizes', (tester) async {
+      window.document.body!.innerHTML =
+          '<section><!--start--><p id="keep">Hydrate</p><span id="extra">Fallback</span><!--end--></section>'.toJS;
+      final section = window.document.body!.firstChild!;
+      final start = section.firstChild!;
+      final end = section.lastChild!;
+      final keepNode = window.document.getElementById('keep')!;
+
+      var resolved = false;
+      late void Function(void Function()) setState;
+
+      tester.pumpComponent(
+        SlottedChildView(
+          slots: [
+            .between(
+              start: start,
+              end: end,
+              child: StatefulBuilder(
+                builder: (context, set) {
+                  setState = set;
+                  if (!resolved) {
+                    return ChildSlot.preserveContent();
+                  }
+                  return p(id: 'keep', [.text('Client')]);
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(window.document.getElementById('keep'), same(keepNode));
+      expect(window.document.getElementById('extra'), isNotNull);
+
+      setState(() => resolved = true);
+      await pumpEventQueue();
+
+      expect(window.document.getElementById('keep'), same(keepNode));
+      expect(keepNode.textContent, 'Client');
+      expect(window.document.getElementById('extra'), isNull);
+    });
   });
 }
 

@@ -127,6 +127,42 @@ void main() {
     await _click('added', 'Added: 1');
   });
 
+  testClient('hydrates parent while nested deferred client is still loading', (tester) async {
+    final loading = Completer<void>();
+    final marker = DomValidator.clientMarkerPrefix;
+    final body = _parseBody(
+      '<!--${marker}shell data<{"child":"s${marker}1"}>-->'
+      '<div><button id="shell">Server</button>'
+      '<!--s${marker}1--><div>'
+      '<!--${marker}added--><button id="added">Server</button><span id="extra">Extra</span><!--/${marker}added-->'
+      '</div><!--/s${marker}1--></div>'
+      '<!--/${marker}shell-->',
+    );
+
+    await _start(
+      tester,
+      body,
+      ClientOptions(
+        clients: () => {
+          'shell': ClientLoader((params) => _Shell(child: params.mount(params.get<String>('child')))),
+          'added': ClientLoader((_) => const _Counter('added', 'Added'), loader: () => loading.future),
+        },
+      ),
+    );
+
+    // Parent hydrates and is interactive while the nested client's server DOM stays intact.
+    await _click('shell', 'Shell: 1');
+    expect(_button('added').textContent, 'Server');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    loading.complete();
+    await pumpEventQueue();
+
+    expect(web.document.getElementById('extra'), isNull);
+    expect(_button('added').textContent, 'Added: 0');
+    await _click('added', 'Added: 1');
+  });
+
   testClient('still reloads when a new client fails to load', (tester) async {
     var hasAdded = false;
     await _start(
@@ -151,7 +187,7 @@ void main() {
     await _click('existing', 'Existing: 2');
   });
 
-  testClient('keeps the page when it navigates while a new client loads', (tester) async {
+  testClient('ignores a stale deferred client load after another reload', (tester) async {
     final loading = Completer<void>();
     await _start(
       tester,
@@ -163,18 +199,52 @@ void main() {
       ),
     );
 
-    final reload = tester.binding.reloadBody(_parseBody('<p id="page">Reloaded</p>${_client('added')}'));
-    await pumpEventQueue();
+    await _reload(tester, _parseBody('<p id="page">First</p>${_client('added')}'));
+    expect(web.document.getElementById('page')!.textContent, 'First');
+    expect(_button('added').textContent, 'Server');
 
-    // The body being reloaded is the content of the page that is navigated away from.
-    web.window.history.pushState(null, '', '/other');
-    addTearDown(() => web.window.history.replaceState(null, '', '/'));
+    await _reload(tester, _parseBody('<p id="page">Second</p>'));
     loading.complete();
-    await reload;
     await pumpEventQueue();
 
-    expect(web.document.getElementById('page')!.textContent, 'Current');
+    expect(web.document.getElementById('page')!.textContent, 'Second');
     expect(web.document.getElementById('added'), isNull);
+  });
+
+  testClient('reattaches a still-loading deferred client across a body reload and finalizes after it loads', (
+    tester,
+  ) async {
+    final loading = Completer<void>();
+    final marker = DomValidator.clientMarkerPrefix;
+    web.HTMLElement pageBody(String label) => _parseBody(
+      '<p id="page">$label</p>'
+      '<!--${marker}added--><button id="added">$label</button><span id="extra">Extra</span><!--/${marker}added-->',
+    );
+
+    await _start(
+      tester,
+      _parseBody('<p id="page">Initial</p>'),
+      ClientOptions(
+        clients: () => {
+          'added': ClientLoader((_) => const _Counter('added', 'Added'), loader: () => loading.future),
+        },
+      ),
+    );
+
+    await _reload(tester, pageBody('First'));
+    expect(_button('added').textContent, 'First');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    await _reload(tester, pageBody('Second'));
+    expect(_button('added').textContent, 'Second');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    loading.complete();
+    await pumpEventQueue();
+
+    expect(web.document.getElementById('extra'), isNull);
+    expect(_button('added').textContent, 'Added: 0');
+    await _click('added', 'Added: 1');
   });
 
   for (final hasExistingClient in [false, true]) {

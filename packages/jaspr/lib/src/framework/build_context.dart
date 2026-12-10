@@ -5,6 +5,9 @@ sealed class BuildContext {
   /// The current configuration of the [Element] that is this [BuildContext].
   Component get component;
 
+  /// Whether the [component] is currently mounted in the element tree.
+  bool get mounted;
+
   /// The root component binding that manages the component tree.
   AppBinding get binding;
 

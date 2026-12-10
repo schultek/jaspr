@@ -1,5 +1,7 @@
 ## Unreleased 0.24.0-beta.3
 
+- Nested `@client` components now hydrate independently of their parent `@client` components as their deferred libraries load, instead of blocking parent hydration until all nested clients finish loading.
+  - As a result, a nested `@client` component may not yet be mounted in the component tree when its parent `@client` component first builds (its server-rendered DOM remains in place until it finishes loading).
 - Fixed hot reload when adding new `@client` components, including the first client on a page.
   - Existing components keep their state when a new component has the same filename in another directory.
   - **Breaking:** Pages now include the script of the server entrypoint's peer `.client.dart` file even when they render no `@client` components. Remove any script tag you added for it manually, as the client code would otherwise run twice. Standalone fragments still only include the script when they render a `@client` component.

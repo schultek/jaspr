@@ -19,9 +19,11 @@ sealed class ComponentAnchor {
 class ClientComponentAnchor extends ComponentAnchor {
   ClientComponentAnchor._(super.name, super.key, super.startNode, this.data, this.apply);
 
-  String? data;
-  String? apply;
-  late FutureOr<ClientBuilder> builder;
+  final String? data;
+  final String? apply;
+  ClientBuilder? _builder;
+  VoidCallback? _onResolved;
+  bool Function()? _isMounted;
   final List<ServerComponentAnchor> serverAnchors = [];
 
   List<_ApplyData> get _decodedApplyParams {
@@ -45,22 +47,26 @@ class ClientComponentAnchor extends ComponentAnchor {
     return const {};
   }
 
-  /// Whether this component can be built synchronously.
-  ///
-  /// This requires both its own [builder] to be loaded and
-  /// the client components nested in its [serverAnchors] to be resolved.
-  bool get isResolved => builder is ClientBuilder && serverAnchors.every((a) => a.isResolved);
-
-  Future<void> resolve() async {
-    final (clientBuilder, _) = await (Future.value(builder), serverAnchors.map((a) => a.resolve()).wait).wait;
-    builder = clientBuilder;
+  void _setBuilder(FutureOr<ClientBuilder> builder) {
+    if (builder is Future<ClientBuilder>) {
+      builder
+          .then((resolvedBuilder) {
+            _builder = resolvedBuilder;
+            _onResolved?.call();
+          })
+          .onError((error, stackTrace) {
+            if (_isMounted?.call() ?? true) {
+              print("Error loading client component '$name': $error");
+            }
+          });
+    } else {
+      _builder = builder;
+    }
   }
 
-  Component build() {
-    assert(builder is ClientBuilder, 'ClientComponentAnchor was not resolved before calling build()');
-
+  Component _build(ClientBuilder clientBuilder) {
     final clientParameters = ClientParams(_decodedParameters, serverAnchors);
-    var component = (builder as ClientBuilder)(clientParameters);
+    var component = clientBuilder(clientParameters);
 
     for (final apply in _decodedApplyParams) {
       component = Component.apply(
@@ -73,7 +79,30 @@ class ClientComponentAnchor extends ComponentAnchor {
       );
     }
 
-    return Builder(key: _ClientAnchorKey(key), builder: (_) => component);
+    return component;
+  }
+
+  Component build() {
+    Component? builtComponent;
+    return StatefulBuilder(
+      key: _ClientAnchorKey(key),
+      builder: (context, setState) {
+        if (_builder case final clientBuilder?) {
+          _onResolved = null;
+          _isMounted = null;
+          return builtComponent ??= _build(clientBuilder);
+        }
+
+        _isMounted = () => context.mounted;
+        _onResolved = () {
+          if (context.mounted) {
+            setState(() {});
+          }
+        };
+
+        return ChildSlot.preserveContent();
+      },
+    );
   }
 
   ChildSlot createSlot() {
@@ -112,12 +141,6 @@ class ServerComponentAnchor extends ComponentAnchor {
   ServerComponentAnchor(super.name, super.key, super.startNode);
 
   final List<ClientComponentAnchor> clientAnchors = [];
-
-  bool get isResolved => clientAnchors.every((a) => a.isResolved);
-
-  Future<void> resolve() async {
-    await [for (final anchor in clientAnchors) anchor.resolve()].wait;
-  }
 
   Component build() {
     final List<web.Node> nodes = [];
@@ -244,7 +267,7 @@ List<ClientComponentAnchor> extractAnchors({List<web.Node>? nodes}) {
         assert(start.parentNode == currNode.parentNode, 'Found client component anchors with different parent nodes.');
 
         comp.endNode = currNode;
-        comp.builder = getClientByName(name);
+        comp._setBuilder(getClientByName(name));
 
         if (!kDebugMode) {
           // Remove the data string.
