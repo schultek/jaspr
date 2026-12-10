@@ -175,6 +175,42 @@ void main() {
     expect(web.document.getElementById('added'), isNull);
   });
 
+  testClient('reattaches a still-loading deferred client across a body reload and finalizes after it loads', (
+    tester,
+  ) async {
+    final loading = Completer<void>();
+    final marker = DomValidator.clientMarkerPrefix;
+    web.HTMLElement pageBody(String label) => _parseBody(
+      '<p id="page">$label</p>'
+      '<!--${marker}added--><button id="added">$label</button><span id="extra">Extra</span><!--/${marker}added-->',
+    );
+
+    await _start(
+      tester,
+      _parseBody('<p id="page">Initial</p>'),
+      ClientOptions(
+        clients: () => {
+          'added': ClientLoader((_) => const _Counter('added', 'Added'), loader: () => loading.future),
+        },
+      ),
+    );
+
+    await _reload(tester, pageBody('First'));
+    expect(_button('added').textContent, 'First');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    await _reload(tester, pageBody('Second'));
+    expect(_button('added').textContent, 'Second');
+    expect(web.document.getElementById('extra'), isNotNull);
+
+    loading.complete();
+    await pumpEventQueue();
+
+    expect(web.document.getElementById('extra'), isNull);
+    expect(_button('added').textContent, 'Added: 0');
+    await _click('added', 'Added: 1');
+  });
+
   for (final hasExistingClient in [false, true]) {
     testClient('reloads new client registrations with existing client: $hasExistingClient', (tester) async {
       var version = 0;
