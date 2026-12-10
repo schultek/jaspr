@@ -11,6 +11,7 @@ export 'src/components/badge.dart';
 export 'src/components/basic.dart';
 export 'src/components/document.dart';
 export 'src/components/listenable_builder.dart';
+export 'src/components/notification_listener.dart';
 export 'src/foundation/annotations.dart';
 export 'src/foundation/basic_types.dart';
 export 'src/foundation/binding.dart';
