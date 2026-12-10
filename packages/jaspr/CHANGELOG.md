@@ -12,6 +12,8 @@
   - Create one with `RequestLike(url: '/', basePath: '/', headers: {})`, or from a shelf `Request` with `RequestLike.fromShelf(request)`.
   - Its `headers` (`Map<String, String>`) and `headersAll` (`Map<String, List<String>>`) are unmodifiable and case-insensitive, matching `context.headers` and `context.headersAll`.
 - Fixed `context.headers` joining multiple `Cookie` headers with `,`, which does not separate cookies. They are now joined with `; `.
+- **Breaking**: Changed the `ChildSlotRenderObject` constructors to take the view's `SlottedDomRenderObject` first, as a custom `ChildSlot` receives it in `createRenderObject`.
+- Fixed hydration failing with "Null check operator used on a null value." when a `@client` component mounts a server component parameter in a new parent element and the parameter has a nested `@client` component at its root.
 - Added support for `package:build` 5.x in `jaspr_builder` while retaining support for 4.x.
 - Fixed removing or replacing a fragment inside another fragment, including `Component.empty()`, failing with "Cannot remove fragment from a different parent." when asserts are enabled (such as in `jaspr serve`), which stopped the update and left the old content in place.
 - Fixed a hue rotation crossing zero in `Color.withHue` producing the wrong color.
