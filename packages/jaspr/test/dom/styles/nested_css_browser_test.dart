@@ -80,6 +80,26 @@ void main() {
       expect(before.getPropertyValue('width'), equals('20px'));
     });
 
+    test('a container rule applies by the width of the container', () {
+      final host = render(
+        [
+          css('.container').styles(containerType: ContainerType.inlineSize, containerName: 'sidebar'),
+          css('#narrow').styles(width: 200.px),
+          css('#wide').styles(width: 400.px),
+          css('.box', [
+            css('&').styles(width: 10.px),
+            css.container('(max-width: 300px)', name: 'sidebar', [css('&').styles(width: 20.px)]),
+          ]),
+        ],
+        '<div class="container" id="narrow"><p class="box"></p></div><div class="container" id="wide"><p class="box"></p></div>',
+      );
+
+      // Both boxes are in the same viewport, so only the width of their
+      // container can tell them apart.
+      expect(styleOf(host.querySelector('#narrow .box')!, 'width'), equals('20px'));
+      expect(styleOf(host.querySelector('#wide .box')!, 'width'), equals('10px'));
+    });
+
     test('three levels deep still resolve', () {
       final host = render([
         css('.a', [

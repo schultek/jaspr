@@ -651,6 +651,34 @@ class _OnlyOverflow implements Overflow {
   };
 }
 
+/// The `container-type` CSS property makes an element a query container, so that its
+/// descendants can be styled based on its size using `css.container()`.
+///
+/// Read more: [MDN `container-type`](https://developer.mozilla.org/en-US/docs/Web/CSS/container-type)
+enum ContainerType {
+  /// The element is not a query container for size queries, but can still be one for
+  /// style queries. This is the default value.
+  normal('normal'),
+
+  /// The element is a query container for size queries on both its width and height.
+  /// Its content no longer affects its size, so it usually needs an explicit height.
+  size('size'),
+
+  /// The element is a query container for size queries on its inline size, which is the
+  /// width in horizontal writing modes. Its content no longer affects its inline size.
+  inlineSize('inline-size'),
+
+  inherit('inherit'),
+  initial('initial'),
+  revert('revert'),
+  revertLayer('revert-layer'),
+  unset('unset');
+
+  /// The css value
+  final String value;
+  const ContainerType(this.value);
+}
+
 /// The `visibility` CSS property shows or hides an element without changing the
 /// layout of a document. The property can also hide rows or columns in a `<table>`.
 ///
