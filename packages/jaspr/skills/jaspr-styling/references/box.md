@@ -24,6 +24,11 @@ When managing element structure, positioning, backgrounds, and user interaction,
 - `Visibility? visibility`: `.hidden`, `.visible` or `.collapse`
 - `double? opacity`: `0.5` *(double from 0.0 to 1.0)*
 
+## Container Queries
+Style the descendants of an element based on its size with `css.container('(max-width: 400px)', [...], name: 'sidebar')`:
+- `ContainerType? containerType`: `.inlineSize` *(query the width)*, `.size` *(query width and height)* or `.normal`
+- `String? containerName`: `'sidebar'`
+
 ## Transforms
 Manipulate the element's coordinate space natively:
 - `Transform? transform`: `.translate(x: 10.px, y: 10.px)`, `.scale(1.5)`, `.rotate(45.deg)`, `.combine([.translate(x: 10.px), .rotate(45.deg)])`

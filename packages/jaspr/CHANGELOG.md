@@ -1,3 +1,7 @@
+## Unreleased 0.24.0-beta.4
+
+- Added `css.container()` to style elements based on the size of their container using `@container` rules, and the `containerType` and `containerName` styles properties.
+
 ## 0.24.0-beta.3
 
 ### New Features and Improvements
