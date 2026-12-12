@@ -208,6 +208,27 @@ void main() {
       );
     });
 
+    test('recurses into @container rules with nested children', () {
+      expect(
+        scopeRule(
+          css.container('(min-width: 400px)', name: 'sidebar', [
+            css('div', [
+              css('p').styles(color: Colors.red),
+            ]),
+          ]),
+        ).toCss(),
+        equals(
+          '@container sidebar (min-width: 400px) {\n'
+          '  :where(div):not(:where([class~=not-content],[class~=not-content] *)) {\n'
+          '    :where(p):not(:where([class~=not-content],[class~=not-content] *)) {\n'
+          '      color: red;\n'
+          '    }\n'
+          '  }\n'
+          '}',
+        ),
+      );
+    });
+
     test('scopes multiple rules via scopeContent', () {
       expect(
         scopeContent([
