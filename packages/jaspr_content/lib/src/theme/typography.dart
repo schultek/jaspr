@@ -58,6 +58,11 @@ StyleRule scopeRule(StyleRule rule) {
       name: name,
       styles: rules.map(scopeRule).toList(),
     ),
+    ContainerStyleRule(:final name, :final condition, :final rules) => ContainerStyleRule(
+      name: name,
+      condition: condition,
+      styles: rules.map(scopeRule).toList(),
+    ),
     _ => rule,
   };
 }

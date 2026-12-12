@@ -50,7 +50,11 @@ class App extends StatelessComponent {
     // Responsive queries
     css.media(MediaQuery.screen(maxWidth: 600.px), [
       css('.main').styles(flexDirection: .column),
-    ])
+    ]),
+    // Container queries, for an ancestor with `containerType: .inlineSize`
+    css.container('(max-width: 400px)', [
+      css('.main').styles(flexDirection: .column),
+    ]),
   ];
 }
 ```
@@ -135,6 +139,8 @@ Styles({ // or .styles({
   double? opacity,
   Visibility? visibility,
   Overflow? overflow,
+  ContainerType? containerType,
+  String? containerName,
   Appearance? appearance,
   BoxShadow? shadow,
   Filter? filter,
@@ -206,7 +212,7 @@ Styles({ // or .styles({
 
 - `references/sizing.md` (Units like `.px`, `.percent`, dimensions, margin, padding, borders, border-radius)
 - `references/color.md` (Colors, HEX, RGB, HSL values)
-- `references/box.md` (Position, overflow, transform, background, cursor, filters, z-index, visibility)
+- `references/box.md` (Position, overflow, container queries, transform, background, cursor, filters, z-index, visibility)
 - `references/typography.md` (Text alignment, fonts, text decoration, letter spacing)
 - `references/flexbox.md` (Flexbox container/item, flex layout, alignments)
 - `references/grid.md` (Grid layout, track sizes, gaps, templates)

@@ -222,3 +222,33 @@ Renders to:
 }
 ```
 
+#### css.container()
+
+The `css.container()` function renders a `@container` css rule. It takes the condition as a string and an optional container `name`.
+
+```dart
+css('.sidebar').styles(
+  containerType: ContainerType.inlineSize,
+  containerName: 'sidebar',
+),
+css.container('(max-width: 400px)', name: 'sidebar', [
+  css('.card').styles(flexDirection: FlexDirection.column),
+]),
+```
+
+Renders to:
+
+```css
+.sidebar {
+  container-type: inline-size;
+  container-name: sidebar;
+}
+@container sidebar (max-width: 400px) {
+  .card {
+    flex-direction: column;
+  }
+}
+```
+
+The rule applies to elements inside the container, not to the container itself.
+

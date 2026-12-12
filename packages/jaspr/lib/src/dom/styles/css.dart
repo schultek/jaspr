@@ -55,6 +55,9 @@ import 'styles.dart';
 ///   css.media(MediaQuery.screen(minWidth: 800.px), [
 ///     css('.someclass').styles(width: 200.px),
 ///   ]);
+///   css.container('(min-width: 400px)', [
+///     css('.someclass').styles(width: 200.px),
+///   ]);
 ///   ```
 const css = CssUtility._();
 
@@ -110,6 +113,22 @@ class CssUtility {
   /// your code or nested inside any other conditional group at-rule.
   SupportsStyleRule supports(String condition, List<StyleRule> styles) {
     return SupportsStyleRule(condition: condition, styles: styles);
+  }
+
+  /// Renders a `@container` css rule.
+  ///
+  /// The `@container` CSS at-rule is used to apply styles to elements based on the size or other features of their
+  /// container instead of the viewport. The condition is checked against the nearest ancestor with a matching
+  /// [ContainerType], or if a [name] is given, the nearest one that also has that container name.
+  ///
+  /// ```dart
+  /// css('.sidebar').styles(containerType: ContainerType.inlineSize),
+  /// css.container('(max-width: 400px)', [
+  ///   css('.card').styles(flexDirection: FlexDirection.column),
+  /// ]),
+  /// ```
+  ContainerStyleRule container(String condition, List<StyleRule> styles, {String? name}) {
+    return ContainerStyleRule(name: name, condition: condition, styles: styles);
   }
 
   /// Renders a `@keyframes` css rule.
