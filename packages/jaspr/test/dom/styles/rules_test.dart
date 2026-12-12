@@ -178,6 +178,38 @@ void main() {
       );
     });
 
+    group('container', () {
+      test('renders correct css', () {
+        expect(
+          css.container('(min-width: 400px)', [css('.main').styles(width: 100.px)]).toCss(),
+          equals(
+            '@container (min-width: 400px) {\n'
+            '  .main {\n'
+            '    width: 100px;\n'
+            '  }\n'
+            '}',
+          ),
+        );
+      });
+
+      test('renders correct css with name', () {
+        expect(
+          StyleRule.container(
+            name: 'sidebar',
+            condition: '(min-width: 400px)',
+            styles: [css('.main').styles(width: 100.px)],
+          ).toCss(),
+          equals(
+            '@container sidebar (min-width: 400px) {\n'
+            '  .main {\n'
+            '    width: 100px;\n'
+            '  }\n'
+            '}',
+          ),
+        );
+      });
+    });
+
     test('keyframes', () {
       expect(
         StyleRule.keyframes(name: 'fade', styles: {'from': Styles(opacity: 0), 'to': Styles(opacity: 1)}).toCss(),
@@ -281,6 +313,7 @@ void main() {
         css('.main', [
           css.supports('(display: grid)', [css('&').styles(display: Display.grid)]),
           css.layer(name: 'base', [css('&').styles(width: 100.px)]),
+          css.container('(min-width: 400px)', name: 'sidebar', [css('&').styles(width: 200.px)]),
         ]).toCss(),
         equals(
           '.main {\n'
@@ -289,6 +322,9 @@ void main() {
           '  }\n'
           '  @layer base {\n'
           '    width: 100px;\n'
+          '  }\n'
+          '  @container sidebar (min-width: 400px) {\n'
+          '    width: 200px;\n'
           '  }\n'
           '}',
         ),
