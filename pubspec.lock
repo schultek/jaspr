@@ -261,10 +261,10 @@ packages:
     dependency: transitive
     description:
       name: cli_completion
-      sha256: d61bbbfccabe02fdad54eeb275586e15e31abdeb35ec7a0d68832fae473cc298
+      sha256: "8bd00b99aa800ab82fd352ff6a78fa7cdee2184ce8cf1fc0236ac5f04f366c87"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.0"
+    version: "0.7.0"
   cli_config:
     dependency: transitive
     description:
@@ -580,10 +580,10 @@ packages:
     dependency: transitive
     description:
       name: equatable
-      sha256: "3bce007a596ff8b3119c45d68aaef631272537c03d30e5d4534dd24bf4c5eaa2"
+      sha256: ea36e500cbf0ec18361deabca755434f73e42fe53c5130021c7e2d6b5ebe1702
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "3.0.0"
   extension_discovery:
     dependency: transitive
     description:
@@ -2090,5 +2090,5 @@ packages:
     source: hosted
     version: "2.2.4"
 sdks:
-  dart: ">=3.13.0 <3.15.0-z"
+  dart: ">=3.14.0 <3.15.0-z"
   flutter: ">=3.47.0 <4.0.0"
