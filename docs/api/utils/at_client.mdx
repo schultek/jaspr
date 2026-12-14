@@ -7,7 +7,7 @@ description: With the @client annotation you can automatically hydrate selected 
 
 A component annotated with `@client` will be automatically hydrated on the client after it has been pre-rendered. In principle, this is like 'resuming' the rendering for a component and picking up where the server-side rendering has left off.
 
-A `@client` component acts as a 'boundary' between server and client. Components in the tree above will be rendered **only on the server**, while components in the tree below will be rendered **both on the server and client**.
+A `@client` component and the children it builds run on both the server and the client. You can pass [Server Components](#server-components-passing-components) as parameters to keep parts of the subtree on the server.
 
 <Info>
 It is generally recommended to keep a 'mental note' about which components are only rendered on the server, and which are also rendered on the client. This distinction may become important later when you develop your website and want to import some server-specific or client-specific library or package. Then you need to make sure that your component compiles for all environments
@@ -78,6 +78,15 @@ class App extends StatelessComponent {
 
   final String title;
 
+  /* ... */
+}
+```
+
+Jaspr also supports [primary constructors](/dev/cli#dart-experiments) with declaring parameters:
+
+```dart
+@client
+class const App({required final String title, super.key}) extends StatelessComponent {
   /* ... */
 }
 ```

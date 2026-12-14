@@ -17,3 +17,5 @@ This function works both on the client and on the server when you use **static**
 incoming request.
 
 2. **On the client** this attaches the given component to the DOM and thereby making your app interactive.
+
+On the client, calling `runApp` while a root component is mounted throws a `StateError`. To replace the root, first call `detachRootComponent()` on the binding returned by `runApp`.

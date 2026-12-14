@@ -20,13 +20,17 @@ There are two main functions that enable this:
 
 - `Handler serveApp(AppHandler handler)` bundles everything jaspr does on the server into a custom shelf handler.
   The handler can then be passed to your backend or server implementation.
-- `Future<ResponseLike> renderComponent(Component app)` directly renders the provided component and returns
-  the HTTP status code, body bytes, and headers. In a shelf handler, return `(await renderComponent(app)).toShelf()`.
+- `Future<ResponseLike> renderComponent(Component app)` directly renders the provided component and
+  returns a response with `statusCode`, `body` (in bytes), and `headers`.
+  In a shelf handler, return `(await renderComponent(app)).toShelf()`.
+
+Use `RequestLike.fromShelf(request)` to pass a Shelf request to `ServerAppBinding`.
 
 <Warning>
-When using your own backend setup, you can still do `jaspr serve`, however auto-reload won't work
-on the server automatically.
+`jaspr serve` sets `PORT` and calls `main()` again on hot reload. Close or reuse the existing server and call `ServerApp.reassemble()` to notify reload listeners.
 </Warning>
+
+To run your backend separately, start `jaspr serve --skip-server --port 5567` and set `JASPR_PROXY_PORT=5567` in the backend's environment.
 
 ## Shelf
 
@@ -39,16 +43,22 @@ Since jaspr used shelf internally, it is pretty straightforward to build a custo
 shelf.
 
 ```dart title="lib/main.server.dart"
+HttpServer? server;
+
 void main() async {
   var handler = serveApp((request, render) {
-    // Optionally do something with `request`
+    // Optionally do something with `request`.
     print("Request uri is ${request.requestedUri}");
-    // Return a server-rendered response by calling `render()` with your root component
+    // Return a server-rendered response by calling `render()` with your root component.
     return render(App());
   });
 
-  // provide `handler` to your app, e.g.
-  await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080);
+  if (server case final server?) {
+    await server.close();
+    ServerApp.reassemble();
+  }
+  final port = int.parse(Platform.environment['PORT'] ?? '8080');
+  server = await shelf_io.serve(handler, InternetAddress.anyIPv4, port);
 }
 ```
 
