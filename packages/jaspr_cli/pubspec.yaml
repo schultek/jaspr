@@ -28,7 +28,7 @@ dependencies:
   async: ^2.13.0
   browser_launcher: ^1.1.2
   build_daemon: ^4.1.4
-  cli_completion: ^0.6.0
+  cli_completion: ">=0.6.0 <0.8.0"
   cli_util: ^0.6.0
   collection: ^1.17.1
   dart_data_home: ^0.1.1
