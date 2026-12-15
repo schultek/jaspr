@@ -31,9 +31,7 @@ There are currently the following configuration options available:
 
 <Property name="port" type="int" optional>
 
-  *Only applicable in "static" or "server" mode.*
-
-  Specifies the target port to use when **serving** your project. This is optional and defaults to "8080" if not set. Can be overridden by the `--port` flag with `jaspr serve`.
+  Sets the preferred port for `jaspr serve` and static builds (default `8080`). Jaspr selects another port if it's busy. An explicit `--port` takes precedence and must be available.
 </Property>
 
 ---
@@ -58,12 +56,12 @@ There are currently the following configuration options available:
   - `inline`: Styles are inlined into the pre-rendered HTML (Not supported in `client` mode).
   - `standalone`: Styles are generated as a standalone CSS file.
 
-  It is optional and defaults to `inline` for **static** and **server** mode and `standalone` for **client** mode.
+  `jaspr create` sets `styles: standalone` in new projects. If omitted, `styles` defaults to `inline` for **static** and **server** mode and `standalone` for **client** mode.
 
   <Warning>
     When using `inline`, all libraries containing `@css` definitions are executed during the pre-rendering process on the server. Therefore, importing web-only libraries like `dart:js_interop` or `package:web` will lead to compilation errors. See [Using Platform Libraries](/dev/server#using-platform-libraries) for ways to avoid this.
 
-    When using `standalone`, the CSS is generated during the serve/build step in a custom VM environment that also supports importing web-only libraries. During development, styles are automatically hot-reloaded when the source files are changed.
+    When using `standalone`, the CSS is generated during the serve/build step in a custom VM environment that also supports importing web-only libraries. Standalone stylesheets support [hot reload](/dev/cli#hot-reload).
   </Warning>
 </Property>
 

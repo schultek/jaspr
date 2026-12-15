@@ -86,14 +86,12 @@ If the template isn't the right fit for you, it's also very easy to get started 
   </Step>
   <Step title="Update main.server.dart">
 
-    Remove all files in `lib/` except for `main.server.dart` and `main.server.options.dart`.
-
     Open the `lib/main.server.dart` file in your project. This is where you will set up the `jaspr_content` package to load and render your content.
 
     Replace the contents of `lib/main.server.dart` with the following code:
 
     ```dart title="lib/main.server.dart"
-    import 'package:jaspr/jaspr.dart';
+    import 'package:jaspr/server.dart';
     import 'package:jaspr_content/jaspr_content.dart';
 
     import 'main.server.options.dart';

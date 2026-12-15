@@ -57,7 +57,7 @@ You can define a global stylesheet from your Dart code using one of the followin
 
 1. Passing [Style Rules](/api/utils/at_css#defining-style-rules) to [Document(styles: ...)](/api/components/document#parameters). This will render the provided styles into a global stylesheet inside the `<head>` element.
 
-2. Using the [@css](/api/utils/at_css#registering-style-rules) annotation on a global variable to automatically render the annotated styles into a global stylesheet inside the `<head>` element.
+2. Using the [@css](/api/utils/at_css#registering-style-rules) annotation on a global variable to render styles inline or in a [standalone stylesheet](/api/config).
 
 3. Using the [Style](/api/components/style) component to manually define a `<style>` element anywhere in the tree.
 
