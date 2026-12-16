@@ -4,7 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import '../components/counter.dart';
 import '../constants/theme.dart';
 {{#multipage}}
-// By using the @client annotation this component will be automatically compiled to JavaScript and mounted
+// By using the @client annotation this component will be automatically compiled to JavaScript/WASM and mounted
 // on the client. Therefore:
 // - this file and any imported file must be compilable for both server and client environments.
 // - this component and any child components will be built once on the server during pre-rendering and then
@@ -24,8 +24,6 @@ class HomeState extends State<Home> {
     // Run code depending on the rendering environment.
     if (kIsWeb) {
       print('Hello client');
-      // In server/static mode, `main.client.dart` mounts `ClientApp()`, so per-component
-      // client initialization logic belongs here inside `initState()` guarded by `kIsWeb`.
     } else {
       print('Hello server');
     }
@@ -58,17 +56,18 @@ class Home extends StatelessComponent {
         gap: .all(1.rem),
         textAlign: .center,
       ),
-      css('.logo-wrap').styles(
-        display: .flex,
-        padding: .all(1.25.rem),
-        margin: .only(bottom: 0.5.rem),
-        border: .all(color: borderColor, width: 2.px),
-        radius: .circular(20.px),
-        shadow: cardShadow,
-        justifyContent: .center,
-        alignItems: .center,
-        raw: cardBackground,
-      ),
+      css('.logo-wrap')
+          .styles(
+            display: .flex,
+            padding: .all(1.25.rem),
+            margin: .only(bottom: 0.5.rem),
+            border: .all(color: borderColor, width: 2.px),
+            radius: .circular(20.px),
+            shadow: cardShadow,
+            justifyContent: .center,
+            alignItems: .center,
+          )
+          .combine(cardBackground),
       css('.subtitle').styles(
         fontSize: 1.1.rem,
       ),

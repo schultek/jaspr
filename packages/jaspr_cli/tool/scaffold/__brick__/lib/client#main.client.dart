@@ -1,6 +1,6 @@
 /// The entrypoint for the **client** app.
 ///
-/// This file is compiled to JavaScript and executed on the client when loading the page.
+/// This file is compiled to JavaScript/WASM and executed on the client when loading the page.
 library;
 
 // Client-specific Jaspr import.

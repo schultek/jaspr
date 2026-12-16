@@ -24,9 +24,11 @@ final cardShadow = BoxShadow(
   color: shadowColor,
 );
 
-final cardBackground = {
-  'background-image': 'linear-gradient(180deg, ${backgroundColor.value} 0%, ${surfaceLow.value} 100%)',
-};
+final cardBackground = Styles(
+  raw: {
+    'background-image': 'linear-gradient(180deg, ${backgroundColor.value} 0%, ${surfaceLow.value} 100%)',
+  },
+);
 
 // Defines the global CSS styles for this project.
 //
@@ -51,12 +53,6 @@ List<StyleRule> get styles => [
       FontFamilies.sansSerif,
     ]),
     backgroundColor: backgroundColor,
-    raw: {
-      // Progressive enhancement over `100.vh` for mobile browsers with dynamic toolbars.
-      'min-height': '100dvh',
-      '-webkit-font-smoothing': 'antialiased',
-      '-moz-osx-font-smoothing': 'grayscale',
-    },
   ),
   css('h1').styles(
     margin: .zero,

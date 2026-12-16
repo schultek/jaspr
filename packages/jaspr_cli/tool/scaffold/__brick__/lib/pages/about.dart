@@ -4,7 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import '../constants/theme.dart';
 {{#multipage}}
 // Because this page has no interactive state and is not annotated with `@client`,
-// in multi-page server/static mode it renders exclusively on the server and ships 0 KB of client JS.{{/multipage}}
+// it renders exclusively on the server and ships 0 KB of client JS.{{/multipage}}
 class About extends StatelessComponent {
   const About({super.key});
 
@@ -89,17 +89,18 @@ class About extends StatelessComponent {
           listStyle: .none,
         ),
         css('li', [
-          css('&').styles(
-            display: .flex,
-            padding: .all(1.5.rem),
-            border: .all(color: borderColor, width: 2.px),
-            radius: .circular(12.px),
-            shadow: cardShadow,
-            transition: Transition('border-color', duration: 150.ms, curve: .ease),
-            flexDirection: .column,
-            gap: .all(0.5.rem),
-            raw: cardBackground,
-          ),
+          css('&')
+              .styles(
+                display: .flex,
+                padding: .all(1.5.rem),
+                border: .all(color: borderColor, width: 2.px),
+                radius: .circular(12.px),
+                shadow: cardShadow,
+                transition: Transition('border-color', duration: 150.ms, curve: .ease),
+                flexDirection: .column,
+                gap: .all(0.5.rem),
+              )
+              .combine(cardBackground),
           css('&:hover').styles(
             border: .all(color: borderHoverColor, width: 2.px),
           ),

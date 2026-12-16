@@ -13,7 +13,7 @@ import 'pages/home.dart';
 // will be compiled and mounted on the client.
 class App extends StatelessComponent {
   const App({super.key});{{/multipage}}{{^multipage}}
-// By using the @client annotation this component will be automatically compiled to JavaScript and mounted
+// By using the @client annotation this component will be automatically compiled to JavaScript/WASM and mounted
 // on the client. Therefore:
 // - this file and any imported file must be compilable for both server and client environments.
 // - this component and any child components will be built once on the server during pre-rendering and then
@@ -33,8 +33,6 @@ class AppState extends State<App> {
     // Run code depending on the rendering environment.
     if (kIsWeb) {
       print('Hello client');
-      // In server/static mode, `main.client.dart` mounts `ClientApp()`, so per-component
-      // client initialization logic belongs here inside `initState()` guarded by `kIsWeb`.
     } else {
       print('Hello server');
     }
@@ -49,7 +47,6 @@ class App extends StatelessComponent {
     // Renders a <div class="main"> HTML element with children.
     return div(classes: 'main', [{{#routing}}{{#multipage}}
       const Header(),
-      // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
       main_([
         Router(routes: [
           Route(path: '/', title: 'Home', builder: (context, state) => const Home()),
@@ -60,7 +57,6 @@ class App extends StatelessComponent {
         ShellRoute(
           builder: (context, state, child) => .fragment([
             const Header(),
-            // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
             main_([child]),
           ]),
           routes: [
@@ -69,7 +65,6 @@ class App extends StatelessComponent {
           ],
         ),
       ]),{{/multipage}}{{/routing}}{{^routing}}
-      // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
       main_([
         const Home(),
         const About(),
