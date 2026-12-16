@@ -18,7 +18,7 @@ class CounterState extends State<Counter> {
 
   @override
   Component build(BuildContext context) {
-    final counter = div(classes: 'counter', [
+    {{#flutter}}final counter = {{/flutter}}{{^flutter}}return {{/flutter}}div(classes: 'counter', [
       button(
         type: .button,
         attributes: const {'aria-label': 'Decrement count'},
@@ -46,9 +46,7 @@ class CounterState extends State<Counter> {
           setState(() => count = value);
         },
       ),
-    ]);{{/flutter}}{{^flutter}}
-
-    return counter;{{/flutter}}
+    ]);{{/flutter}}
   }
 
   @css
