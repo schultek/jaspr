@@ -9,10 +9,11 @@ import 'pages/home.dart';
 // The main component of your application.{{#server}}
 //{{#multipage}}
 // By using multi-page routing, this component will only be built on the server during pre-rendering and
-// **not** executed on the client. Instead only the nested [Home] and [About] components will be mounted on the client.
+// **not** executed on the client. Instead, only components annotated with `@client` (like [Home])
+// will be compiled and mounted on the client.
 class App extends StatelessComponent {
   const App({super.key});{{/multipage}}{{^multipage}}
-// By using the @client annotation this component will be automatically compiled to javascript and mounted
+// By using the @client annotation this component will be automatically compiled to JavaScript and mounted
 // on the client. Therefore:
 // - this file and any imported file must be compilable for both server and client environments.
 // - this component and any child components will be built once on the server during pre-rendering and then
@@ -26,18 +27,16 @@ class App extends StatefulComponent {
 }
 
 class AppState extends State<App> {
-
   @override
   void initState() {
     super.initState();
     // Run code depending on the rendering environment.
     if (kIsWeb) {
-      print("Hello client");
-      // When using @client components there is no default `main()` function on the client where you would normally
-      // run any client-side initialization logic. Instead you can put it here, considering this component is only
-      // mounted once at the root of your client-side component tree.
+      print('Hello client');
+      // In server/static mode, `main.client.dart` mounts `ClientApp()`, so per-component
+      // client initialization logic belongs here inside `initState()` guarded by `kIsWeb`.
     } else {
-      print("Hello server");
+      print('Hello server');
     }
   }{{/multipage}}{{/server}}{{^server}}
 class App extends StatelessComponent {
@@ -46,26 +45,35 @@ class App extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     // This method is rerun every time the component is rebuilt.
-    
-    // Renders a <div class="main"> html element with children.
+
+    // Renders a <div class="main"> HTML element with children.
     return div(classes: 'main', [{{#routing}}{{#multipage}}
-      const Header(),{{/multipage}}
-      Router(routes: [{{#multipage}}
-        Route(path: '/', title: 'Home', builder: (context, state) => const Home()),
-        Route(path: '/about', title: 'About', builder: (context, state) => const About()),{{/multipage}}{{^multipage}}
+      const Header(),
+      // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
+      main_([
+        Router(routes: [
+          Route(path: '/', title: 'Home', builder: (context, state) => const Home()),
+          Route(path: '/about', title: 'About', builder: (context, state) => const About()),
+        ]),
+      ]),{{/multipage}}{{^multipage}}
+      Router(routes: [
         ShellRoute(
           builder: (context, state, child) => .fragment([
             const Header(),
-            child,
+            // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
+            main_([child]),
           ]),
           routes: [
             Route(path: '/', title: 'Home', builder: (context, state) => const Home()),
             Route(path: '/about', title: 'About', builder: (context, state) => const About()),
           ],
-        ),{{/multipage}}
-      ]),{{/routing}}{{^routing}}
-      const Home(),
-      const About(),{{/routing}}
+        ),
+      ]),{{/multipage}}{{/routing}}{{^routing}}
+      // `main_` renders the HTML `<main>` landmark (suffixed to avoid colliding with Dart's `main()`).
+      main_([
+        const Home(),
+        const About(),
+      ]),{{/routing}}
     ]);
   }
 
@@ -76,19 +84,25 @@ class App extends StatelessComponent {
   @css
   static List<StyleRule> get styles => [
     css('.main', [
-      // The '&' refers to the parent selector of a nested style rules.
+      // The '&' refers to the parent selector of a nested style rule.
       css('&').styles(
         display: .flex,
-        height: 100.vh,
-        flexDirection: .{{#routing}}column{{/routing}}{{^routing}}row{{/routing}},
-        flexWrap: .wrap,
+        minHeight: 100.vh,
+        flexDirection: .column,
+        raw: {
+          'min-height': '100dvh',
+          // `raw` lets us use CSS gradients that are not yet typed on `Styles.backgroundImage`.
+          'background-image': 'radial-gradient(ellipse 75% 40% at 50% -10%, rgba(0, 102, 180, 0.08), transparent)',
+        },
       ),
-      css('section').styles(
+      css('main').styles(
         display: .flex,
+        padding: .symmetric(vertical: {{#routing}}3.rem{{/routing}}{{^routing}}4.rem{{/routing}}, horizontal: 1.5.rem),
         flexDirection: .column,
         justifyContent: .center,
-        alignItems: .center,
-        flex: Flex(grow: 1{{^routing}}, shrink: 0, basis: 400.px{{/routing}}),
+        alignItems: .center,{{^routing}}
+        gap: .all(4.rem),{{/routing}}
+        flex: .grow(1),
       ),
     ]),
   ];

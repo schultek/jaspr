@@ -12,7 +12,7 @@ class CounterWidget extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Material(
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: Color(0xFF01589B)),
+          side: const BorderSide(color: Color(0xFF0066B4)),
           borderRadius: .circular(10),
         ),
         child: Row(

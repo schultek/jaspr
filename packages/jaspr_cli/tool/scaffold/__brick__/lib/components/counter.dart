@@ -4,6 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import '../constants/theme.dart';{{#flutter}}
 import 'embedded_counter.dart';{{/flutter}}
 
+// A stateful component demonstrating interactive client-side updates via `setState`.
 class Counter extends StatefulComponent {
   const Counter({super.key});
 
@@ -16,64 +17,111 @@ class CounterState extends State<Counter> {
 
   @override
   Component build(BuildContext context) {
-    return div([
-      div(classes: 'counter', [
+    return {{#flutter}}div(classes: 'counter-group', [
+      {{/flutter}}div(classes: 'counter', [
         button(
+          type: .button,
+          attributes: const {'aria-label': 'Decrement count'},
           onClick: () {
             setState(() => count--);
           },
-          [.text('-')],
+          [_icon('M5 12h14')],
         ),
-        span([.text('$count')]),
+        // `aria-live="polite"` lets screen readers announce count updates cleanly.
+        span(attributes: const {'aria-live': 'polite'}, [.text('$count')]),
         button(
+          type: .button,
+          attributes: const {'aria-label': 'Increment count'},
           onClick: () {
             setState(() => count++);
           },
-          [.text('+')],
+          [_icon('M12 5v14M5 12h14')],
         ),
-      ]),{{#flutter}}
+      ]){{#flutter}},
       EmbeddedCounter(
         count: count,
         onChange: (value) {
           setState(() => count = value);
         },
-      ),{{/flutter}}
-    ]);
+      ),
+    ]){{/flutter}};
+  }
+
+  // Inline SVG icons inherit the button's `color` via `currentColor` and are hidden from screen readers.
+  Component _icon(String pathData) {
+    return svg(
+      viewBox: '0 0 24 24',
+      width: 18.px,
+      height: 18.px,
+      attributes: const {
+        'fill': 'none',
+        'stroke': 'currentColor',
+        'stroke-width': '2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'aria-hidden': 'true',
+      },
+      [
+        path(d: pathData, []),
+      ],
+    );
   }
 
   @css
-  static List<StyleRule> get styles => [
+  static List<StyleRule> get styles => [{{#flutter}}
+    css('.counter-group').styles(
+      display: .flex,
+      flexDirection: .column,
+      alignItems: .center,
+    ),{{/flutter}}
     css('.counter', [
       css('&').styles(
-        display: .flex,
-        padding: .symmetric(vertical: 10.px),
-        border: .symmetric(vertical: .solid(color: primaryColor, width: 2.px)),
+        display: .inlineFlex,
+        padding: .all(0.35.rem),
+        border: .all(color: borderColor, width: 2.px),
+        radius: .circular(12.px),
+        shadow: cardShadow,
         alignItems: .center,
+        gap: .all(0.25.rem),
+        raw: cardBackground,
       ),
       css('button', [
         css('&').styles(
           display: .flex,
-          width: 2.em,
-          height: 2.em, 
-          border: .unset, 
-          radius: .all(.circular(2.em)),
+          width: 2.75.rem,
+          height: 2.75.rem,
+          padding: .zero,
+          border: .none,
+          radius: .circular(8.px),
           cursor: .pointer,
-          justifyContent: .center, 
+          transition: Transition.combine([
+            Transition('background-color', duration: 150.ms, curve: .ease),
+            Transition('color', duration: 150.ms, curve: .ease),
+            Transition('transform', duration: 100.ms, curve: .ease),
+          ]),
+          justifyContent: .center,
           alignItems: .center,
-          fontSize: 2.rem,
+          color: textBlack,
           backgroundColor: Colors.transparent,
         ),
         css('&:hover').styles(
-          backgroundColor: const Color('#0001'),
+          color: primaryColor,
+          backgroundColor: surfaceColor,
+        ),
+        css('&:active').styles(
+          transform: .scale(0.92),
         ),
       ]),
       css('span').styles(
-        minWidth: 2.5.em,
-        padding: .symmetric(horizontal: 2.rem),
-        boxSizing: .borderBox, 
-        color: primaryColor, 
+        minWidth: 3.5.rem,
+        padding: .symmetric(horizontal: 0.75.rem),
+        userSelect: .none,
+        color: primaryColor,
         textAlign: .center,
-        fontSize: 4.rem,
+        fontSize: 1.375.rem,
+        fontWeight: .w700,
+        // `tabular-nums` keeps digits fixed-width so the counter never shifts horizontally.
+        raw: {'font-variant-numeric': 'tabular-nums'},
       ),
     ]),
   ];
