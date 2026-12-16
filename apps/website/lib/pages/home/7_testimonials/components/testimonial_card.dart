@@ -23,14 +23,19 @@ class TestimonialCard extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'testimonial-card', [
       p([RawText('&ldquo;'), .text(quote), RawText('&rdquo;')]),
-      a(href: link, target: .blank, attributes: {'rel': 'noopener noreferrer'}, [
-        img(src: picture, height: 40, width: 40, alt: name),
-        p([
-          span([.text(name)]),
-          br(),
-          span([.text(position)]),
-        ]),
-      ]),
+      a(
+        href: link,
+        target: .blank,
+        attributes: {'rel': 'noopener noreferrer'},
+        [
+          img(src: picture, height: 40, width: 40, alt: name),
+          p([
+            span([.text(name)]),
+            br(),
+            span([.text(position)]),
+          ]),
+        ],
+      ),
     ]);
   }
 

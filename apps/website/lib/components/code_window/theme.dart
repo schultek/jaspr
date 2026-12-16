@@ -16,7 +16,10 @@ final jasprTheme = {
   'section': Styles(color: primaryMidLow, fontWeight: .w600),
   'name': Styles(color: primaryMidLow, fontWeight: .w500),
   'built_in': Styles(color: primaryMidLow),
-  'link': Styles(color: primaryMidLow, textDecoration: .new(line: .underline)),
+  'link': Styles(
+    color: primaryMidLow,
+    textDecoration: .new(line: .underline),
+  ),
   'strong': Styles(color: textBlack, fontWeight: .w700),
   'emphasis': Styles(fontStyle: .italic),
   'comment': Styles(color: textDim, fontStyle: .italic),

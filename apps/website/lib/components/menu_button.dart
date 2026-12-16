@@ -188,7 +188,9 @@ class MenuButton extends StatelessComponent {
           width: 100.percent,
           maxWidth: 24.rem,
           boxSizing: .borderBox,
-          border: .only(top: BorderSide(color: borderColor, width: 1.px)),
+          border: .only(
+            top: BorderSide(color: borderColor, width: 1.px),
+          ),
         ),
       ]),
     ]),

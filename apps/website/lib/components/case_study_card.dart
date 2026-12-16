@@ -129,21 +129,29 @@ class CaseStudyCard extends StatelessComponent {
           css('&').styles(
             border: .all(color: borderColor2, width: 1.px),
           ),
-          css('.stack-blog').styles(raw: {
-            'transform': 'rotate(8deg) translate(14px, -10px) scale(0.94)',
-            'opacity': '0.95',
-          }),
-          css('.stack-dart').styles(raw: {
-            'transform': 'rotate(-7deg) translate(-14px, -6px) scale(0.97)',
-            'opacity': '0.98',
-          }),
-          css('.stack-docs').styles(raw: {
-            'transform': 'rotate(4.5deg) translate(12px, 8px) scale(0.99)',
-          }),
-          css('.stack-flutter').styles(raw: {
-            'transform': 'rotate(-2deg) translate(-6px, 6px) scale(1.02)',
-            'box-shadow': '0 20px 40px -4px rgba(0, 0, 0, 0.35)',
-          }),
+          css('.stack-blog').styles(
+            raw: {
+              'transform': 'rotate(8deg) translate(14px, -10px) scale(0.94)',
+              'opacity': '0.95',
+            },
+          ),
+          css('.stack-dart').styles(
+            raw: {
+              'transform': 'rotate(-7deg) translate(-14px, -6px) scale(0.97)',
+              'opacity': '0.98',
+            },
+          ),
+          css('.stack-docs').styles(
+            raw: {
+              'transform': 'rotate(4.5deg) translate(12px, 8px) scale(0.99)',
+            },
+          ),
+          css('.stack-flutter').styles(
+            raw: {
+              'transform': 'rotate(-2deg) translate(-6px, 6px) scale(1.02)',
+              'box-shadow': '0 20px 40px -4px rgba(0, 0, 0, 0.35)',
+            },
+          ),
         ]),
       ]),
       css('.featured-badge').styles(

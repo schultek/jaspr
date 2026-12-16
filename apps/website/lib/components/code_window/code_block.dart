@@ -139,8 +139,7 @@ extension on Result {
         }
       } else if (node.children != null) {
         final childLines = _splitNodes(node.children!);
-        Node wrap(List<Node> ch) =>
-            Node(className: node.className, children: ch, noPrefix: node.noPrefix);
+        Node wrap(List<Node> ch) => Node(className: node.className, children: ch, noPrefix: node.noPrefix);
         if (childLines.first.isNotEmpty) {
           lines.last.add(wrap(childLines.first));
         }

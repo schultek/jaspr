@@ -16,7 +16,9 @@ class Run extends StatelessComponent {
       caption: 'RUN',
       title: 'Integrated Tooling',
       description: .fragment([
-        .text('Create, serve and build with simple CLI commands, or get full server and client debugging support in the '),
+        .text(
+          'Create, serve and build with simple CLI commands, or get full server and client debugging support in the ',
+        ),
         a(
           href: 'https://marketplace.visualstudio.com/items?itemName=schultek.jaspr-code',
           target: .blank,
@@ -280,7 +282,9 @@ class Run extends StatelessComponent {
         justifyContent: .spaceBetween,
         padding: .only(right: 0.65.rem),
         backgroundColor: surface,
-        border: .only(bottom: .solid(color: borderColor, width: 1.px)),
+        border: .only(
+          bottom: .solid(color: borderColor, width: 1.px),
+        ),
       ),
       css('.vscode-tab', [
         css('&').styles(

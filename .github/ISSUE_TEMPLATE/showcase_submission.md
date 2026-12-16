@@ -14,8 +14,8 @@ labels: showcase
 ### Description
 <!-- A brief 1-2 sentence description of what the website does or who it is for -->
 
-### Jaspr Features Used
-<!-- e.g. Static Site Generation (SSG), Server-Side Rendering (SSR), jaspr_content, Tailwind CSS, jaspr_router, Flutter Embedding, etc. -->
+### Jaspr Features or Packages Used
+<!-- e.g. Static Site Generation (SSG), Server-Side Rendering (SSR), jaspr_content, jaspr_router, Flutter Embedding, etc. -->
 
 ### Screenshot or Logo (Optional)
 <!-- Attach or link an image or logo -->
