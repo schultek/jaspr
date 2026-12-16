@@ -1,9 +1,9 @@
 ---
-title: "Jaspr Consulting & Enterprise Services | Kilian Schulte"
-description: "Work directly with the creator of Jaspr for Flutter-to-Web migrations, custom web application development, and enterprise architecture consulting."
+title: "Jaspr & Dart Consulting — Kilian Schulte"
+description: "Work directly with Kilian, the creator of Jaspr, on web migrations, architecture reviews, and full-stack Dart applications."
 og:
-  title: "Jaspr Consulting & Enterprise Services"
-  description: "Turn your Flutter team into a full-stack web powerhouse. Expert consulting and development by the creator of Jaspr."
+  title: "Jaspr & Dart Consulting — Kilian Schulte"
+  description: "Work directly with Kilian, the creator of Jaspr, on web migrations, architecture reviews, and full-stack Dart applications."
 layout: home
 ---
 

@@ -7,6 +7,8 @@
 import 'package:jaspr/client.dart';
 
 import 'package:website/components/layout/header.dart' deferred as _header;
+import 'package:website/pages/consulting/components/consulting_inquiry.dart'
+    deferred as _consulting_inquiry;
 import 'package:website/pages/home/0_hero/components/install_command.dart'
     deferred as _install_command;
 import 'package:website/pages/home/0_hero/components/meet_jaspr_button.dart'
@@ -17,6 +19,8 @@ import 'package:website/pages/home/3_devex/components/counter_button.dart'
     deferred as _counter_button;
 import 'package:website/pages/home/8_community/components/sponsors_list.dart'
     deferred as _sponsors_list;
+import 'package:website/pages/showcase/showcase_gallery.dart'
+    deferred as _showcase_gallery;
 
 /// Default [ClientOptions] for use with your Jaspr project.
 ///
@@ -45,6 +49,13 @@ Map<String, ClientLoader> _$clients() => {
         ? 'package:website/components/layout/header.dart'
         : null,
   ),
+  'consulting_inquiry': ClientLoader(
+    (p) => _consulting_inquiry.ConsultingInquiry(),
+    loader: _consulting_inquiry.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:website/pages/consulting/components/consulting_inquiry.dart'
+        : null,
+  ),
   'install_command': ClientLoader(
     (p) => _install_command.InstallCommand(),
     loader: _install_command.loadLibrary,
@@ -63,21 +74,34 @@ Map<String, ClientLoader> _$clients() => {
     (p) => _modes_animation.ModesAnimation(),
     loader: _modes_animation.loadLibrary,
     libraryId: kDebugMode
-        ? 'package:website/pages/home/1_meet/components/modes_animation.dart'
+        ? 'package:website/pages/home/2_meet/components/modes_animation.dart'
         : null,
   ),
   'counter_button': ClientLoader(
     (p) => _counter_button.CounterButton(),
     loader: _counter_button.loadLibrary,
     libraryId: kDebugMode
-        ? 'package:website/pages/home/2_devex/components/counter_button.dart'
+        ? 'package:website/pages/home/3_devex/components/counter_button.dart'
         : null,
   ),
   'sponsors_list': ClientLoader(
     (p) => _sponsors_list.SponsorsList(),
     loader: _sponsors_list.loadLibrary,
     libraryId: kDebugMode
-        ? 'package:website/pages/home/5_community/components/sponsors_list.dart'
+        ? 'package:website/pages/home/8_community/components/sponsors_list.dart'
+        : null,
+  ),
+  'showcase_gallery': ClientLoader(
+    (p) => _showcase_gallery.ShowcaseGallery(
+      items: p
+          .get<List<Object?>>('items')
+          .cast<Map<String, Object?>>()
+          .map((i) => i.cast<String, String>())
+          .toList(),
+    ),
+    loader: _showcase_gallery.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:website/pages/showcase/showcase_gallery.dart'
         : null,
   ),
 };

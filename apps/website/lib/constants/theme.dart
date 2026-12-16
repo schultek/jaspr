@@ -91,8 +91,6 @@ const sectionPadding = Unit.variable('--sectionPadding');
 
 @css
 List<StyleRule> get root => [
-  css.import('font/lucide/lucide.css'),
-
   // Global
   css('html, body').styles(padding: .zero, margin: .zero),
   css('html').styles(

@@ -34,12 +34,14 @@ class CodeWindow extends StatelessComponent {
         div(classes: 'code-window-tab', [
           if (name.endsWith('.dart')) Icon('dart'),
           if (name.endsWith('.yaml')) Icon('file-json-2', size: 1.em),
+          if (name.endsWith('.md')) Icon('file-text', size: 1.em),
           span(classes: 'code-window-title mono', [.text(name)]),
         ]),
         if (inactiveName != null)
           div(classes: 'code-window-tab inactive', [
             if (inactiveName!.endsWith('.dart')) Icon('dart'),
             if (inactiveName!.endsWith('.yaml')) Icon('file-json-2', size: 1.em),
+            if (inactiveName!.endsWith('.md')) Icon('file-text', size: 1.em),
             span(classes: 'code-window-title mono', [.text(inactiveName!)]),
           ]),
       ]),

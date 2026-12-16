@@ -13,20 +13,23 @@ class ContentTeaser extends StatelessComponent {
     return section(id: 'content-teaser', [
       div(classes: 'content-teaser-container', [
         div(classes: 'content-featured-card', [
+          a(
+            href: '/jaspr-content',
+            classes: 'content-cover-link',
+            attributes: {'tabindex': '-1', 'aria-hidden': 'true'},
+            [],
+          ),
           div(classes: 'content-card-top', [
             div(classes: 'content-card-text', [
               div(classes: 'content-badge', [
                 span(classes: 'caption2 text-gradient', [.text('STATIC SITES & DOCUMENTATION')]),
-                span(classes: 'content-tag', [
-                  img(src: 'images/jaspr_content_logo.svg', alt: 'jaspr_content', classes: 'content-tag-logo'),
-                  span([.text('jaspr_content')]),
-                ]),
               ]),
               h2([.text('Build content-driven sites with Jaspr Content')]),
               p(classes: 'content-card-desc', [
                 .text(
-                  'The engine powering over 3,900 pages of the official Flutter and Dart documentation. '
-                  'Transform Markdown and Dart components into blazing-fast static sites with zero JavaScript overhead.',
+                  'Turn standard Markdown, YAML frontmatter, and interactive Dart components into fast, SEO-ready '
+                  'documentation sites, blogs, and content portals—with typed layouts, custom themes, and zero '
+                  'unnecessary JavaScript.',
                 ),
               ]),
             ]),
@@ -38,48 +41,18 @@ class ContentTeaser extends StatelessComponent {
               ),
             ]),
           ]),
-          div(classes: 'content-features-grid', [
-            div(classes: 'content-feature-card', [
-              div(classes: 'subcard-header', [
-                div(classes: 'subcard-icon-box icon-md', [
-                  Icon('file-text', size: 1.35.rem),
-                ]),
-                span(classes: 'subcard-badge mono', [.text('.md + YAML')]),
-              ]),
-              h4([.text('Markdown + Frontmatter')]),
-              p([
-                .text(
-                  'Write documentation, blog posts, and articles in standard Markdown with flexible YAML frontmatter metadata.',
-                ),
-              ]),
+          div(classes: 'content-feature-tags', [
+            span(classes: 'content-feature-tag', [
+              span(classes: 'feature-tag-icon', [Icon('file-text', size: 0.9.rem)]),
+              span([.text('Markdown + Frontmatter')]),
             ]),
-            div(classes: 'content-feature-card', [
-              div(classes: 'subcard-header', [
-                div(classes: 'subcard-icon-box icon-dart', [
-                  Icon('code', size: 1.35.rem),
-                ]),
-                span(classes: 'subcard-badge mono', [.text('<jaspr />')]),
-              ]),
-              h4([.text('Interactive Dart Components')]),
-              p([
-                .text(
-                  'Drop live Jaspr components and interactive widgets straight into Markdown without switching languages.',
-                ),
-              ]),
+            span(classes: 'content-feature-tag', [
+              span(classes: 'feature-tag-icon', [Icon('code', size: 0.9.rem)]),
+              span([.text('Embedded Dart Components')]),
             ]),
-            div(classes: 'content-feature-card', [
-              div(classes: 'subcard-header', [
-                div(classes: 'subcard-icon-box icon-static', [
-                  Icon('zap', size: 1.35.rem),
-                ]),
-                span(classes: 'subcard-badge mono', [.text('0 kB JS')]),
-              ]),
-              h4([.text('Optimized Static Generation')]),
-              p([
-                .text(
-                  'Compile multi-thousand page hubs to pure HTML and CSS with instant page loads and outstanding SEO.',
-                ),
-              ]),
+            span(classes: 'content-feature-tag', [
+              span(classes: 'feature-tag-icon', [Icon('zap', size: 0.9.rem)]),
+              span([.text('Zero-JS Static HTML')]),
             ]),
           ]),
           div(classes: 'content-card-action', [
@@ -87,6 +60,12 @@ class ContentTeaser extends StatelessComponent {
               label: 'Explore Jaspr Content',
               icon: 'arrow-right',
               to: '/jaspr-content',
+            ),
+            LinkButton.outlined(
+              label: 'Read Docs',
+              icon: 'book-open',
+              to: 'https://docs.jaspr.site/content',
+              target: .blank,
             ),
           ]),
         ]),
@@ -112,6 +91,7 @@ class ContentTeaser extends StatelessComponent {
       ),
       css('.content-featured-card', [
         css('&').styles(
+          position: .relative(),
           padding: .all(2.5.rem),
           backgroundColor: surface,
           radius: .circular(16.px),
@@ -120,7 +100,13 @@ class ContentTeaser extends StatelessComponent {
           flexDirection: .column,
           boxSizing: .borderBox,
           width: 100.percent,
+          cursor: .pointer,
           transition: Transition('border-color', duration: Duration(milliseconds: 250)),
+        ),
+        css('.content-cover-link').styles(
+          position: .absolute(top: .zero, right: .zero, bottom: .zero, left: .zero),
+          zIndex: .new(10),
+          radius: .circular(16.px),
         ),
         css('&:hover', [
           css('&').styles(
@@ -140,8 +126,8 @@ class ContentTeaser extends StatelessComponent {
           flexDirection: .row,
           justifyContent: .spaceBetween,
           alignItems: .center,
-          gap: .column(2.5.rem),
-          margin: .only(bottom: 2.2.rem),
+          gap: .column(3.rem),
+          margin: .only(bottom: 1.75.rem),
         ),
       ]),
       css('.content-card-text', [
@@ -163,27 +149,8 @@ class ContentTeaser extends StatelessComponent {
         gap: .column(0.8.rem),
         margin: .only(bottom: 1.rem),
       ),
-      css('.content-tag', [
-        css('&').styles(
-          display: .inlineFlex,
-          alignItems: .center,
-          gap: .column(0.4.rem),
-          padding: .symmetric(horizontal: 0.7.rem, vertical: 0.2.rem),
-          radius: .circular(16.px),
-          fontSize: 0.78.rem,
-          fontWeight: .w600,
-          color: textDark,
-          border: .all(color: borderColor2, width: 1.px),
-          backgroundColor: surfaceLow,
-        ),
-      ]),
-      css('.content-tag-logo').styles(
-        width: 14.px,
-        height: 14.px,
-        raw: {'object-fit': 'contain'},
-      ),
       css('.content-card-desc').styles(
-        maxWidth: 48.rem,
+        maxWidth: 46.rem,
         margin: .zero,
         color: textDark,
         fontSize: 1.05.rem,
@@ -195,8 +162,8 @@ class ContentTeaser extends StatelessComponent {
           display: .flex,
           alignItems: .center,
           justifyContent: .center,
-          flex: .new(grow: 0, shrink: 0, basis: 14.rem),
-          padding: .symmetric(vertical: 0.5.rem, horizontal: 1.rem),
+          flex: .new(grow: 0, shrink: 0, basis: 15.rem),
+          padding: .symmetric(vertical: 1.rem, horizontal: 1.25.rem),
           radius: .circular(16.px),
           raw: {
             'background':
@@ -206,7 +173,7 @@ class ContentTeaser extends StatelessComponent {
       ]),
       css('.content-logo-img').styles(
         width: 100.percent,
-        maxWidth: 13.rem,
+        maxWidth: 13.5.rem,
         height: .auto,
         display: .block,
         raw: {
@@ -214,120 +181,46 @@ class ContentTeaser extends StatelessComponent {
           'transition': 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), filter 320ms ease',
         },
       ),
-      css('.content-features-grid', [
-        css('&').styles(
-          display: .grid,
-          width: 100.percent,
-          gap: .all(1.5.rem),
-          margin: .only(bottom: 2.2.rem),
-          raw: {'grid-template-columns': 'repeat(auto-fit, minmax(260px, 1fr))'},
-        ),
-      ]),
-      css('.content-feature-card', [
+      css('.content-feature-tags', [
         css('&').styles(
           display: .flex,
-          flexDirection: .column,
-          alignItems: .start,
-          textAlign: .left,
-          padding: .all(1.8.rem),
+          flexWrap: .wrap,
+          gap: .all(0.5.rem),
+          margin: .only(bottom: 1.75.rem),
+        ),
+        css('.content-feature-tag').styles(
+          display: .inlineFlex,
+          alignItems: .center,
+          gap: .column(0.4.rem),
+          padding: .symmetric(horizontal: 0.72.rem, vertical: 0.4.rem),
+          radius: .circular(8.px),
           backgroundColor: surfaceLow,
           border: .all(color: borderColor, width: 1.px),
-          radius: .circular(12.px),
-          height: 100.percent,
-          boxSizing: .borderBox,
-          transition: .new('all', duration: 240.ms, curve: .easeInOut),
-        ),
-        css('&:hover', [
-          css('&').styles(
-            border: .all(color: borderColor2, width: 1.px),
-            transform: .translate(y: (-3).px),
-            shadow: BoxShadow(
-              offsetX: 0.px,
-              offsetY: 8.px,
-              blur: 24.px,
-              color: Color.rgba(0, 0, 0, 0.07),
-            ),
-          ),
-          css('.subcard-icon-box').styles(
-            transform: .scale(1.06),
-            border: .all(color: borderColor2, width: 1.px),
-          ),
-          css('.icon-md').styles(
-            raw: {
-              'box-shadow': '0 4px 14px rgba(59, 130, 246, 0.25)',
-            },
-          ),
-          css('.icon-dart').styles(
-            raw: {
-              'box-shadow': '0 4px 14px rgba(6, 182, 212, 0.25)',
-            },
-          ),
-          css('.icon-static').styles(
-            raw: {
-              'box-shadow': '0 4px 14px rgba(245, 158, 11, 0.25)',
-            },
-          ),
-          css('.subcard-badge').styles(
-            color: textBlack,
-            border: .all(color: borderColor2, width: 1.px),
-          ),
-        ]),
-        css('.subcard-header', [
-          css('&').styles(
-            display: .flex,
-            alignItems: .center,
-            justifyContent: .spaceBetween,
-            width: 100.percent,
-            margin: .only(bottom: 1.2.rem),
-          ),
-        ]),
-        css('.subcard-icon-box', [
-          css('&').styles(
-            width: 2.8.rem,
-            height: 2.8.rem,
-            radius: .circular(10.px),
-            display: .flex,
-            alignItems: .center,
-            justifyContent: .center,
-            border: .all(color: borderColor, width: 1.px),
-            backgroundColor: surface,
-            raw: {'transition': 'all 260ms cubic-bezier(0.16, 1, 0.3, 1)'},
-          ),
-        ]),
-        css('.icon-md').styles(color: Color('#3b82f6')),
-        css('.icon-dart').styles(color: Color('#06b6d4')),
-        css('.icon-static').styles(color: Color('#f59e0b')),
-        css('.subcard-badge', [
-          css('&').styles(
-            padding: .symmetric(horizontal: 0.55.rem, vertical: 0.25.rem),
-            radius: .circular(6.px),
-            fontSize: 0.72.rem,
-            fontWeight: .w600,
-            color: textDim,
-            backgroundColor: surface,
-            border: .all(color: borderColor, width: 1.px),
-            raw: {'transition': 'all 240ms ease'},
-          ),
-        ]),
-        css('h4').styles(
-          fontSize: 1.2.rem,
-          fontWeight: .w600,
-          margin: .only(top: .zero, bottom: 0.5.rem),
+          fontSize: 0.8.rem,
+          fontWeight: .w500,
           color: textBlack,
+          whiteSpace: .noWrap,
         ),
-        css('p').styles(
-          fontSize: 0.95.rem,
-          color: textDark,
-          lineHeight: 1.5.em,
-          margin: .zero,
+        css('.feature-tag-icon').styles(
+          display: .inlineFlex,
+          alignItems: .center,
+          justifyContent: .center,
+          color: primaryMid,
         ),
       ]),
-      css('.content-card-action').styles(
-        display: .flex,
-        justifyContent: .center,
-        alignItems: .center,
-        width: 100.percent,
-      ),
+      css('.content-card-action', [
+        css('&').styles(
+          position: .relative(),
+          zIndex: .new(11),
+          display: .flex,
+          flexWrap: .wrap,
+          gap: .all(0.85.rem),
+          justifyContent: .start,
+          alignItems: .center,
+          raw: {'pointer-events': 'none'},
+        ),
+        css('& > *').styles(raw: {'pointer-events': 'auto'}),
+      ]),
     ]),
     css.media(.screen(maxWidth: 820.px), [
       css('#content-teaser .content-featured-card').styles(padding: .all(1.5.rem)),
@@ -345,6 +238,8 @@ class ContentTeaser extends StatelessComponent {
         fontSize: 1.rem,
         textAlign: .center,
       ),
+      css('#content-teaser .content-feature-tags').styles(justifyContent: .center),
+      css('#content-teaser .content-card-action').styles(justifyContent: .center),
       css('#content-teaser .content-logo-preview').styles(
         width: 100.percent,
         maxWidth: 14.rem,

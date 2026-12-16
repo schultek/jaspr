@@ -13,7 +13,7 @@ class HomeLayout extends PageLayout {
 
   @override
   Component buildLayout(Page page, Component child) {
-    final pageData = page.data;
+    final pageData = page.data.page;
     final rawTitle = pageData['title'] as String? ?? 'Jaspr';
     final title = rawTitle == 'Jaspr' ? 'Jaspr | Dart Web Framework' : rawTitle;
     final description = pageData['description'] as String?;

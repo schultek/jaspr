@@ -83,7 +83,7 @@ class GitHubButtonState extends State<GitHubButton> {
         transition: .new('opacity', duration: 200.ms, curve: .easeInOut),
       ),
       css('&:hover *').styles(raw: {'opacity': '1 !important'}),
-      css('& > i').styles(opacity: 0.9),
+      css('& > .icon').styles(opacity: 0.9),
       css('div', [
         css('&').styles(display: .flex, flexDirection: .column),
         css('& > span:first-child').styles(

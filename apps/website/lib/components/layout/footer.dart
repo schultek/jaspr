@@ -40,7 +40,7 @@ class Footer extends StatelessComponent {
               a(href: '/case-studies/flutter-dart', classes: 'animated-underline', [.text('Case Study')]),
             ]),
             li([
-              a(href: '/jaspr-content', classes: 'animated-underline', [.text('jaspr_content')]),
+              a(href: '/jaspr-content', classes: 'animated-underline', [.text('Jaspr Content')]),
             ]),
             li([
               a(href: '/showcase', classes: 'animated-underline', [.text('Showcase')]),
@@ -128,9 +128,13 @@ class Footer extends StatelessComponent {
       css('.footer-navigation', [
         css('&').styles(
           display: .flex,
+          width: 100.percent,
           maxWidth: maxContentWidth,
-          padding: .only(top: 4.rem, left: 2.rem, right: 4.rem, bottom: 2.5.rem),
+          padding: .only(top: 4.rem, left: contentPadding, right: contentPadding, bottom: 2.5.rem),
+          margin: .symmetric(horizontal: .auto),
+          boxSizing: .borderBox,
           flexDirection: .row,
+          flexWrap: .wrap,
           justifyContent: .spaceBetween,
           alignItems: .start,
           gap: .all(2.rem),
@@ -160,6 +164,7 @@ class Footer extends StatelessComponent {
         ),
         color: textDim,
         fontSize: 0.8.rem,
+        textAlign: .center,
       ),
     ]),
     css.media(.all(maxWidth: 600.px), [

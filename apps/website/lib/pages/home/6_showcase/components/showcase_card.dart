@@ -128,6 +128,10 @@ class ShowcaseCard extends StatelessComponent {
           padding: .symmetric(horizontal: 1.1.rem, vertical: 0.9.rem),
           gap: .column(0.5.rem),
         ),
+        css('.showcase-info').styles(
+          minWidth: .zero,
+          flex: .grow(1),
+        ),
         css('h4').styles(
           fontSize: 1.05.rem,
           fontWeight: .w600,

@@ -14,6 +14,28 @@ class Community extends StatelessComponent {
       span(classes: 'caption text-gradient', [.text('Community')]),
       h2([.text('Join the Community')]),
       div(classes: 'community-card', [
+        div([
+          h4([.text('Discord')]),
+          p([
+            .text(
+              'Join our Discord community with over 500 developers. Chat with other developers, ask questions, and share your projects.',
+            ),
+          ]),
+          div(classes: 'actions', [
+            LinkButton.filled(icon: 'custom-discord', label: 'Join Discord', to: 'https://discord.gg/XGXrGEk4c6'),
+          ]),
+          h4([.text('Jaspr & Dart Consulting')]),
+          p([
+            .text(
+              'Building a web or full-stack Dart project and want direct guidance from the creator? '
+              'I work with teams on web migrations, architecture reviews, and full-stack Flutter applications.',
+            ),
+          ]),
+          div(classes: 'actions', [
+            LinkButton.filled(icon: 'arrow-right', label: 'Explore Consulting', to: '/consulting'),
+            LinkButton.outlined(icon: 'send', label: 'Get in Touch', to: 'mailto:kilian@schultek.dev'),
+          ]),
+        ]),
         div(classes: 'sponsor', [
           h4([.text('Sponsor Jaspr')]),
           p([
@@ -24,7 +46,7 @@ class Community extends StatelessComponent {
           h5([.text('Current Sponsors')]),
           SponsorsList(),
           div(classes: 'actions', [
-            LinkButton.filled(
+            LinkButton.outlined(
               icon: 'hand-heart',
               label: 'Become a Sponsor',
               to: 'https://github.com/sponsors/schultek',
@@ -40,27 +62,6 @@ class Community extends StatelessComponent {
               ]),
               .text('.'),
             ]),
-          ]),
-        ]),
-        div([
-          h4([.text('Discord')]),
-          p([
-            .text(
-              'Join our Discord community with over 500 developers. Chat with other developers, ask questions, and share your projects.',
-            ),
-          ]),
-          div(classes: 'actions', [
-            LinkButton.outlined(icon: 'custom-discord', label: 'Join Discord', to: 'https://discord.gg/XGXrGEk4c6'),
-          ]),
-          h4([.text('Enterprise Consulting & Services')]),
-          p([
-            .text(
-              'Are you a company, startup, or agency looking to build with Jaspr, migrate from Flutter to the web, or need architectural consulting? Partner directly with Kilian Schulte, creator of Jaspr.',
-            ),
-          ]),
-          div(classes: 'actions', [
-            LinkButton.filled(icon: 'arrow-right', label: 'Explore Consulting Services', to: '/consulting'),
-            LinkButton.outlined(icon: 'send', label: 'Get in Touch', to: 'mailto:kilian@schultek.dev'),
           ]),
         ]),
       ]),
@@ -98,7 +99,7 @@ class Community extends StatelessComponent {
         css('.sponsor', [
           css('&').styles(
             border: .only(
-              right: .new(color: borderColor, width: 2.px),
+              left: .new(color: borderColor, width: 2.px),
             ),
           ),
           css('h5').styles(margin: .only(bottom: 0.5.rem)),

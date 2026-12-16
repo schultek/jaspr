@@ -99,6 +99,7 @@ class HeaderState extends State<Header> {
           div(classes: 'nav-dropdown', [
             a(href: '/jaspr-content', [.text("Jaspr Content")]),
             a(href: '/showcase', [.text("Showcase")]),
+            a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
             a(
               href: 'https://pub.dev/packages?q=topic%3Ajaspr',
               target: .blank,

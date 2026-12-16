@@ -11,6 +11,12 @@ class CaseStudyCard extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'case-study-featured-card', [
       div(classes: 'featured-card', [
+        a(
+          href: '/case-studies/flutter-dart',
+          classes: 'featured-cover-link',
+          attributes: {'tabindex': '-1', 'aria-hidden': 'true'},
+          [],
+        ),
         div(classes: 'featured-card-header', [
           div(classes: 'featured-badge', [
             span(classes: 'caption2 text-gradient', [.text('FEATURED CASE STUDY')]),
@@ -24,9 +30,9 @@ class CaseStudyCard extends StatelessComponent {
             ]),
             p([
               .text(
-                'Over 3,900 documentation pages serving more than 1,000,000 monthly developers '
-                'were migrated to Jaspr and jaspr_content. Eliminating fragmented Jekyll and Python '
-                'tooling in favor of a single unified Dart stack with embedded interactive learning.',
+                'Over 3,900 documentation pages serving more than 1,000,000 monthly developers were migrated to '
+                'Jaspr and jaspr_content—replacing fragmented Jekyll and Python tooling with a unified Dart stack '
+                'and embedded interactive learning.',
               ),
             ]),
             div(classes: 'featured-stats', [
@@ -103,6 +109,7 @@ class CaseStudyCard extends StatelessComponent {
       ),
       css('.featured-card', [
         css('&').styles(
+          position: .relative(),
           padding: .all(2.5.rem),
           backgroundColor: surface,
           radius: .circular(16.px),
@@ -110,7 +117,13 @@ class CaseStudyCard extends StatelessComponent {
           display: .flex,
           flexDirection: .column,
           boxSizing: .borderBox,
+          cursor: .pointer,
           transition: Transition('border-color', duration: Duration(milliseconds: 250)),
+        ),
+        css('.featured-cover-link').styles(
+          position: .absolute(top: .zero, right: .zero, bottom: .zero, left: .zero),
+          zIndex: .new(10),
+          radius: .circular(16.px),
         ),
         css('&:hover', [
           css('&').styles(
@@ -182,11 +195,15 @@ class CaseStudyCard extends StatelessComponent {
         ]),
         css('.featured-actions', [
           css('&').styles(
+            position: .relative(),
+            zIndex: .new(11),
             display: .flex,
             flexWrap: .wrap,
             gap: .all(0.8.rem),
             alignItems: .center,
+            raw: {'pointer-events': 'none'},
           ),
+          css('& > *').styles(raw: {'pointer-events': 'auto'}),
         ]),
         css('.featured-preview').styles(
           flex: .new(grow: 1, shrink: 1, basis: 23.rem),
@@ -203,7 +220,7 @@ class CaseStudyCard extends StatelessComponent {
           position: .relative(),
           width: 100.percent,
           height: 100.percent,
-          minHeight: 22.rem,
+          minHeight: 24.rem,
           boxSizing: .borderBox,
         ),
         css('.stack-item', [
