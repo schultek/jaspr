@@ -224,14 +224,14 @@ Renders to:
 
 #### css.container()
 
-The `css.container()` function renders a `@container` css rule. It takes the condition as a string and an optional container `name`.
+The `css.container()` function renders a `@container` css rule. It takes the whole container query as a string, so the query can include a container name or list several queries separated by commas.
 
 ```dart
 css('.sidebar').styles(
   containerType: ContainerType.inlineSize,
   containerName: 'sidebar',
 ),
-css.container('(max-width: 400px)', name: 'sidebar', [
+css.container('sidebar (max-width: 400px)', [
   css('.card').styles(flexDirection: FlexDirection.column),
 ]),
 ```

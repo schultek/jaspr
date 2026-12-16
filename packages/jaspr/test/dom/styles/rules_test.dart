@@ -195,12 +195,24 @@ void main() {
       test('renders correct css with name', () {
         expect(
           StyleRule.container(
-            name: 'sidebar',
-            condition: '(min-width: 400px)',
+            query: 'sidebar (min-width: 400px)',
             styles: [css('.main').styles(width: 100.px)],
           ).toCss(),
           equals(
             '@container sidebar (min-width: 400px) {\n'
+            '  .main {\n'
+            '    width: 100px;\n'
+            '  }\n'
+            '}',
+          ),
+        );
+      });
+
+      test('renders a list of queries as written', () {
+        expect(
+          css.container('sidebar, card (min-width: 400px)', [css('.main').styles(width: 100.px)]).toCss(),
+          equals(
+            '@container sidebar, card (min-width: 400px) {\n'
             '  .main {\n'
             '    width: 100px;\n'
             '  }\n'
@@ -313,7 +325,7 @@ void main() {
         css('.main', [
           css.supports('(display: grid)', [css('&').styles(display: Display.grid)]),
           css.layer(name: 'base', [css('&').styles(width: 100.px)]),
-          css.container('(min-width: 400px)', name: 'sidebar', [css('&').styles(width: 200.px)]),
+          css.container('sidebar (min-width: 400px)', [css('&').styles(width: 200.px)]),
         ]).toCss(),
         equals(
           '.main {\n'

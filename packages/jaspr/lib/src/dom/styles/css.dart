@@ -118,8 +118,10 @@ class CssUtility {
   /// Renders a `@container` css rule.
   ///
   /// The `@container` CSS at-rule is used to apply styles to elements based on the size or other features of their
-  /// container instead of the viewport. The condition is checked against the nearest ancestor with a matching
-  /// [ContainerType], or if a [name] is given, the nearest one that also has that container name.
+  /// container instead of the viewport. The [query] is rendered as written: a condition such as `(min-width: 400px)`,
+  /// a container name (see `containerName`), or a name followed by a condition, and several of these separated by
+  /// commas. It is checked against the nearest ancestor with a matching [ContainerType] and, if the query names one,
+  /// that container name.
   ///
   /// ```dart
   /// css('.sidebar').styles(containerType: ContainerType.inlineSize),
@@ -127,8 +129,8 @@ class CssUtility {
   ///   css('.card').styles(flexDirection: FlexDirection.column),
   /// ]),
   /// ```
-  ContainerStyleRule container(String condition, List<StyleRule> styles, {String? name}) {
-    return ContainerStyleRule(name: name, condition: condition, styles: styles);
+  ContainerStyleRule container(String query, List<StyleRule> styles) {
+    return ContainerStyleRule(query: query, styles: styles);
   }
 
   /// Renders a `@keyframes` css rule.

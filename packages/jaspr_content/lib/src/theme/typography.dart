@@ -58,9 +58,8 @@ StyleRule scopeRule(StyleRule rule) {
       name: name,
       styles: rules.map(scopeRule).toList(),
     ),
-    ContainerStyleRule(:final name, :final condition, :final rules) => ContainerStyleRule(
-      name: name,
-      condition: condition,
+    ContainerStyleRule(:final query, :final rules) => ContainerStyleRule(
+      query: query,
       styles: rules.map(scopeRule).toList(),
     ),
     _ => rule,

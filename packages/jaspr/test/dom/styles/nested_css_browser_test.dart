@@ -88,7 +88,7 @@ void main() {
           css('#wide').styles(width: 400.px),
           css('.box', [
             css('&').styles(width: 10.px),
-            css.container('(max-width: 300px)', name: 'sidebar', [css('&').styles(width: 20.px)]),
+            css.container('sidebar (max-width: 300px)', [css('&').styles(width: 20.px)]),
           ]),
         ],
         '<div class="container" id="narrow"><p class="box"></p></div><div class="container" id="wide"><p class="box"></p></div>',

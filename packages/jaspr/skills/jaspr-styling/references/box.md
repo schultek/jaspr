@@ -25,7 +25,7 @@ When managing element structure, positioning, backgrounds, and user interaction,
 - `double? opacity`: `0.5` *(double from 0.0 to 1.0)*
 
 ## Container Queries
-Style the descendants of an element based on its size with `css.container('(max-width: 400px)', [...], name: 'sidebar')`:
+Style the descendants of an element based on its size with `css.container('sidebar (max-width: 400px)', [...])`:
 - `ContainerType? containerType`: `.inlineSize` *(query the width)*, `.size` *(query width and height)* or `.normal`
 - `String? containerName`: `'sidebar'`
 

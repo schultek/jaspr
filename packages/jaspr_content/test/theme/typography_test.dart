@@ -211,7 +211,7 @@ void main() {
     test('recurses into @container rules with nested children', () {
       expect(
         scopeRule(
-          css.container('(min-width: 400px)', name: 'sidebar', [
+          css.container('sidebar (min-width: 400px)', [
             css('div', [
               css('p').styles(color: Colors.red),
             ]),
