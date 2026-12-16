@@ -52,6 +52,8 @@ void main() {
         opacity: 0.5,
         visibility: Visibility.visible,
         overflow: Overflow.visible,
+        containerType: ContainerType.inlineSize,
+        containerName: 'sidebar',
         appearance: Appearance.baseSelect,
         shadow: BoxShadow(offsetX: Unit.zero, offsetY: Unit.zero, blur: Unit.pixels(10)),
         filter: Filter.grayscale(0.5),
@@ -146,6 +148,8 @@ void main() {
             'opacity': '0.5',
             'visibility': 'visible',
             'overflow': 'visible',
+            'container-type': 'inline-size',
+            'container-name': 'sidebar',
             'appearance': 'base-select',
             'box-shadow': '0 0 10px',
             'filter': 'grayscale(0.5)',
@@ -244,6 +248,8 @@ void main() {
             '  opacity: 0.5;\n'
             '  visibility: visible;\n'
             '  overflow: visible;\n'
+            '  container-type: inline-size;\n'
+            '  container-name: sidebar;\n'
             '  appearance: base-select;\n'
             '  box-shadow: 0 0 10px;\n'
             '  filter: grayscale(0.5);\n'
