@@ -89,15 +89,13 @@ While you can manually determine where a component is rendered by back-tracking 
 
       1. Your apps server entrypoint is `main.server.dart`. This is only executed on the server, hence all components that are rendered from there (the root `Document` component and all its descendents) are rendered on the server.
       2. Go through the component tree top down, starting at the root component and moving downwards through its descendents.
-      3. Any component annotated with `@client` is a client component. In addition to being rendered on the server, it is also attached as a root component on the client. This means:
-        - It will be rendered both on the server and client.
-        - All of its descendents are also rendered both on the server and client.
-      2. Additionally, your apps client entrypoint is `main.client.dart`. This is only executed on the client and automatically includes all `@client` components.
+      3. A `@client` component and its descendants render on both the server and client until you reach a [Server Component](/going_further/server_components) passed in from the server.
+      4. Additionally, your apps client entrypoint is `main.client.dart`. This is only executed on the client and automatically includes all `@client` components.
 
       To find out if a particular component is rendered on the server or client, you can turn this around and move up the tree:
 
       1. Start at the component you want to check.
-      2. If it or one of its ancestors is a client component, it is rendered on both the server and client.
+      2. If you encounter `@client` before crossing a Server Component boundary, the component you're checking renders on both the server and client.
       3. Else, it is only rendered on the server.
     </Accordion>
 

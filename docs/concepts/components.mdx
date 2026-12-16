@@ -67,6 +67,8 @@ and has an associated state class that:
 - has a `build()` method inside the state class receiving a `BuildContext`,
 - can have optional `initState()`, `didChangeDependencies()`, and other lifecycle methods.
 
+Use `ListenableBuilder` or `ValueListenableBuilder` to rebuild when a value changes. Jaspr exports `Listenable`, `ValueListenable`, `ChangeNotifier` and `ValueNotifier` from [`package:listen`](https://pub.dev/packages/listen).
+
 ## InheritedComponent
 
 A base class for components that efficiently propagate information down the tree and looks like this:
@@ -90,6 +92,10 @@ class MyInheritedComponent extends InheritedComponent {
 
 In every aspect, this component behaves the same as Flutter's `InheritedWidget`.
 
+
+## Notifications
+
+Call `notification.dispatch(context)` to send a `Notification` up the component tree. A `NotificationListener<T>` receives notifications of type `T`. Return `true` from `onNotification` to stop propagation or `false` to let other ancestors handle it.
 
 ## Foundation Components
 

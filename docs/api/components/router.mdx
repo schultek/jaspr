@@ -232,6 +232,8 @@ redirect: (BuildContext context, RouteState state) {
 
 To display the intended route without redirecting, return `null` or the original route path.
 
+Server-side redirects preserve the target's query string in the `Location` header.
+
 ### Top-level vs route-level redirection
 
 There are two types of redirection:
@@ -266,6 +268,8 @@ route before actually navigating to it.
 
 This is usually done as a performance improvement to estimate when the user is about to navigate to that route
 and already load in the needed `.js` files before it is visited.
+
+Preloading skips both top-level and route-level `redirect` callbacks.
 
 ```dart
 return button(

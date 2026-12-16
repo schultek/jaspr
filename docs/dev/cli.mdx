@@ -10,14 +10,14 @@ description: Create, serve and build projects using the Jaspr CLI.
 Jaspr comes with a cli tool to create, serve and build your website.
 
 - `jaspr create`: Create a new Jaspr project.
-- `jaspr serve`: Serve the project and automatically refresh when you make changes.
+- `jaspr serve`: Serve the project and rebuild when you make changes.
 - `jaspr build`: Build the project according to the selected rendering mode.
 
 Additionally, there are the following service commands available:
 
 - `jaspr doctor`: Show information about the environment and current project.
 - `jaspr clean`: Delete the `build/` and `.dart_tool/` directories.
-- `jaspr analyze`: Report Jaspr specific lint warnings and apply fixes.
+- `jaspr migrate`: Update code for newer Jaspr APIs, such as replacing `Component.wrapElement` with [`Component.apply`](/concepts/components#componentapply).
 - `jaspr update`: Update the Jaspr cli.
 
 ## Creating a new Project
@@ -98,6 +98,8 @@ jaspr serve
 This will spin up a development server that automatically watches your project files for changes and
 rebuild your project.
 
+Open the URL printed by the CLI. If the [preferred port](/api/config) is busy, Jaspr picks another one. Use `--port` to require a specific port.
+
 How your website is served depends on your selected [**Rendering Mode**](/dev/modes):
 
 <Tabs groupId="mode">
@@ -128,6 +130,18 @@ How your website is served depends on your selected [**Rendering Mode**](/dev/mo
     The `kDebugMode` constant will be `true` during development, which allows you to write code that behaves differently in development and production.
   </TabItem>
 </Tabs>
+
+### Hot reload
+
+Press `r` in the terminal to update client code, server-rendered HTML and [standalone stylesheets](/api/utils/at_css) while keeping client state. Press `R` to restart the client and reset its state.
+
+To hot reload on save, run `jaspr serve --auto reload`. In VS Code, add `"args": ["--auto", "reload"]` to the Jaspr launch configuration in `.vscode/launch.json`.
+
+You can also use `--auto restart` to restart the client or `--auto refresh` to refresh the page after each rebuild.
+
+If hot reload is unavailable, `--auto reload` restarts the client. Release and WebAssembly builds use a full page refresh.
+
+Other terminal shortcuts include `l` to launch Chrome with debugging, `d` to open DevTools and `q` to quit.
 
 ## Building
 
