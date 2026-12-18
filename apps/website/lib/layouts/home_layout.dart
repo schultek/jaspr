@@ -8,6 +8,7 @@ import '../components/banner.dart';
 import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
 import '../constants/theme.dart';
+import '../utils/events.dart';
 
 class HomeLayout extends PageLayout {
   @override
@@ -54,15 +55,7 @@ class HomeLayout extends PageLayout {
         if (ogDescription != null) meta(attributes: {'name': 'twitter:description'}, content: ogDescription),
         meta(attributes: {'name': 'twitter:image'}, content: ogImage),
         if (jsonLd != null) script(attributes: {'type': 'application/ld+json'}, content: jsonLd),
-        script(
-          defer: true,
-          src: 'https://plausible.io/js/script.js',
-          attributes: {'data-domain': 'jaspr.site'},
-        ),
-        script(
-          content:
-              'window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }',
-        ),
+        ...plausibleHeadScripts,
       ],
       styles: [
         css('html.light .on-dark').styles(display: .none),

@@ -1,8 +1,31 @@
 {
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "dart3",
+      "ignore": [
+        ".dart_tool",
+        ".git",
+        "firebase-debug.log",
+        "*.local"
+      ]
+    }
+  ],
   "hosting": {
     "site": "jaspr-website",
     "public": "build/jaspr",
     "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "/api/contact",
+        "function": {
+          "functionId": "contact",
+          "region": "europe-west3",
+          "pinTag": true
+        }
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",

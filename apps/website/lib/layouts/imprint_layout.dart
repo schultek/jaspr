@@ -5,6 +5,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
 import '../constants/theme.dart';
+import '../utils/events.dart';
 
 class ImprintLayout extends PageLayout {
   @override
@@ -25,15 +26,7 @@ class ImprintLayout extends PageLayout {
         link(rel: 'icon', type: 'image/x-icon', href: '/favicon.ico'),
         link(rel: 'canonical', href: canonicalUrl),
         meta(attributes: {'name': 'robots'}, content: 'noindex, follow'),
-        script(
-          defer: true,
-          src: 'https://plausible.io/js/script.js',
-          attributes: {'data-domain': 'jaspr.site'},
-        ),
-        script(
-          content:
-              'window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }',
-        ),
+        ...plausibleHeadScripts,
       ],
       styles: [
         css('html.light .on-dark').styles(display: .none),
@@ -55,8 +48,13 @@ class ImprintLayout extends PageLayout {
       css('&').styles(
         minHeight: 50.vh,
         padding: .only(top: 8.rem, left: contentPadding, right: contentPadding, bottom: 4.rem),
+        color: textDark,
       ),
       css('h3').styles(margin: .only(top: 3.rem)),
+      css('a').styles(
+        color: primaryMid,
+        textDecoration: TextDecoration(line: .underline),
+      ),
     ]),
   ];
 }

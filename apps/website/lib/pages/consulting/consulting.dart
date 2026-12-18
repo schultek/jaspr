@@ -1,11 +1,11 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../components/contact_form.dart';
 import '../../components/gradient_border.dart';
 import '../../components/icon.dart';
 import '../../components/link_button.dart';
 import '../../constants/theme.dart';
-import 'components/consulting_inquiry.dart';
 import 'components/consulting_visuals.dart';
 
 class Consulting extends StatelessComponent {
@@ -257,7 +257,7 @@ class Consulting extends StatelessComponent {
                 'Send me a quick message about your project or questions, and we’ll figure out how I can best help.',
               ),
             ]),
-            ConsultingInquiry(),
+            ContactForm(),
             div(classes: 'contact-assurances', [
               span(classes: 'assurance-item', [
                 Icon('clock', size: 0.88.rem),

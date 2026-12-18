@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+.env
+.env.*
+.secret.local
+functions.yaml
+firebase-debug.log

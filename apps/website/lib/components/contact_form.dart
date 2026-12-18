@@ -6,15 +6,17 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../../../components/icon.dart';
-import '../../../constants/theme.dart';
+import '../constants/theme.dart';
+import 'icon.dart';
 
 @client
-class ConsultingInquiry extends StatefulComponent {
-  const ConsultingInquiry({super.key});
+class ContactForm extends StatefulComponent {
+  const ContactForm({this.source = 'consulting', super.key});
+
+  final String source;
 
   @override
-  State<ConsultingInquiry> createState() => _ConsultingInquiryState();
+  State<ContactForm> createState() => _ContactFormState();
 
   @css
   static List<StyleRule> get styles => [
@@ -72,6 +74,13 @@ class ConsultingInquiry extends StatefulComponent {
             border: .all(color: primaryMid, width: 1.px),
           ),
         ]),
+        css('.inquiry-honeypot').styles(
+          position: .absolute(left: (-9999).px),
+          width: 1.px,
+          height: 1.px,
+          opacity: 0,
+          pointerEvents: .none,
+        ),
         css('.inquiry-privacy-note', [
           css('&').styles(
             margin: .zero,
@@ -198,19 +207,16 @@ class ConsultingInquiry extends StatefulComponent {
   ];
 }
 
-class _ConsultingInquiryState extends State<ConsultingInquiry> {
+class _ContactFormState extends State<ContactForm> {
   static const _email = 'kilian@schultek.dev';
-
-  // Optional direct HTTPS form endpoint (e.g. 'https://formspree.io/f/YOUR_FORM_ID' or custom endpoint).
-  // When null, submitting opens the visitor's email client with a pre-filled inquiry draft.
-  static const String? _formEndpoint = null;
+  static const _formEndpoint = '/api/contact';
 
   String _name = '';
   String _senderEmail = '';
   String _message = '';
+  String _website = '';
   bool _isSubmitting = false;
   bool _submitted = false;
-  bool _usedMailto = false;
   String? _error;
   bool _copiedEmail = false;
 
@@ -228,65 +234,53 @@ class _ConsultingInquiryState extends State<ConsultingInquiry> {
       return;
     }
 
-    final endpoint = _formEndpoint;
-    if (endpoint != null && endpoint.isNotEmpty) {
-      setState(() {
-        _isSubmitting = true;
-        _error = null;
-      });
-      try {
-        final response = await http.post(
-          Uri.parse(endpoint),
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode({
-            'name': name,
-            'email': email,
-            'message': message,
-          }),
-        );
-        if (!mounted) return;
-        if (response.statusCode >= 200 && response.statusCode < 300) {
-          setState(() {
-            _isSubmitting = false;
-            _submitted = true;
-            _usedMailto = false;
-            _name = '';
-            _senderEmail = '';
-            _message = '';
-          });
-        } else {
-          setState(() {
-            _isSubmitting = false;
-            _error = 'Could not send message right now. Please email $_email directly.';
-          });
-        }
-      } catch (_) {
-        if (!mounted) return;
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse(_formEndpoint),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'name': name,
+          'email': email,
+          'message': message,
+          'source': component.source,
+          'website': _website,
+        }),
+      );
+      if (!mounted) return;
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        setState(() {
+          _isSubmitting = false;
+          _submitted = true;
+          _name = '';
+          _senderEmail = '';
+          _message = '';
+          _website = '';
+        });
+      } else {
         setState(() {
           _isSubmitting = false;
           _error = 'Could not send message right now. Please email $_email directly.';
         });
       }
-      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _error = 'Could not send message right now. Please email $_email directly.';
+      });
     }
-
-    final subject = Uri.encodeComponent('Jaspr Consulting Inquiry from $name');
-    final body = Uri.encodeComponent('Name: $name\nEmail: $email\n\n$message');
-    web.window.location.href = 'mailto:$_email?subject=$subject&body=$body';
-    setState(() {
-      _error = null;
-      _submitted = true;
-      _usedMailto = true;
-    });
   }
 
   void _resetForm() {
     setState(() {
       _submitted = false;
-      _usedMailto = false;
       _error = null;
     });
   }
@@ -312,11 +306,7 @@ class _ConsultingInquiryState extends State<ConsultingInquiry> {
       if (_submitted)
         div(classes: 'inquiry-status', [
           p([
-            .text(
-              _usedMailto
-                  ? 'Your email client has been opened with your inquiry. If it did not open, copy $_email below.'
-                  : 'Thanks! Your message has been sent—I’ll get back to you within 1–2 business days.',
-            ),
+            .text('Thanks! Your message has been sent—I’ll get back to you within 1–2 business days.'),
           ]),
           button(
             type: .button,
@@ -330,6 +320,18 @@ class _ConsultingInquiryState extends State<ConsultingInquiry> {
           classes: 'inquiry-form',
           events: {'submit': _handleSubmit},
           [
+            input<String>(
+              type: .text,
+              name: 'website',
+              value: _website,
+              classes: 'inquiry-honeypot',
+              attributes: {
+                'tabindex': '-1',
+                'aria-hidden': 'true',
+                'autocomplete': 'off',
+              },
+              onInput: (value) => _website = value,
+            ),
             div(classes: 'inquiry-row', [
               div(classes: 'inquiry-field', [
                 label(htmlFor: 'contact-name', [.text('Name')]),
@@ -372,13 +374,15 @@ class _ConsultingInquiryState extends State<ConsultingInquiry> {
                 rows: 4,
                 required: true,
                 disabled: _isSubmitting,
-                placeholder: 'Tell me briefly what you are building and how I can help...',
+                placeholder: component.source == 'contact'
+                    ? 'Write your message...'
+                    : 'Tell me briefly what you are building and how I can help...',
                 onInput: (value) => _message = value,
                 [.text(_message)],
               ),
             ]),
             p(classes: 'inquiry-privacy-note', [
-              .text('Your message is used only to reply to your inquiry. See '),
+              .text('Your information is used only to reply to your inquiry. See '),
               a(href: '/privacy', [.text('Privacy Policy')]),
               .text('.'),
             ]),

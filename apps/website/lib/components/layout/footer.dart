@@ -104,10 +104,13 @@ class Footer extends StatelessComponent {
           p(classes: 'footer-heading', [.text('Legal')]),
           ul([
             li([
-              a(href: '/imprint', classes: 'animated-underline', [.text('Imprint')]),
+              a(href: '/imprint', classes: 'animated-underline', [.text('Legal Notice (Impressum)')]),
             ]),
             li([
               a(href: '/privacy', classes: 'animated-underline', [.text('Privacy Policy')]),
+            ]),
+            li([
+              a(href: '/contact', classes: 'animated-underline', [.text('Contact')]),
             ]),
           ]),
         ]),

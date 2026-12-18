@@ -29,16 +29,11 @@ Plausible operates without cookies, does not read or write persistent identifier
 ### 4. Local Storage (Theme Preference)
 When you toggle between light and dark mode, your preference (`active-theme`) is stored locally in your browser's `localStorage` (§ 25(2) No. 2 TDDDG). This value is not transmitted to any server and can be cleared at any time in your browser settings.
 
-### 5. Third-Party APIs and External Assets
-To display live repository statistics, current GitHub Sponsors, and community testimonials, your browser loads selected data and images directly from external providers:
-- **GitHub (`api.github.com`, `avatars.githubusercontent.com`):** Repository metadata and user/sponsor avatars (GitHub, Inc. / GitHub B.V.).
-- **Vercel (`ghs.vercel.app`):** Public GitHub Sponsors list on the home page (Vercel Inc., USA).
-- **X (`pbs.twimg.com`):** Profile pictures in community testimonials on the home page (X Corp., USA).
-
-When requesting these resources directly, your browser transmits your IP address and technical request metadata to the respective provider. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in presenting up-to-date open-source project and community information). Some providers operate in third countries such as the USA under applicable transfer safeguards (e.g., EU-US Data Privacy Framework or Standard Contractual Clauses).
+### 5. GitHub API and Sponsor Avatars
+To display live repository statistics in the header and current GitHub Sponsors avatars on the home page, your browser requests data/images directly from **GitHub** (`api.github.com` and `avatars.githubusercontent.com`; GitHub, Inc., USA / GitHub B.V., Netherlands). When requesting these resources, your browser transmits your IP address and technical request metadata to GitHub. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in presenting up-to-date open-source project and sponsor information). Processing by GitHub may involve transfers to the USA under applicable transfer safeguards (e.g., EU-US Data Privacy Framework or Standard Contractual Clauses).
 
 ### 6. Contact Form and Email
-If you contact me via the [contact form](/consulting#get-in-touch) or by email, the personal data you provide (your name, email address, and message) is processed solely to handle and respond to your inquiry. The legal basis is Art. 6(1)(b) GDPR (pre-contractual measures or contract performance) or Art. 6(1)(f) GDPR (legitimate interest in answering general inquiries). Your data is deleted once your inquiry is resolved unless statutory commercial or tax retention obligations (e.g., under German HGB/AO) require longer storage.
+If you contact me via a contact form (on the [Contact](/contact) or [Consulting](/consulting#get-in-touch) page) or by email, the personal data you provide (your name, email address, and message) is processed solely to handle and respond to your inquiry. Inquiries submitted through the contact form are processed via a Firebase Cloud Function hosted in Frankfurt, Germany (`europe-west3`; Google Ireland Limited / Google Cloud) and delivered to my email inbox using **Resend** (Resend, Inc., USA; certified under the EU-US Data Privacy Framework with Data Processing Addendum / Standard Contractual Clauses), without persistent storage in a separate form database. The legal basis is Art. 6(1)(b) GDPR (pre-contractual measures or contract performance) or Art. 6(1)(f) GDPR (legitimate interest in answering general inquiries). Your data is deleted once your inquiry is resolved unless statutory commercial or tax retention obligations (e.g., under German HGB/AO) require longer storage.
 
 ### 7. External Links
 This website links to external third-party websites (such as GitHub, Discord, pub.dev, documentation, and showcase projects). Clicking these links leaves this website; the respective operators are responsible for data processing on their sites.

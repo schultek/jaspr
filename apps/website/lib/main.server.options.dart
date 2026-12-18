@@ -8,8 +8,7 @@ import 'package:jaspr/server.dart';
 import 'package:website/components/layout/header.dart' as _header;
 import 'package:website/components/case_study_pages_stack.dart'
     as _case_study_pages_stack;
-import 'package:website/pages/consulting/components/consulting_inquiry.dart'
-    as _consulting_inquiry;
+import 'package:website/components/contact_form.dart' as _contact_form;
 import 'package:website/pages/home/0_hero/components/install_command.dart'
     as _install_command;
 import 'package:website/pages/home/0_hero/components/meet_jaspr_button.dart'
@@ -18,8 +17,6 @@ import 'package:website/pages/home/2_meet/components/modes_animation.dart'
     as _modes_animation;
 import 'package:website/pages/home/3_devex/components/counter_button.dart'
     as _counter_button;
-import 'package:website/pages/home/8_community/components/sponsors_list.dart'
-    as _sponsors_list;
 import 'package:website/pages/showcase/showcase_gallery.dart'
     as _showcase_gallery;
 
@@ -47,14 +44,14 @@ ServerOptions get defaultServerOptions => ServerOptions(
           'case_study_pages_stack',
           params: __case_study_pages_stackCaseStudyPagesStack,
         ),
+    _contact_form.ContactForm: ClientTarget<_contact_form.ContactForm>(
+      'contact_form',
+      params: __contact_formContactForm,
+    ),
     _header.Header: ClientTarget<_header.Header>(
       'header',
       params: __headerHeader,
     ),
-    _consulting_inquiry.ConsultingInquiry:
-        ClientTarget<_consulting_inquiry.ConsultingInquiry>(
-          'consulting_inquiry',
-        ),
     _install_command.InstallCommand:
         ClientTarget<_install_command.InstallCommand>(
           'install_command',
@@ -66,9 +63,6 @@ ServerOptions get defaultServerOptions => ServerOptions(
         ClientTarget<_modes_animation.ModesAnimation>('modes_animation'),
     _counter_button.CounterButton: ClientTarget<_counter_button.CounterButton>(
       'counter_button',
-    ),
-    _sponsors_list.SponsorsList: ClientTarget<_sponsors_list.SponsorsList>(
-      'sponsors_list',
     ),
     _showcase_gallery.ShowcaseGallery:
         ClientTarget<_showcase_gallery.ShowcaseGallery>(
@@ -82,6 +76,9 @@ ServerOptions get defaultServerOptions => ServerOptions(
 Map<String, Object?> __case_study_pages_stackCaseStudyPagesStack(
   _case_study_pages_stack.CaseStudyPagesStack c,
 ) => {'child': c.child};
+Map<String, Object?> __contact_formContactForm(_contact_form.ContactForm c) => {
+  'source': c.source,
+};
 Map<String, Object?> __headerHeader(_header.Header c) => {
   'showHome': c.showHome,
 };

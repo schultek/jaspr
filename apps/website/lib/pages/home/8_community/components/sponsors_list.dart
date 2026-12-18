@@ -2,50 +2,50 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
-import 'package:jaspr/jaspr.dart';
+import 'package:jaspr/server.dart';
 
-@client
-class SponsorsList extends StatefulComponent {
+class SponsorsList extends AsyncStatelessComponent {
   const SponsorsList({super.key});
 
-  @override
-  State createState() => SponsorsListState();
-}
+  static Future<List<Map<String, dynamic>>>? _sponsorsFuture;
 
-class SponsorsListState extends State<SponsorsList> {
-  bool loaded = false;
-  List sponsors = [];
-
-  @override
-  void initState() {
-    super.initState();
-
-    if (kIsWeb) {
-      loadSponsorsData();
+  static Future<List<Map<String, dynamic>>> _fetchSponsors() async {
+    try {
+      final response = await http
+          .get(Uri.parse('https://ghs.vercel.app/v3/sponsors/schultek'))
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return const [];
+      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final sponsors = (data['sponsors'] as Map<String, dynamic>?)?['current'] as List<dynamic>?;
+      return sponsors?.whereType<Map<String, dynamic>>().toList() ?? const [];
+    } catch (_) {
+      return const [];
     }
   }
 
-  Future<void> loadSponsorsData() async {
-    final response = await http.get(Uri.parse('https://ghs.vercel.app/v3/sponsors/schultek'));
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
-    final {"sponsors": {"current": List sponsors}} = data;
-
-    setState(() {
-      this.sponsors = sponsors;
-      loaded = true;
-    });
-  }
-
   @override
-  Component build(BuildContext context) {
+  Future<Component> build(BuildContext context) async {
+    final sponsors = await (_sponsorsFuture ??= _fetchSponsors());
     return div(classes: 'sponsors-list', [
-      if (!loaded)
-        for (var i = 0; i < 6; i++) div(classes: 'sponsor-avatar', [])
-      else
-        for (final sponsor in sponsors)
-          a(href: "https://github.com/${sponsor['username']}", classes: 'sponsor-avatar', [
-            img(src: sponsor['avatar'], alt: sponsor['username']),
-          ]),
+      for (final sponsor in sponsors)
+        if (sponsor['username'] is String && sponsor['avatar'] is String)
+          a(
+            href: "https://github.com/${sponsor['username']}",
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            classes: 'sponsor-avatar',
+            [
+              img(
+                src: sponsor['avatar'] as String,
+                alt: sponsor['username'] as String,
+                width: 32,
+                height: 32,
+                attributes: {'loading': 'lazy'},
+              ),
+            ],
+          ),
     ]);
   }
 
@@ -66,7 +66,7 @@ class SponsorsListState extends State<SponsorsList> {
           overflow: .hidden,
           backgroundColor: Colors.gray,
         ),
-        css('img').styles(width: 100.percent),
+        css('img').styles(width: 100.percent, height: 100.percent),
       ]),
     ]),
   ];

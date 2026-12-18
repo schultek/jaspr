@@ -125,7 +125,7 @@ List<StyleRule> get root => [
   // Typography
   css('.caption').combine(caption),
   css('.caption2').combine(caption2),
-  css('p').combine(bodyMedium),
+  css('p, ul, ol').combine(bodyMedium),
   css('h1')
       .combine(heading1)
       .styles(
