@@ -56,7 +56,7 @@ class Consulting extends StatelessComponent {
             span([.text('LeanCode')]),
           ]),
           a(href: '/showcase', classes: 'proof-pill', [
-            span([.text('Flutter&Friends')]),
+            span([.text('Flutter & Friends')]),
           ]),
         ]),
       ]),

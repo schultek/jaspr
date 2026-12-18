@@ -44,7 +44,7 @@ class ShowcasePage extends StatelessComponent {
           LinkButton.outlined(
             label: 'Submit Your Project',
             icon: 'external-link',
-            to: 'https://github.com/schultek/jaspr/issues/new?template=showcase_submission.md',
+            to: 'https://github.com/schultek/jaspr/issues/new?template=showcase_submission.yml',
             target: .blank,
           ),
         ]),
@@ -76,7 +76,7 @@ class ShowcasePage extends StatelessComponent {
               LinkButton.filled(
                 label: 'Submit Your Website',
                 icon: 'external-link',
-                to: 'https://github.com/schultek/jaspr/issues/new?template=showcase_submission.md',
+                to: 'https://github.com/schultek/jaspr/issues/new?template=showcase_submission.yml',
                 target: .blank,
               ),
             ]),

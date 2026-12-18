@@ -26,7 +26,7 @@ class CaseStudy extends StatelessComponent {
           .text(
             'Together with the Flutter and Dart teams, we migrated over 3,900 pages across '
             'flutter.dev, docs.flutter.dev, and dart.dev from fragmented static site generators '
-            'into a single Dart codebase powered by Jaspr and jaspr_content.',
+            'into a single Dart codebase powered by Jaspr and Jaspr Content.',
           ),
         ]),
         div(classes: 'cs-links-row', [
@@ -90,7 +90,7 @@ class CaseStudy extends StatelessComponent {
             .text(
               'The official websites for Flutter and Dart—spanning flutter.dev, dart.dev, and docs.flutter.dev—serve '
               'one of the largest developer audiences in the ecosystem. Over the years, those sites grew on top of a mix '
-              'of separate static site generators and build scripts spanning Ruby (Jekyll), Python, Node.js, and custom JavaScript glue.',
+              'of separate static site generators and build scripts spanning Eleventy (11ty), Node.js, Python, and custom JavaScript glue.',
             ),
           ]),
           p([
@@ -121,7 +121,7 @@ class CaseStudy extends StatelessComponent {
                 ]),
                 div(classes: 'arch-arrow', [.text('↓')]),
                 div(classes: 'arch-node-group', [
-                  span(classes: 'arch-chip', [.text('Ruby / Jekyll')]),
+                  span(classes: 'arch-chip', [.text('Eleventy (11ty)')]),
                   span(classes: 'arch-chip', [.text('Python')]),
                   span(classes: 'arch-chip', [.text('JS Build Glue')]),
                 ]),
@@ -217,8 +217,8 @@ class CaseStudy extends StatelessComponent {
                   h4([.text('Familiar Dart Tooling')]),
                   p([
                     .text(
-                      'Contributors use standard Dart tooling—dart analyze, dart format, pub packages, and shared UI primitives—'
-                      'instead of juggling Ruby, Python, and Node dependencies.',
+                      'Contributors use standard Dart tooling—dart analyze, dart format, pub packages, and shared UI primitives, '
+                      'instead of juggling Node.js, and Python dependencies.',
                     ),
                   ]),
                 ]),
@@ -272,8 +272,8 @@ alongside standard Markdown prose:
           ]),
           p([
             .text(
-              'Just as importantly, migrating a codebase of this scale stress-tested Jaspr and jaspr_content in production—'
-              'directly shaping the static generation performance, component embedding, and layout APIs that every Jaspr '
+              'Just as importantly, migrating a codebase of this scale stress-tested Jaspr and Jaspr Content in production. '
+              'This directly shaped the build performance, component embedding, and layout APIs that every Jaspr '
               'developer benefits from today.',
             ),
           ]),

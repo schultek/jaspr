@@ -32,7 +32,7 @@ class CaseStudyCard extends StatelessComponent {
             p([
               .text(
                 'Over 3,900 documentation pages serving more than 1,000,000 monthly developers were migrated to '
-                'Jaspr and jaspr_content—replacing fragmented Jekyll and Python tooling with a unified Dart stack '
+                'Jaspr and jaspr_content—replacing fragmented JavaScript and Python tooling with a unified Dart stack '
                 'and embedded interactive learning.',
               ),
             ]),

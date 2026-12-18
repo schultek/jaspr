@@ -1,0 +1,86 @@
+name: Submit a website to the Showcase
+description: Submit a website or web app built with Jaspr to be featured on the showcase.
+title: "[Showcase]: "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your project! Submitted sites are reviewed for inclusion in the official [Jaspr Showcase](https://jaspr.site/showcase).
+
+  - type: input
+    id: name
+    attributes:
+      label: Website or Project Name
+      description: The display name for your website or application.
+      placeholder: My Jaspr Site
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Website URL
+      description: The public URL of the live website or web app.
+      placeholder: https://example.com
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Select the category that best describes your project.
+      options:
+        - Landing
+        - Documentation
+        - Blog
+        - E-Commerce
+        - Events
+        - Web Apps
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A brief 1–2 sentence description of what the website does or who it is for.
+      placeholder: Tell us a bit about your project...
+    validations:
+      required: true
+
+  - type: textarea
+    id: features
+    attributes:
+      label: Jaspr Features & Packages Used
+      description: List any Jaspr modes, packages, or integrations used (optional).
+      placeholder: e.g., Static mode, jaspr_content, jaspr_router, jaspr_flutter_embed, Tailwind CSS...
+    validations:
+      required: false
+
+  - type: input
+    id: repository
+    attributes:
+      label: Repository URL (Optional)
+      description: Link to the public source repository, if open source.
+      placeholder: https://github.com/username/repo
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Screenshot, Logo, or Additional Notes (Optional)
+      description: Attach a screenshot/logo or share any extra context (other packages used, launch story, or social handle for credit).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: This website or web app is live, publicly accessible, and built with Jaspr.
+          required: true

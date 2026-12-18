@@ -101,7 +101,10 @@ class _ShowcaseGalleryState extends State<ShowcaseGallery> {
         div(classes: 'sp-grid-title-row', [
           div([
             h3([.text('Community & Production Projects')]),
-            p([.text('Showing ${filtered.length} of ${parsed.length} projects built with Jaspr.')]),
+            if (filtered.length == parsed.length)
+              p([.text('Explore featured projects built with Jaspr.')])
+            else
+              p([.text('Showing ${filtered.length} of ${parsed.length} featured projects built with Jaspr.')]),
           ]),
         ]),
         div(classes: 'sp-filter-row', [

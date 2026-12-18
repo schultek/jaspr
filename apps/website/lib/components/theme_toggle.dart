@@ -32,12 +32,9 @@ class ThemeToggleState extends State<ThemeToggle> {
       else
         Document.head(
           children: [
-            // ignore: jaspr_lints/prefer_html_components
-            .element(
+            script(
               id: 'theme-script',
-              tag: 'script',
-              children: [
-                RawText('''
+              content: '''
             let userTheme = window.localStorage.getItem('active-theme');
             if (userTheme != null) {
               document.documentElement.className = userTheme;
@@ -46,8 +43,7 @@ class ThemeToggleState extends State<ThemeToggle> {
             } else {
               document.documentElement.className = 'light';
             }
-          '''),
-              ],
+          ''',
             ),
           ],
         ),

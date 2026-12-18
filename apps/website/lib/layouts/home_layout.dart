@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
@@ -21,21 +23,37 @@ class HomeLayout extends PageLayout {
     final author = pageData['author'] as String?;
 
     final og = pageData['og'] as Map<String, Object?>?;
+    final ogType = og?['type'] as String? ?? 'website';
     final ogTitle = og?['title'] as String? ?? title;
     final ogDescription = og?['description'] as String? ?? description;
     final ogImage = og?['image'] as String? ?? 'https://jaspr.site/images/og_image.png';
+    final canonicalPath = page.url == '/' || page.url.isEmpty
+        ? '/'
+        : (page.url.startsWith('/') ? page.url : '/${page.url}');
+    final canonicalUrl = 'https://jaspr.site$canonicalPath';
+    final structuredData = pageData['structuredData'];
+    final jsonLd = structuredData != null ? jsonEncode(_toJsonEncodable(structuredData)) : null;
 
     return Document(
       title: title,
       lang: 'en',
       head: [
-        link(rel: 'icon', type: 'image/x-icon', href: 'favicon.ico'),
+        link(rel: 'icon', type: 'image/x-icon', href: '/favicon.ico'),
+        link(rel: 'canonical', href: canonicalUrl),
         if (description != null) meta(attributes: {'name': 'description'}, content: description),
         if (keywords != null) meta(attributes: {'name': 'keywords'}, content: keywords),
         if (author != null) meta(attributes: {'name': 'author'}, content: author),
+        meta(attributes: {'property': 'og:type'}, content: ogType),
+        meta(attributes: {'property': 'og:site_name'}, content: 'Jaspr'),
+        meta(attributes: {'property': 'og:url'}, content: canonicalUrl),
         meta(attributes: {'property': 'og:title'}, content: ogTitle),
         if (ogDescription != null) meta(attributes: {'property': 'og:description'}, content: ogDescription),
         meta(attributes: {'property': 'og:image'}, content: ogImage),
+        meta(attributes: {'name': 'twitter:card'}, content: 'summary_large_image'),
+        meta(attributes: {'name': 'twitter:title'}, content: ogTitle),
+        if (ogDescription != null) meta(attributes: {'name': 'twitter:description'}, content: ogDescription),
+        meta(attributes: {'name': 'twitter:image'}, content: ogImage),
+        if (jsonLd != null) script(attributes: {'type': 'application/ld+json'}, content: jsonLd),
       ],
       styles: [
         css('html.light .on-dark').styles(display: .none),
@@ -48,6 +66,16 @@ class HomeLayout extends PageLayout {
         Footer(),
       ]),
     );
+  }
+
+  static Object? _toJsonEncodable(Object? value) {
+    if (value is Map) {
+      return {for (final entry in value.entries) '${entry.key}': _toJsonEncodable(entry.value)};
+    }
+    if (value is List) {
+      return [for (final item in value) _toJsonEncodable(item)];
+    }
+    return value;
   }
 
   @css

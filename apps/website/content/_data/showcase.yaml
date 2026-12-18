@@ -46,7 +46,7 @@
   category: "Blog"
   image: "images/showcase/dart_blog.png"
 
-- title: "Flutter&Friends"
+- title: "Flutter & Friends"
   url: "https://flutterfriends.dev/"
   displayUrl: "flutterfriends.dev"
   category: "Events"
