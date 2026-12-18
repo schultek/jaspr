@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:firebase_functions/firebase_functions.dart';
 import 'package:http/http.dart' as http;
@@ -8,7 +9,9 @@ final resendApiKey = defineSecret('RESEND_API_KEY');
 
 const _fromEmail = 'Jaspr Contact Form <contact@jaspr.site>';
 const _toEmail = 'kilian@schultek.dev';
-final _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+const _maxBodyBytes = 16 * 1024;
+final _emailRegex = RegExp(r'''^[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+$''');
+final _controlChars = RegExp(r'[\x00-\x1f\x7f]+');
 final _resendUri = Uri.parse('https://api.resend.com/emails');
 const _jsonHeaders = {'content-type': 'application/json'};
 
@@ -43,9 +46,41 @@ Future<Response> _handleContact(Request request) async {
     );
   }
 
-  final rawBody = await request.readAsString();
-  if (rawBody.length > 16 * 1024) {
-    return _badRequest('Request body is too large.');
+  final contentType = request.headers['content-type']?.toLowerCase() ?? '';
+  if (!contentType.startsWith('application/json')) {
+    return Response(
+      415,
+      body: jsonEncode({'error': 'Content-Type must be application/json.'}),
+      headers: _jsonHeaders,
+    );
+  }
+
+  final contentLength = request.contentLength;
+  if (contentLength != null && contentLength > _maxBodyBytes) {
+    return Response(
+      413,
+      body: jsonEncode({'error': 'Request body is too large.'}),
+      headers: _jsonHeaders,
+    );
+  }
+
+  final bytesBuilder = BytesBuilder(copy: false);
+  await for (final chunk in request.read()) {
+    bytesBuilder.add(chunk);
+    if (bytesBuilder.length > _maxBodyBytes) {
+      return Response(
+        413,
+        body: jsonEncode({'error': 'Request body is too large.'}),
+        headers: _jsonHeaders,
+      );
+    }
+  }
+
+  final String rawBody;
+  try {
+    rawBody = utf8.decode(bytesBuilder.takeBytes());
+  } on FormatException {
+    return _badRequest('Invalid UTF-8 body.');
   }
 
   final Object? decoded;
@@ -59,20 +94,29 @@ Future<Response> _handleContact(Request request) async {
     return _badRequest('Expected a JSON object.');
   }
 
-  final honeypot = (decoded['website'] as String?)?.trim() ?? '';
-  if (honeypot.isNotEmpty) {
+  final rawHoneypot = decoded['company_fax'];
+  if (rawHoneypot != null && rawHoneypot is! String) {
+    return _badRequest('Invalid field type.');
+  }
+  if (rawHoneypot is String && rawHoneypot.trim().isNotEmpty) {
     return Response.ok(jsonEncode({'ok': true}), headers: _jsonHeaders);
   }
 
-  final rawName = (decoded['name'] as String?)?.trim() ?? '';
-  final safeName = rawName.replaceAll(RegExp(r'[\r\n]+'), ' ');
-  final email =
-      (decoded['email'] as String?)
-          ?.replaceAll(RegExp(r'[\r\n]+'), '')
-          .trim() ??
-      '';
-  final message = (decoded['message'] as String?)?.trim() ?? '';
-  final source = (decoded['source'] as String?)?.trim();
+  final rawName = decoded['name'];
+  final rawEmail = decoded['email'];
+  final rawMessage = decoded['message'];
+  final rawSource = decoded['source'];
+  if (rawName is! String ||
+      rawEmail is! String ||
+      rawMessage is! String ||
+      (rawSource != null && rawSource is! String)) {
+    return _badRequest('Expected string values for name, email, and message.');
+  }
+
+  final safeName = rawName.replaceAll(_controlChars, ' ').trim();
+  final email = rawEmail.replaceAll(_controlChars, '').trim();
+  final message = rawMessage.replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]'), '').trim();
+  final source = (rawSource as String?)?.trim();
   final subjectPrefix = source == 'contact' ? 'Website Contact Inquiry' : 'Consulting Inquiry';
 
   if (safeName.isEmpty || safeName.length > 120) {

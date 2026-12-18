@@ -73,13 +73,18 @@ class ContactForm extends StatefulComponent {
             outline: Outline(style: .none),
             border: .all(color: primaryMid, width: 1.px),
           ),
+          css('input:focus-visible, textarea:focus-visible').styles(
+            outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 1.px),
+          ),
         ]),
         css('.inquiry-honeypot').styles(
-          position: .absolute(left: (-9999).px),
+          position: .absolute(),
           width: 1.px,
           height: 1.px,
+          overflow: .hidden,
           opacity: 0,
           pointerEvents: .none,
+          raw: {'clip-path': 'inset(50%)'},
         ),
         css('.inquiry-privacy-note', [
           css('&').styles(
@@ -159,6 +164,9 @@ class ContactForm extends StatefulComponent {
           border: .all(color: primaryMid, width: 1.px),
           color: primaryMid,
         ),
+        css('.inquiry-reset:focus-visible').styles(
+          outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 2.px),
+        ),
       ]),
       css('.inquiry-alt', [
         css('&').styles(
@@ -214,7 +222,7 @@ class _ContactFormState extends State<ContactForm> {
   String _name = '';
   String _senderEmail = '';
   String _message = '';
-  String _website = '';
+  String _honeypot = '';
   bool _isSubmitting = false;
   bool _submitted = false;
   String? _error;
@@ -250,7 +258,7 @@ class _ContactFormState extends State<ContactForm> {
           'email': email,
           'message': message,
           'source': component.source,
-          'website': _website,
+          'company_fax': _honeypot,
         }),
       );
       if (!mounted) return;
@@ -261,7 +269,7 @@ class _ContactFormState extends State<ContactForm> {
           _name = '';
           _senderEmail = '';
           _message = '';
-          _website = '';
+          _honeypot = '';
         });
       } else {
         setState(() {
@@ -304,17 +312,21 @@ class _ContactFormState extends State<ContactForm> {
   Component build(BuildContext context) {
     return div(classes: 'inquiry-wrapper', [
       if (_submitted)
-        div(classes: 'inquiry-status', [
-          p([
-            .text('Thanks! Your message has been sent—I’ll get back to you within 1–2 business days.'),
-          ]),
-          button(
-            type: .button,
-            classes: 'inquiry-reset',
-            onClick: _resetForm,
-            [.text('Send another message')],
-          ),
-        ])
+        div(
+          classes: 'inquiry-status',
+          attributes: {'role': 'status', 'aria-live': 'polite'},
+          [
+            p([
+              .text('Thanks! Your message has been sent—I’ll get back to you soon.'),
+            ]),
+            button(
+              type: .button,
+              classes: 'inquiry-reset',
+              onClick: _resetForm,
+              [.text('Send another message')],
+            ),
+          ],
+        )
       else
         form(
           classes: 'inquiry-form',
@@ -322,15 +334,18 @@ class _ContactFormState extends State<ContactForm> {
           [
             input<String>(
               type: .text,
-              name: 'website',
-              value: _website,
+              name: 'company_fax',
+              value: _honeypot,
               classes: 'inquiry-honeypot',
               attributes: {
                 'tabindex': '-1',
                 'aria-hidden': 'true',
                 'autocomplete': 'off',
+                'data-1p-ignore': 'true',
+                'data-lpignore': 'true',
+                'data-bwignore': 'true',
               },
-              onInput: (value) => _website = value,
+              onInput: (value) => _honeypot = value,
             ),
             div(classes: 'inquiry-row', [
               div(classes: 'inquiry-field', [
@@ -343,6 +358,7 @@ class _ContactFormState extends State<ContactForm> {
                   disabled: _isSubmitting,
                   attributes: {
                     'required': '',
+                    'maxlength': '120',
                     'placeholder': 'Your name',
                     'autocomplete': 'name',
                   },
@@ -359,6 +375,7 @@ class _ContactFormState extends State<ContactForm> {
                   disabled: _isSubmitting,
                   attributes: {
                     'required': '',
+                    'maxlength': '254',
                     'placeholder': 'you@company.com',
                     'autocomplete': 'email',
                   },
@@ -374,6 +391,7 @@ class _ContactFormState extends State<ContactForm> {
                 rows: 4,
                 required: true,
                 disabled: _isSubmitting,
+                attributes: {'maxlength': '5000'},
                 placeholder: component.source == 'contact'
                     ? 'Write your message...'
                     : 'Tell me briefly what you are building and how I can help...',
@@ -383,10 +401,20 @@ class _ContactFormState extends State<ContactForm> {
             ]),
             p(classes: 'inquiry-privacy-note', [
               .text('Your information is used only to reply to your inquiry. See '),
-              a(href: '/privacy', [.text('Privacy Policy')]),
+              a(
+                href: '/privacy',
+                target: .blank,
+                attributes: {'rel': 'noopener noreferrer'},
+                [.text('Privacy Policy')],
+              ),
               .text('.'),
             ]),
-            if (_error != null) p(classes: 'inquiry-error', [.text(_error!)]),
+            if (_error != null)
+              p(
+                classes: 'inquiry-error',
+                attributes: {'role': 'alert', 'aria-live': 'assertive'},
+                [.text(_error!)],
+              ),
             button(
               type: .submit,
               disabled: _isSubmitting,

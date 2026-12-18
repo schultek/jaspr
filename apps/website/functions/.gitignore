@@ -1,5 +1,6 @@
 .dart_tool/
 build/
+/bin/server
 .env
 .env.*
 .secret.local

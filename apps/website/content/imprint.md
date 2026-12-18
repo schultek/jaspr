@@ -15,12 +15,12 @@ Germany
 
 ### Contact
 
-Email: [kilian@schultek.dev](mailto:kilian@schultek.dev)  
+Email: <kilian@schultek.dev>  
 Contact form: [Send a message](/contact)
 
 ### VAT ID (§ 27a UStG)
 
-[DE000000000]
+DE338120141
 
 ### Responsible for content (§ 18(2) MStV)
 

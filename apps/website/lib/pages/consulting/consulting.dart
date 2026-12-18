@@ -258,16 +258,6 @@ class Consulting extends StatelessComponent {
               ),
             ]),
             ContactForm(),
-            div(classes: 'contact-assurances', [
-              span(classes: 'assurance-item', [
-                Icon('clock', size: 0.88.rem),
-                span([.text('Replies in 1–2 business days')]),
-              ]),
-              span(classes: 'assurance-item', [
-                Icon('globe', size: 0.88.rem),
-                span([.text('Munich (CET) • Remote worldwide')]),
-              ]),
-            ]),
           ]),
         ),
       ]),
@@ -649,23 +639,6 @@ class Consulting extends StatelessComponent {
           margin: .only(top: .zero, bottom: 2.rem),
           raw: {'text-wrap': 'balance'},
         ),
-        css('.contact-assurances', [
-          css('&').styles(
-            display: .flex,
-            flexWrap: .wrap,
-            justifyContent: .center,
-            gap: .all(1.rem),
-            margin: .only(top: 1.75.rem),
-          ),
-          css('.assurance-item').styles(
-            display: .inlineFlex,
-            alignItems: .center,
-            gap: .column(0.4.rem),
-            fontSize: 0.84.rem,
-            color: textDim,
-            fontWeight: .w500,
-          ),
-        ]),
       ]),
     ]),
     css.media(.screen(maxWidth: 960.px), [
@@ -702,9 +675,6 @@ class Consulting extends StatelessComponent {
       css('.consulting-page .cons-contact-section .contact-intro').styles(
         textAlign: .start,
         raw: {'text-wrap': 'wrap'},
-      ),
-      css('.consulting-page .cons-contact-section .contact-assurances').styles(
-        justifyContent: .start,
       ),
     ]),
     css.media(.screen(maxWidth: 750.px), [

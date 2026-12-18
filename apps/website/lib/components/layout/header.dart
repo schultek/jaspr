@@ -25,7 +25,8 @@ class Header extends StatefulComponent {
 class HeaderState extends State<Header> {
   static const mobileBreakpoint = 950;
 
-  final contentKey = GlobalKey();
+  final navKey = GlobalKey();
+  final actionsKey = GlobalKey();
 
   bool menuOpen = false;
 
@@ -67,72 +68,53 @@ class HeaderState extends State<Header> {
 
   @override
   Component build(BuildContext context) {
-    Component content = .fragment(key: contentKey, [
-      nav([
-        // 1. Home (dropdown)
-        div(classes: 'nav-item has-dropdown', [
-          span(classes: 'nav-trigger', [
-            .text("Framework"),
-            Icon('caret-down', size: 0.65.em),
-          ]),
-          div(classes: 'nav-dropdown', [
-            a(href: '/#hero', [.text("Overview")]),
-            a(href: '/#meet', [.text("Meet Jaspr")]),
-            a(href: '/#devex', [.text("Developer Experience")]),
-            a(href: '/#features', [.text("Features")]),
-            a(href: '/#community', [.text("Community & Sponsoring")]),
-          ]),
+    final navContent = nav(key: navKey, [
+      // 1. Home (dropdown)
+        _navDropdown('Framework', [
+          a(href: '/#hero', [.text("Overview")]),
+          a(href: '/#meet', [.text("Meet Jaspr")]),
+          a(href: '/#devex', [.text("Developer Experience")]),
+          a(href: '/#features', [.text("Features")]),
+          a(href: '/#community', [.text("Community & Sponsoring")]),
         ]),
 
         // 2. Ecosystem (dropdown)
-        div(classes: 'nav-item has-dropdown', [
-          span(classes: 'nav-trigger', [
-            .text("Ecosystem"),
-            Icon('caret-down', size: 0.65.em),
-          ]),
-          div(classes: 'nav-dropdown', [
-            a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
-            a(href: '/jaspr-content', [.text("Jaspr Content")]),
-            a(href: '/showcase', [.text("Showcase")]),
-            a(
-              href: 'https://pub.dev/packages?q=topic%3Ajaspr',
-              target: .blank,
-              attributes: {'rel': 'noopener noreferrer'},
-              [
-                .text("Jaspr Packages"),
-                Icon('external-link', size: 0.75.em),
-              ],
-            ),
-          ]),
+        _navDropdown('Ecosystem', [
+          a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
+          a(href: '/jaspr-content', [.text("Jaspr Content")]),
+          a(href: '/showcase', [.text("Showcase")]),
+          a(
+            href: 'https://pub.dev/packages?q=topic%3Ajaspr',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            [
+              .text("Jaspr Packages"),
+              Icon('external-link', size: 0.75.em),
+            ],
+          ),
         ]),
 
         // 3. Support (dropdown)
-        div(classes: 'nav-item has-dropdown', [
-          span(classes: 'nav-trigger', [
-            .text("Support"),
-            Icon('caret-down', size: 0.65.em),
-          ]),
-          div(classes: 'nav-dropdown', [
-            a(href: '/consulting', [.text("Consulting")]),
-            a(
-              href: 'https://github.com/sponsors/schultek/',
-              target: .blank,
-              attributes: {'rel': 'noopener noreferrer'},
-              [
-                .text("Sponsor"),
-                Icon('external-link', size: 0.75.em),
-              ],
-            ),
-            a(
-              href: 'https://discord.gg/XGXrGEk4c6',
-              target: .blank,
-              attributes: {'rel': 'noopener noreferrer'},
-              [
-                .text("Discord"),
-                Icon('external-link', size: 0.75.em),
-              ],
-            ),
-          ]),
+        _navDropdown('Support', [
+          a(href: '/consulting', [.text("Consulting")]),
+          a(
+            href: 'https://github.com/sponsors/schultek/',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            [
+              .text("Sponsor"),
+              Icon('external-link', size: 0.75.em),
+            ],
+          ),
+          a(
+            href: 'https://discord.gg/XGXrGEk4c6',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            [
+              .text("Discord"),
+              Icon('external-link', size: 0.75.em),
+            ],
+          ),
         ]),
 
         // 4. Playground & Docs
@@ -157,24 +139,23 @@ class HeaderState extends State<Header> {
               Icon('external-link', size: 0.75.em),
             ],
           ),
-        ]),
       ]),
-      div(classes: 'header-actions', [
-        div(classes: 'discord-button', [
-          LinkButton.icon(
-            icon: 'custom-discord',
-            to: 'https://discord.gg/XGXrGEk4c6',
-            target: .blank,
-            ariaLabel: 'Join Discord',
-          ),
-        ]),
-        GitHubButton(),
+    ]);
+    final actionsContent = div(key: actionsKey, classes: 'header-actions', [
+      div(classes: 'discord-button', [
+        LinkButton.icon(
+          icon: 'custom-discord',
+          to: 'https://discord.gg/XGXrGEk4c6',
+          target: .blank,
+          ariaLabel: 'Join Discord',
+        ),
       ]),
+      GitHubButton(),
     ]);
 
     return header(classes: menuOpen ? 'menu-open' : null, [
       Logo(),
-      if (!menuOpen) content,
+      if (!menuOpen) navContent,
       div(classes: 'header-trailing', [
         ThemeToggle(),
         MenuButton(
@@ -183,10 +164,36 @@ class HeaderState extends State<Header> {
               menuOpen = !menuOpen;
             });
           },
-          child: menuOpen ? content : null,
+          child: menuOpen ? .fragment([navContent, actionsContent]) : null,
         ),
       ]),
+      if (!menuOpen) actionsContent,
     ]);
+  }
+
+  Component _navDropdown(String label, List<Component> items) {
+    return div(
+      classes: 'nav-item has-dropdown',
+      events: {
+        'keydown': (event) {
+          if (kIsWeb && (event as web.KeyboardEvent).key == 'Escape') {
+            (web.document.activeElement as web.HTMLElement?)?.blur();
+          }
+        },
+      },
+      [
+        button(
+          type: .button,
+          classes: 'nav-trigger',
+          attributes: {'aria-haspopup': 'true'},
+          [
+            .text(label),
+            Icon('caret-down', size: 0.65.em),
+          ],
+        ),
+        div(classes: 'nav-dropdown', items),
+      ],
+    );
   }
 
   @css
@@ -202,7 +209,6 @@ class HeaderState extends State<Header> {
       css('& > *').styles(display: .flex, alignItems: .center),
       css('& > nav', [
         css('&').styles(
-          order: 1,
           display: .flex,
           justifyContent: .end,
           alignItems: .center,
@@ -223,13 +229,11 @@ class HeaderState extends State<Header> {
         css('.nav-links-row').styles(display: .contents),
       ]),
       css('& > .header-trailing').styles(
-        order: 2,
         display: .flex,
         alignItems: .center,
         gap: .column(0.25.rem),
       ),
       css('& > .header-actions').styles(
-        order: 3,
         margin: .only(left: (-2).rem),
       ),
       css('.nav-item.has-dropdown', [
@@ -253,13 +257,21 @@ class HeaderState extends State<Header> {
             display: .inlineFlex,
             alignItems: .center,
             gap: .column(0.35.rem),
+            padding: .zero,
+            border: .unset,
+            radius: .circular(6.px),
+            backgroundColor: Colors.transparent,
             color: textBlack,
+            fontFamily: .inherit,
             fontSize: 1.rem,
             fontWeight: .w500,
             cursor: .pointer,
             textDecoration: .none,
           ),
-          css('&:hover').styles(color: primaryMid),
+          css('&:hover, &:focus-visible').styles(color: primaryMid),
+          css('&:focus-visible').styles(
+            outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 4.px),
+          ),
         ]),
         css('.nav-dropdown', [
           css('&').styles(
@@ -294,9 +306,10 @@ class HeaderState extends State<Header> {
                 'transition': 'background-color 150ms ease, color 150ms ease',
               },
             ),
-            css('&:hover').styles(
+            css('&:hover, &:focus-visible').styles(
               backgroundColor: surfaceLow,
               color: primaryMid,
+              outline: Outline(style: .none),
             ),
           ]),
         ]),

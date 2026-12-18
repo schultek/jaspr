@@ -12,7 +12,7 @@ Kilian Schulte
 Palmstraße 2  
 80469 München  
 Germany  
-Email: [kilian@schultek.dev](mailto:kilian@schultek.dev)
+Email: <kilian@schultek.dev>
 
 ### 2. Hosting and Server Log Files
 This static website is hosted via **Firebase Hosting**, provided for users in the European Economic Area by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland (parent company: Google LLC, USA).

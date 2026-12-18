@@ -48,6 +48,7 @@ class ThemeToggleState extends State<ThemeToggle> {
           ],
         ),
       button(
+        type: .button,
         classes: 'theme-toggle',
         attributes: {'aria-label': 'Theme Toggle'},
         onClick: () {
@@ -70,12 +71,15 @@ class ThemeToggleState extends State<ThemeToggle> {
         padding: .all(.7.rem),
         border: .unset,
         radius: .circular(8.px),
-        outline: .unset,
         alignItems: .center,
         color: textBlack,
         backgroundColor: Colors.transparent,
+        cursor: .pointer,
       ),
-      css('&:hover').styles(backgroundColor: hoverOverlayColor),
+      css('&:hover, &:focus-visible').styles(backgroundColor: hoverOverlayColor),
+      css('&:focus-visible').styles(
+        outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 2.px),
+      ),
     ]),
   ];
 }

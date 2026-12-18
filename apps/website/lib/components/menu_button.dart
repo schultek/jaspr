@@ -15,6 +15,7 @@ class MenuButton extends StatelessComponent {
   Component build(BuildContext context) {
     return .fragment([
       button(
+        type: .button,
         classes: 'menu-toggle${child != null ? ' is-open' : ''}',
         attributes: {'aria-label': 'Menu Toggle'},
         onClick: onClick,
@@ -26,19 +27,23 @@ class MenuButton extends StatelessComponent {
 
   @css
   static List<StyleRule> get styles => [
-    css('.menu-toggle').styles(
-      display: .none,
-      padding: .all(.7.rem),
-      border: .unset,
-      radius: .circular(8.px),
-      outline: .unset,
-      alignItems: .center,
-      color: textBlack,
-      fontSize: 1.5.rem,
-      backgroundColor: Colors.transparent,
-      cursor: .pointer,
-    ),
-    css('.menu-toggle:hover').styles(backgroundColor: hoverOverlayColor),
+    css('.menu-toggle', [
+      css('&').styles(
+        display: .none,
+        padding: .all(.7.rem),
+        border: .unset,
+        radius: .circular(8.px),
+        alignItems: .center,
+        color: textBlack,
+        fontSize: 1.5.rem,
+        backgroundColor: Colors.transparent,
+        cursor: .pointer,
+      ),
+      css('&:hover, &:focus-visible').styles(backgroundColor: hoverOverlayColor),
+      css('&:focus-visible').styles(
+        outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 2.px),
+      ),
+    ]),
     css('.menu-overlay', [
       css('&').styles(
         display: .flex,
@@ -82,6 +87,7 @@ class MenuButton extends StatelessComponent {
             css('&').styles(
               fontSize: 0.75.rem,
               fontWeight: .w700,
+              fontFamily: .inherit,
               textTransform: .upperCase,
               color: textDim,
               display: .flex,
@@ -89,6 +95,8 @@ class MenuButton extends StatelessComponent {
               alignItems: .center,
               padding: .only(left: 0.75.rem, bottom: 0.2.rem),
               margin: .zero,
+              border: .unset,
+              backgroundColor: Colors.transparent,
               textDecoration: .none,
               cursor: .defaultCursor,
               raw: {

@@ -45,7 +45,7 @@ class Meet extends StatelessComponent {
         div([
           CodeWindow(
             name: 'app.dart',
-
+            inactiveName: 'button.dart',
             selectable: true,
             source: '''
           import 'package:jaspr/jaspr.dart';
