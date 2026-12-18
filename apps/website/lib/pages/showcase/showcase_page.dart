@@ -181,7 +181,20 @@ class ShowcasePage extends StatelessComponent {
     css.media(.screen(maxWidth: 850.px), [
       css('.showcase-page .featured-body').styles(flexDirection: .column),
       css('.showcase-page .sp-hero h1').styles(fontSize: 2.3.rem),
-      css('.showcase-page .sp-submit-banner .submit-banner-content').styles(padding: .all(1.75.rem)),
+    ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('.showcase-page .sp-featured-case-study').styles(padding: .zero),
+      css('.showcase-page .sp-submit-banner').styles(
+        maxWidth: 100.percent,
+        padding: .zero,
+      ),
+      css('.showcase-page .sp-submit-banner .gradient-border').styles(display: .none),
+      css('.showcase-page .sp-submit-banner .submit-banner-content').styles(
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        border: .all(color: borderColor, width: 1.px),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
     ]),
   ];
 }

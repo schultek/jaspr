@@ -20,6 +20,13 @@ class ContentTeaser extends StatelessComponent {
             [],
           ),
           div(classes: 'content-card-top', [
+            div(classes: 'content-logo-preview', [
+              img(
+                src: 'images/jaspr_content_logo.svg',
+                alt: 'Jaspr Content Logo',
+                classes: 'content-logo-img',
+              ),
+            ]),
             div(classes: 'content-card-text', [
               div(classes: 'content-badge', [
                 span(classes: 'caption2 text-gradient', [.text('STATIC SITES & DOCUMENTATION')]),
@@ -32,13 +39,6 @@ class ContentTeaser extends StatelessComponent {
                   'unnecessary JavaScript.',
                 ),
               ]),
-            ]),
-            div(classes: 'content-logo-preview', [
-              img(
-                src: 'images/jaspr_content_logo.svg',
-                alt: 'Jaspr Content Logo',
-                classes: 'content-logo-img',
-              ),
             ]),
           ]),
           div(classes: 'content-feature-tags', [
@@ -132,6 +132,7 @@ class ContentTeaser extends StatelessComponent {
       ]),
       css('.content-card-text', [
         css('&').styles(
+          order: 1,
           display: .flex,
           flexDirection: .column,
           alignItems: .start,
@@ -159,6 +160,7 @@ class ContentTeaser extends StatelessComponent {
       ),
       css('.content-logo-preview', [
         css('&').styles(
+          order: 2,
           display: .flex,
           alignItems: .center,
           justifyContent: .center,
@@ -222,30 +224,66 @@ class ContentTeaser extends StatelessComponent {
         css('& > *').styles(raw: {'pointer-events': 'auto'}),
       ]),
     ]),
-    css.media(.screen(maxWidth: 820.px), [
-      css('#content-teaser .content-featured-card').styles(padding: .all(1.5.rem)),
+    css.media(.screen(maxWidth: 1050.px), [
       css('#content-teaser .content-card-top').styles(
-        flexDirection: .column,
-        alignItems: .center,
-        gap: .row(1.5.rem),
+        gap: .column(1.75.rem),
       ),
       css('#content-teaser .content-card-text').styles(
-        alignItems: .center,
-        textAlign: .center,
+        flex: .new(grow: 1, shrink: 1, basis: 22.rem),
       ),
-      css('#content-teaser .content-badge').styles(justifyContent: .center),
-      css('#content-teaser .content-card-desc').styles(
-        fontSize: 1.rem,
-        textAlign: .center,
-      ),
-      css('#content-teaser .content-feature-tags').styles(justifyContent: .center),
-      css('#content-teaser .content-card-action').styles(justifyContent: .center),
       css('#content-teaser .content-logo-preview').styles(
-        width: 100.percent,
-        maxWidth: 14.rem,
+        flex: .new(grow: 0, shrink: 0, basis: 10.5.rem),
+        padding: .symmetric(vertical: 0.75.rem, horizontal: 0.85.rem),
       ),
       css('#content-teaser .content-logo-img').styles(
-        maxWidth: 10.rem,
+        maxWidth: 9.rem,
+      ),
+    ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('#content-teaser .content-teaser-container').styles(padding: .zero),
+      css('#content-teaser .content-featured-card').styles(
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('#content-teaser .content-cover-link').styles(radius: .circular(.zero)),
+      css('#content-teaser .content-card-top').styles(
+        display: .block,
+        margin: .only(bottom: 1.25.rem),
+        raw: {'display': 'flow-root'},
+      ),
+      css('#content-teaser .content-card-text').styles(
+        display: .block,
+        width: 100.percent,
+        textAlign: .start,
+      ),
+      css('#content-teaser .content-card-text h2').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('#content-teaser .content-badge').styles(
+        display: .block,
+        margin: .only(bottom: 0.65.rem),
+      ),
+      css('#content-teaser .content-badge .caption2').styles(
+        fontSize: 0.72.rem,
+      ),
+      css('#content-teaser .content-card-desc').styles(
+        fontSize: 1.rem,
+        textAlign: .start,
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('#content-teaser .content-feature-tags').styles(justifyContent: .start),
+      css('#content-teaser .content-card-action').styles(justifyContent: .start),
+      css('#content-teaser .content-logo-preview').styles(
+        display: .block,
+        width: .auto,
+        padding: .all(0.45.rem),
+        margin: .only(left: 1.rem, bottom: 0.5.rem),
+        raw: {'float': 'right'},
+      ),
+      css('#content-teaser .content-logo-img').styles(
+        width: 5.5.rem,
+        maxWidth: 5.5.rem,
       ),
     ]),
   ];

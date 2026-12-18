@@ -6,6 +6,8 @@
 
 import 'package:jaspr/server.dart';
 import 'package:website/components/layout/header.dart' as _header;
+import 'package:website/components/case_study_pages_stack.dart'
+    as _case_study_pages_stack;
 import 'package:website/pages/consulting/components/consulting_inquiry.dart'
     as _consulting_inquiry;
 import 'package:website/pages/home/0_hero/components/install_command.dart'
@@ -40,6 +42,11 @@ import 'package:website/pages/showcase/showcase_gallery.dart'
 ServerOptions get defaultServerOptions => ServerOptions(
   clientId: 'main.client.dart.js',
   clients: {
+    _case_study_pages_stack.CaseStudyPagesStack:
+        ClientTarget<_case_study_pages_stack.CaseStudyPagesStack>(
+          'case_study_pages_stack',
+          params: __case_study_pages_stackCaseStudyPagesStack,
+        ),
     _header.Header: ClientTarget<_header.Header>(
       'header',
       params: __headerHeader,
@@ -49,7 +56,10 @@ ServerOptions get defaultServerOptions => ServerOptions(
           'consulting_inquiry',
         ),
     _install_command.InstallCommand:
-        ClientTarget<_install_command.InstallCommand>('install_command'),
+        ClientTarget<_install_command.InstallCommand>(
+          'install_command',
+          params: __install_commandInstallCommand,
+        ),
     _meet_jaspr_button.MeetJasprButton:
         ClientTarget<_meet_jaspr_button.MeetJasprButton>('meet_jaspr_button'),
     _modes_animation.ModesAnimation:
@@ -69,9 +79,15 @@ ServerOptions get defaultServerOptions => ServerOptions(
   stylesId: 'main.css',
 );
 
+Map<String, Object?> __case_study_pages_stackCaseStudyPagesStack(
+  _case_study_pages_stack.CaseStudyPagesStack c,
+) => {'child': c.child};
 Map<String, Object?> __headerHeader(_header.Header c) => {
   'showHome': c.showHome,
 };
+Map<String, Object?> __install_commandInstallCommand(
+  _install_command.InstallCommand c,
+) => {'command': c.command};
 Map<String, Object?> __showcase_galleryShowcaseGallery(
   _showcase_gallery.ShowcaseGallery c,
 ) => {'items': c.items};

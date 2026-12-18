@@ -19,9 +19,8 @@ class ConsultingInquiry extends StatefulComponent {
     css('.inquiry-actions', [
       css('&').styles(
         display: .flex,
-        flexWrap: .wrap,
-        gap: .all(0.85.rem),
-        justifyContent: .center,
+        flexDirection: .column,
+        gap: .row(0.8.rem),
         alignItems: .center,
       ),
       css('.inquiry-submit', [
@@ -49,32 +48,30 @@ class ConsultingInquiry extends StatefulComponent {
         css('&').styles(
           display: .inlineFlex,
           alignItems: .center,
-          gap: .column(0.45.rem),
-          padding: .symmetric(horizontal: 1.1.rem, vertical: 0.83.rem),
-          radius: .circular(8.px),
-          border: .all(color: borderColor2, width: 1.px),
-          backgroundColor: surfaceLowest,
-          color: textBlack,
-          fontSize: 0.92.rem,
+          gap: .column(0.8.rem),
+          padding: .symmetric(horizontal: 0.25.rem, vertical: 0.15.rem),
+          border: .unset,
+          radius: .circular(4.px),
+          backgroundColor: Colors.transparent,
+          color: textDim,
+          fontSize: 0.86.rem,
           fontWeight: .w500,
           cursor: .pointer,
-          transition: Transition.combine([
-            Transition('border-color', duration: 150.ms),
-            Transition('color', duration: 150.ms),
-          ]),
+          transition: Transition('color', duration: 150.ms),
         ),
         css('&:hover').styles(
-          border: .all(color: primaryMid, width: 1.px),
           color: primaryMid,
         ),
         css('&.copied').styles(
-          border: .all(color: Colors.forestGreen, width: 1.px),
           color: Colors.forestGreen,
         ),
         css('&:focus-visible').styles(
           outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 2.px),
         ),
       ]),
+    ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('.inquiry-actions').styles(alignItems: .start),
     ]),
   ];
 }
@@ -104,16 +101,17 @@ class _ConsultingInquiryState extends State<ConsultingInquiry> {
   Component build(BuildContext context) {
     return div(classes: 'inquiry-actions', [
       a(href: _mailtoUrl, classes: 'inquiry-submit', [
-        span([.text('Email $_email')]),
+        span([.text('Email Me')]),
         Icon('send', size: 1.rem),
       ]),
       button(
         type: .button,
         classes: 'inquiry-copy${_copiedEmail ? ' copied' : ''}',
+        attributes: {'aria-label': 'Copy email address $_email'},
         onClick: _copyEmail,
         [
-          Icon(_copiedEmail ? 'check' : 'copy', size: 0.9.rem),
-          span([.text(_copiedEmail ? 'Copied!' : 'Copy email')]),
+          span(classes: 'mono', [.text(_email)]),
+          Icon(_copiedEmail ? 'check' : 'copy', size: 0.85.rem),
         ],
       ),
     ]);

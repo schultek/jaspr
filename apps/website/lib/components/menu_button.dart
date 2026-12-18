@@ -44,7 +44,7 @@ class MenuButton extends StatelessComponent {
         display: .flex,
         position: .fixed(top: .zero, left: .zero, right: .zero, bottom: .zero),
         zIndex: .new(100),
-        padding: .only(top: 5.5.rem, bottom: 3.5.rem, left: 1.5.rem, right: 1.5.rem),
+        padding: .only(top: 1.85.rem, bottom: 3.5.rem, left: 1.5.rem, right: 1.5.rem),
         overflow: .only(y: .auto),
         flexDirection: .column,
         justifyContent: .start,
@@ -55,6 +55,7 @@ class MenuButton extends StatelessComponent {
         raw: {
           'backdrop-filter': 'blur(16px)',
           '-webkit-backdrop-filter': 'blur(16px)',
+          'overscroll-behavior': 'contain',
         },
       ),
       css('nav', [
@@ -179,19 +180,21 @@ class MenuButton extends StatelessComponent {
       ]),
       css('.header-actions', [
         css('&').styles(
+          order: -1,
           display: .flex,
           flexDirection: .row,
-          justifyContent: .center,
+          justifyContent: .start,
           alignItems: .center,
           gap: .column(1.2.rem),
-          padding: .only(top: 1.2.rem),
+          padding: .only(bottom: 1.rem, right: 3.5.rem),
           width: 100.percent,
           maxWidth: 24.rem,
           boxSizing: .borderBox,
           border: .only(
-            top: BorderSide(color: borderColor, width: 1.px),
+            bottom: BorderSide(color: borderColor, width: 1.px),
           ),
         ),
+        css('.discord-button').styles(display: .none),
       ]),
     ]),
     css.media(MediaQuery.screen(maxWidth: HeaderState.mobileBreakpoint.px), [

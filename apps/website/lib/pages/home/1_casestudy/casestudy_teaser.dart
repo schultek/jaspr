@@ -33,5 +33,10 @@ class CaseStudyTeaser extends StatelessComponent {
         boxSizing: .borderBox,
       ),
     ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('#case-study .case-study-container').styles(
+        padding: .zero,
+      ),
+    ]),
   ];
 }

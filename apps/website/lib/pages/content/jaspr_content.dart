@@ -6,6 +6,7 @@ import '../../components/gradient_border.dart';
 import '../../components/icon.dart';
 import '../../components/link_button.dart';
 import '../../constants/theme.dart';
+import '../home/0_hero/components/install_command.dart';
 
 class JasprContent extends StatelessComponent {
   const JasprContent({super.key});
@@ -133,6 +134,8 @@ import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
 void main() {
+  Jaspr.initializeApp(options: defaultServerOptions);
+
   runApp(
     ContentApp(
       parsers: [MarkdownParser()],
@@ -164,9 +167,7 @@ void main() {
                 'Add jaspr_content to your Jaspr project or explore the docs to launch your next documentation portal or blog in pure Dart.',
               ),
             ]),
-            div(classes: 'code-install-box', [
-              code([.text('dart pub add jaspr_content')]),
-            ]),
+            InstallCommand(command: 'dart pub add jaspr_content'),
             div(classes: 'cp-cta-actions', [
               LinkButton.filled(
                 label: 'Read Documentation',
@@ -206,7 +207,7 @@ void main() {
         display: .flex,
         flexDirection: .column,
         alignItems: .center,
-        padding: .only(top: 8.5.rem, bottom: 6.rem),
+        padding: .only(bottom: 6.rem),
         boxSizing: .borderBox,
       ),
       css('&::before').styles(
@@ -225,11 +226,13 @@ void main() {
         css('&').styles(
           display: .flex,
           flexDirection: .column,
+          justifyContent: .center,
           alignItems: .center,
           textAlign: .center,
+          minHeight: 100.vh,
           maxWidth: 52.rem,
-          padding: .symmetric(horizontal: contentPadding),
-          margin: .only(bottom: 4.5.rem),
+          padding: .only(left: contentPadding, right: contentPadding, top: 8.rem, bottom: 4.rem),
+          margin: .only(bottom: 2.rem),
           boxSizing: .borderBox,
         ),
         css('h1').styles(
@@ -379,20 +382,7 @@ void main() {
           margin: .only(bottom: 1.5.rem),
           raw: {'text-wrap': 'balance'},
         ),
-        css('.code-install-box', [
-          css('&').styles(
-            padding: .symmetric(horizontal: 1.25.rem, vertical: 0.7.rem),
-            radius: .circular(8.px),
-            border: .all(color: borderColor2, width: 1.px),
-            backgroundColor: surfaceLow,
-            margin: .only(bottom: 1.8.rem),
-          ),
-          css('code').styles(
-            fontSize: 0.95.rem,
-            color: textBlack,
-            fontWeight: .w600,
-          ),
-        ]),
+        css('.install-jaspr').styles(margin: .only(bottom: 1.8.rem)),
         css('.cp-cta-actions').styles(
           display: .flex,
           flexWrap: .wrap,
@@ -409,6 +399,30 @@ void main() {
         raw: {'grid-template-columns': '1fr'},
       ),
     ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('.content-page .cp-cta-box').styles(
+        maxWidth: 100.percent,
+        padding: .zero,
+      ),
+      css('.content-page .cp-cta-box .gradient-border').styles(display: .none),
+      css('.content-page .cp-cta-box .cp-cta-inner').styles(
+        alignItems: .start,
+        textAlign: .start,
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        border: .all(color: borderColor, width: 1.px),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('.content-page .cp-cta-box h3').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.content-page .cp-cta-box p').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.content-page .cp-cta-box .cp-cta-actions').styles(
+        justifyContent: .start,
+      ),
+    ]),
     css.media(.screen(maxWidth: 750.px), [
       css('.content-page .cp-hero h1').styles(fontSize: 2.2.rem),
       css('.content-page .cp-hero .cp-nowrap').styles(whiteSpace: .normal),
@@ -417,7 +431,9 @@ void main() {
       css('.content-page .cp-section .cp-features-grid').styles(
         raw: {'grid-template-columns': '1fr'},
       ),
-      css('.content-page .cp-cta-box .cp-cta-inner').styles(padding: .all(1.75.rem)),
+    ]),
+    css.media(.all(maxWidth: mobileBreakpoint), [
+      css('.content-page .cp-hero').styles(minHeight: 95.vh),
     ]),
   ];
 }

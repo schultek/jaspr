@@ -45,9 +45,6 @@ class Footer extends StatelessComponent {
             li([
               a(href: '/showcase', classes: 'animated-underline', [.text('Showcase')]),
             ]),
-            li([
-              a(href: '/consulting', classes: 'animated-underline', [.text('Consulting')]),
-            ]),
           ]),
         ]),
         div([
@@ -65,11 +62,11 @@ class Footer extends StatelessComponent {
           ]),
         ]),
         div([
-          h5([.text('Community')]),
+          h5([.text('Support')]),
           ul([
             li([
               a(href: 'https://discord.gg/XGXrGEk4c6', target: .blank, classes: 'animated-underline', [
-                .text('Discord'),
+                .text('Community Discord'),
               ]),
             ]),
             li([
@@ -84,6 +81,9 @@ class Footer extends StatelessComponent {
               a(href: 'https://github.com/sponsors/schultek/', target: .blank, classes: 'animated-underline', [
                 .text('Sponsor'),
               ]),
+            ]),
+            li([
+              a(href: '/consulting', classes: 'animated-underline', [.text('Consulting')]),
             ]),
           ]),
         ]),

@@ -321,36 +321,36 @@ alongside standard Markdown prose:
             ),
           ]),
         ]),
+      ]),
 
-        // CTA Box for Consulting (from Jaspr team perspective)
-        div(classes: 'cs-cta-box', [
-          GradientBorder(
-            radius: 16,
-            fixed: true,
-            child: div(classes: 'cs-cta-inner', [
-              span(classes: 'caption2 text-gradient', [.text('WORK WITH THE JASPR CREATOR')]),
-              h3([.text('Planning a Web Project in Dart?')]),
-              p([
-                .text(
-                  'Whether you’re migrating a web project to Jaspr, bringing a Flutter team onto the web, '
-                  'or looking for architectural guidance, our team can help you ship with confidence.',
-                ),
-              ]),
-              div(classes: 'cs-cta-actions', [
-                LinkButton.filled(
-                  label: 'Explore Consulting Services',
-                  icon: 'arrow-right',
-                  to: '/consulting',
-                ),
-                LinkButton.outlined(
-                  label: 'Get in Touch',
-                  icon: 'send',
-                  to: 'mailto:kilian@schultek.dev?subject=Jaspr%20Project%20Inquiry',
-                ),
-              ]),
+      // CTA Box for Consulting (from Jaspr team perspective)
+      div(classes: 'cs-cta-box', [
+        GradientBorder(
+          radius: 16,
+          fixed: true,
+          child: div(classes: 'cs-cta-inner', [
+            span(classes: 'caption2 text-gradient', [.text('WORK WITH THE JASPR CREATOR')]),
+            h3([.text('Planning a Web Project in Dart?')]),
+            p([
+              .text(
+                'Whether you’re migrating a web project to Jaspr, bringing a Flutter team onto the web, '
+                'or looking for architectural guidance, our team can help you ship with confidence.',
+              ),
             ]),
-          ),
-        ]),
+            div(classes: 'cs-cta-actions', [
+              LinkButton.filled(
+                label: 'Explore Consulting Services',
+                icon: 'arrow-right',
+                to: '/consulting',
+              ),
+              LinkButton.outlined(
+                label: 'Get in Touch',
+                icon: 'send',
+                to: 'mailto:kilian@schultek.dev?subject=Jaspr%20Project%20Inquiry',
+              ),
+            ]),
+          ]),
+        ),
       ]),
     ]);
   }
@@ -906,7 +906,13 @@ alongside standard Markdown prose:
       ]),
       // Bottom CTA
       css('.cs-cta-box', [
-        css('&').styles(margin: .only(top: 1.rem)),
+        css('&').styles(
+          width: 100.percent,
+          maxWidth: maxContentWidth,
+          padding: .symmetric(horizontal: contentPadding),
+          margin: .only(top: 5.rem),
+          boxSizing: .borderBox,
+        ),
         css('.cs-cta-inner').styles(
           display: .flex,
           flexDirection: .column,
@@ -949,6 +955,31 @@ alongside standard Markdown prose:
         raw: {'grid-template-columns': '1fr'},
       ),
     ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('.case-study-page .cs-cta-box').styles(
+        maxWidth: 100.percent,
+        padding: .zero,
+        margin: .only(top: 4.rem),
+      ),
+      css('.case-study-page .cs-cta-box .gradient-border').styles(display: .none),
+      css('.case-study-page .cs-cta-box .cs-cta-inner').styles(
+        alignItems: .start,
+        textAlign: .start,
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        border: .all(color: borderColor, width: 1.px),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('.case-study-page .cs-cta-box h3').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.case-study-page .cs-cta-box p').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.case-study-page .cs-cta-box .cs-cta-actions').styles(
+        justifyContent: .start,
+      ),
+    ]),
     css.media(.screen(maxWidth: 750.px), [
       css('.case-study-page .cs-hero h1').styles(fontSize: 2.2.rem),
       css('.case-study-page .cs-hero .cs-subtitle').styles(fontSize: 1.05.rem),
@@ -959,7 +990,6 @@ alongside standard Markdown prose:
         raw: {'grid-template-columns': '1fr'},
       ),
       css('.case-study-page .cs-body .cs-chapter h2').styles(fontSize: 1.65.rem),
-      css('.case-study-page .cs-cta-box .cs-cta-inner').styles(padding: .all(1.75.rem)),
       css('.case-study-page .cs-cta-box h3').styles(fontSize: 1.5.rem),
     ]),
     css.media(.screen(maxWidth: 520.px), [

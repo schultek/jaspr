@@ -24,17 +24,17 @@ class Consulting extends StatelessComponent {
         p(classes: 'cons-subtitle', [
           .text(
             'I work directly with engineering teams on web migrations, architecture reviews, and full-stack Dart applications '
-            'spanning web, mobile, and backend—shaped around your codebase and what you need to ship.',
+            'spanning web, mobile, and backend. Shaped around your codebase and what you need to ship.',
           ),
         ]),
         div(classes: 'cons-hero-actions', [
           LinkButton.filled(
-            label: 'Start a Conversation',
+            label: 'Get in Touch',
             icon: 'send',
             to: '/consulting#get-in-touch',
           ),
           LinkButton.outlined(
-            label: 'Read the Flutter & Dart Case Study',
+            label: 'Read the Google Case Study',
             icon: 'arrow-right',
             to: '/case-studies/flutter-dart',
           ),
@@ -69,7 +69,7 @@ class Consulting extends StatelessComponent {
           p([
             .text(
               'Jaspr lets your team build real HTML and CSS websites and interactive web apps using Flutter-style Dart '
-              'components—no separate JavaScript stack required.',
+              'components. No separate stack or team required.',
             ),
           ]),
         ]),
@@ -81,7 +81,7 @@ class Consulting extends StatelessComponent {
             ]),
             p([
               .text(
-                'Build everything from fast marketing pages to interactive web dashboards in Dart—sharing models, validation, '
+                'Build everything from fast marketing pages to interactive web dashboards in Dart. Jaspr allows you to share models, validation, '
                 'API clients, and backend logic directly with your Flutter app.',
               ),
             ]),
@@ -94,7 +94,7 @@ class Consulting extends StatelessComponent {
             p([
               .text(
                 'Unlike canvas-rendered web apps, Jaspr outputs real HTML and CSS with pre-rendering and server-side '
-                'rendering—so pages load fast and rank cleanly on search engines.',
+                'rendering. Pages load fast and rank cleanly on search engines.',
               ),
             ]),
           ]),
@@ -120,7 +120,7 @@ class Consulting extends StatelessComponent {
           h2([.text('How I Can Help')]),
           p([
             .text(
-              'No fixed packages or rigid tiers—just three ways teams work with me, shaped around your codebase and timeline.',
+              'I offer flexible consulting across three core areas—shaped around your team’s codebase, workflow, and timeline.',
             ),
           ]),
         ]),
@@ -229,8 +229,7 @@ class Consulting extends StatelessComponent {
             h2([.text('Tell Me What You’re Building')]),
             p(classes: 'contact-intro', [
               .text(
-                'You don’t need a finalized spec or budget sheet to reach out. Send a quick note with where your project '
-                'stands, and I’ll follow up with practical next steps.',
+                'Send me a quick email about your project or questions, and we’ll figure out how I can best help.',
               ),
             ]),
             ConsultingInquiry(),
@@ -503,7 +502,7 @@ class Consulting extends StatelessComponent {
           gap: .row(1.35.rem),
           padding: .all(2.5.rem),
           radius: .circular(16.px),
-          backgroundColor: surface,
+          backgroundColor: surfaceLowest,
           border: .all(color: borderColor, width: 1.px),
           boxSizing: .borderBox,
         ),
@@ -540,7 +539,7 @@ class Consulting extends StatelessComponent {
             gap: .column(0.45.rem),
             padding: .symmetric(horizontal: 0.85.rem, vertical: 0.45.rem),
             radius: .circular(8.px),
-            backgroundColor: surfaceLowest,
+            backgroundColor: surface,
             border: .all(color: borderColor2, width: 1.px),
             color: textBlack,
             fontSize: 0.84.rem,
@@ -575,7 +574,7 @@ class Consulting extends StatelessComponent {
           gap: .column(0.45.rem),
           padding: .symmetric(horizontal: 0.85.rem, vertical: 0.4.rem),
           radius: .circular(20.px),
-          backgroundColor: surfaceLowest,
+          backgroundColor: surface,
           border: .all(color: borderColor, width: 1.px),
           fontSize: 0.84.rem,
           fontWeight: .w500,
@@ -638,6 +637,40 @@ class Consulting extends StatelessComponent {
         raw: {'grid-template-columns': '1fr'},
       ),
     ]),
+    css.media(.screen(maxWidth: 820.px), [
+      css('.consulting-page .cons-bio-section').styles(
+        maxWidth: 100.percent,
+        padding: .zero,
+      ),
+      css('.consulting-page .cons-bio-section .cons-bio-card').styles(
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('.consulting-page .cons-contact-section').styles(
+        maxWidth: 100.percent,
+        padding: .zero,
+      ),
+      css('.consulting-page .cons-contact-section .gradient-border').styles(display: .none),
+      css('.consulting-page .cons-contact-section .cons-contact-inner').styles(
+        alignItems: .start,
+        textAlign: .start,
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        border: .all(color: borderColor, width: 1.px),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('.consulting-page .cons-contact-section h2').styles(
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.consulting-page .cons-contact-section .contact-intro').styles(
+        textAlign: .start,
+        raw: {'text-wrap': 'wrap'},
+      ),
+      css('.consulting-page .cons-contact-section .contact-assurances').styles(
+        justifyContent: .start,
+      ),
+    ]),
     css.media(.screen(maxWidth: 750.px), [
       css('.consulting-page .cons-hero h1').styles(fontSize: 2.25.rem),
       css('.consulting-page .cons-hero .cons-subtitle').styles(fontSize: 1.05.rem),
@@ -648,10 +681,6 @@ class Consulting extends StatelessComponent {
       css('.consulting-page .cons-section .cons-areas-flow .cons-area-row').styles(
         raw: {'grid-template-columns': '1fr'},
         gap: .all(1.5.rem),
-      ),
-      css('.consulting-page .cons-bio-section .cons-bio-card').styles(padding: .all(1.5.rem)),
-      css('.consulting-page .cons-contact-section .cons-contact-inner').styles(
-        padding: .symmetric(horizontal: 1.35.rem, vertical: 2.25.rem),
       ),
       css('.consulting-page .cons-contact-section h2').styles(fontSize: 1.65.rem),
     ]),

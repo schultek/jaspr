@@ -18,8 +18,7 @@ class HeroPill extends StatelessComponent {
           radius: 17,
           fixed: true,
           child: div(classes: 'pill-content', [
-            span(classes: 'text-gradient', [.text("Case Study:")]),
-            .text(" How Flutter & Dart rebuilt their websites with Jaspr"),
+            .text("Read the Google Case Study"),
             Icon('arrow-right'),
           ]),
         ),

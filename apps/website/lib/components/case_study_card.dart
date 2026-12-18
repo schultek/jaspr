@@ -2,6 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../constants/theme.dart';
+import 'case_study_pages_stack.dart';
 import 'link_button.dart';
 
 class CaseStudyCard extends StatelessComponent {
@@ -64,36 +65,38 @@ class CaseStudyCard extends StatelessComponent {
             ]),
           ]),
           div(classes: 'featured-preview', [
-            div(classes: 'pages-stack', [
-              div(classes: 'stack-item stack-blog', [
-                img(
-                  src: 'images/showcase/flutter_blog.png',
-                  alt: 'flutter.dev/blog',
-                  classes: 'stack-img',
-                ),
+            CaseStudyPagesStack(
+              child: .fragment([
+                div(classes: 'stack-item stack-blog', [
+                  img(
+                    src: 'images/showcase/flutter_blog.png',
+                    alt: 'flutter.dev/blog',
+                    classes: 'stack-img',
+                  ),
+                ]),
+                div(classes: 'stack-item stack-dart', [
+                  img(
+                    src: 'images/showcase/dart_dev.png',
+                    alt: 'dart.dev',
+                    classes: 'stack-img',
+                  ),
+                ]),
+                div(classes: 'stack-item stack-docs', [
+                  img(
+                    src: 'images/showcase/flutter_docs.png',
+                    alt: 'docs.flutter.dev',
+                    classes: 'stack-img',
+                  ),
+                ]),
+                div(classes: 'stack-item stack-flutter', [
+                  img(
+                    src: 'images/showcase/flutter_dev.png',
+                    alt: 'flutter.dev',
+                    classes: 'stack-img',
+                  ),
+                ]),
               ]),
-              div(classes: 'stack-item stack-dart', [
-                img(
-                  src: 'images/showcase/dart_dev.png',
-                  alt: 'dart.dev',
-                  classes: 'stack-img',
-                ),
-              ]),
-              div(classes: 'stack-item stack-docs', [
-                img(
-                  src: 'images/showcase/flutter_docs.png',
-                  alt: 'docs.flutter.dev',
-                  classes: 'stack-img',
-                ),
-              ]),
-              div(classes: 'stack-item stack-flutter', [
-                img(
-                  src: 'images/showcase/flutter_dev.png',
-                  alt: 'flutter.dev',
-                  classes: 'stack-img',
-                ),
-              ]),
-            ]),
+            ),
           ]),
         ]),
       ]),
@@ -125,34 +128,9 @@ class CaseStudyCard extends StatelessComponent {
           zIndex: .new(10),
           radius: .circular(16.px),
         ),
-        css('&:hover', [
-          css('&').styles(
-            border: .all(color: borderColor2, width: 1.px),
-          ),
-          css('.stack-blog').styles(
-            raw: {
-              'transform': 'rotate(8deg) translate(14px, -10px) scale(0.94)',
-              'opacity': '0.95',
-            },
-          ),
-          css('.stack-dart').styles(
-            raw: {
-              'transform': 'rotate(-7deg) translate(-14px, -6px) scale(0.97)',
-              'opacity': '0.98',
-            },
-          ),
-          css('.stack-docs').styles(
-            raw: {
-              'transform': 'rotate(4.5deg) translate(12px, 8px) scale(0.99)',
-            },
-          ),
-          css('.stack-flutter').styles(
-            raw: {
-              'transform': 'rotate(-2deg) translate(-6px, 6px) scale(1.02)',
-              'box-shadow': '0 20px 40px -4px rgba(0, 0, 0, 0.35)',
-            },
-          ),
-        ]),
+        css('&:hover').styles(
+          border: .all(color: borderColor2, width: 1.px),
+        ),
       ]),
       css('.featured-badge').styles(
         display: .flex,
@@ -289,8 +267,21 @@ class CaseStudyCard extends StatelessComponent {
         ),
       ]),
     ]),
+    css.media(.screen(minWidth: 821.px), [
+      css('.case-study-featured-card .featured-card:hover', _stackExpandedStyles),
+    ]),
     css.media(.screen(maxWidth: 820.px), [
-      css('.case-study-featured-card .featured-card').styles(padding: .all(1.5.rem)),
+      css('.case-study-featured-card .featured-card').styles(
+        padding: .symmetric(horizontal: 1.75.rem, vertical: 2.25.rem),
+        radius: .circular(.zero),
+        raw: {'border-left': '0', 'border-right': '0'},
+      ),
+      css('.case-study-featured-card .featured-cover-link').styles(radius: .circular(.zero)),
+      css('.case-study-featured-card .featured-badge').styles(
+        flexDirection: .column,
+        alignItems: .start,
+        gap: .row(0.5.rem),
+      ),
       css('.case-study-featured-card .featured-body').styles(
         flexDirection: .column,
         gap: .row(2.rem),
@@ -299,6 +290,33 @@ class CaseStudyCard extends StatelessComponent {
       css('.case-study-featured-card .featured-preview').styles(width: 100.percent),
       css('.case-study-featured-card .pages-stack').styles(height: 18.rem, minHeight: 18.rem),
       css('.case-study-featured-card .stack-item').styles(width: 82.percent),
+      css('.case-study-featured-card .pages-stack.in-view', _stackExpandedStyles),
     ]),
+  ];
+
+  static List<StyleRule> get _stackExpandedStyles => [
+    css('.stack-blog').styles(
+      raw: {
+        'transform': 'rotate(8deg) translate(14px, -10px) scale(0.94)',
+        'opacity': '0.95',
+      },
+    ),
+    css('.stack-dart').styles(
+      raw: {
+        'transform': 'rotate(-7deg) translate(-14px, -6px) scale(0.97)',
+        'opacity': '0.98',
+      },
+    ),
+    css('.stack-docs').styles(
+      raw: {
+        'transform': 'rotate(4.5deg) translate(12px, 8px) scale(0.99)',
+      },
+    ),
+    css('.stack-flutter').styles(
+      raw: {
+        'transform': 'rotate(-2deg) translate(-6px, 6px) scale(1.02)',
+        'box-shadow': '0 20px 40px -4px rgba(0, 0, 0, 0.35)',
+      },
+    ),
   ];
 }

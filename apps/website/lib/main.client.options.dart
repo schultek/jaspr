@@ -7,6 +7,8 @@
 import 'package:jaspr/client.dart';
 
 import 'package:website/components/layout/header.dart' deferred as _header;
+import 'package:website/components/case_study_pages_stack.dart'
+    deferred as _case_study_pages_stack;
 import 'package:website/pages/consulting/components/consulting_inquiry.dart'
     deferred as _consulting_inquiry;
 import 'package:website/pages/home/0_hero/components/install_command.dart'
@@ -42,6 +44,15 @@ ClientOptions get defaultClientOptions => ClientOptions(clients: _$clients);
 
 // A top-level function, so hot reload picks up added or removed clients.
 Map<String, ClientLoader> _$clients() => {
+  'case_study_pages_stack': ClientLoader(
+    (p) => _case_study_pages_stack.CaseStudyPagesStack(
+      child: p.mount(p.get<String>('child')),
+    ),
+    loader: _case_study_pages_stack.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:website/components/case_study_pages_stack.dart'
+        : null,
+  ),
   'header': ClientLoader(
     (p) => _header.Header(showHome: p.get<bool>('showHome')),
     loader: _header.loadLibrary,
@@ -57,7 +68,7 @@ Map<String, ClientLoader> _$clients() => {
         : null,
   ),
   'install_command': ClientLoader(
-    (p) => _install_command.InstallCommand(),
+    (p) => _install_command.InstallCommand(command: p.get<String>('command')),
     loader: _install_command.loadLibrary,
     libraryId: kDebugMode
         ? 'package:website/pages/home/0_hero/components/install_command.dart'

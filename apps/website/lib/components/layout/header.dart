@@ -73,14 +73,10 @@ class HeaderState extends State<Header> {
       nav([
         // 1. Home (dropdown)
         div(classes: 'nav-item has-dropdown', [
-          a(
-            href: '/',
-            classes: 'nav-trigger',
-            [
-              .text("Home"),
-              Icon('caret-down', size: 0.65.em),
-            ],
-          ),
+          span(classes: 'nav-trigger', [
+            .text("Framework"),
+            Icon('caret-down', size: 0.65.em),
+          ]),
           div(classes: 'nav-dropdown', [
             a(href: '/#hero', [.text("Overview")]),
             a(href: '/#meet', [.text("Meet Jaspr")]),
@@ -97,9 +93,9 @@ class HeaderState extends State<Header> {
             Icon('caret-down', size: 0.65.em),
           ]),
           div(classes: 'nav-dropdown', [
+            a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
             a(href: '/jaspr-content', [.text("Jaspr Content")]),
             a(href: '/showcase', [.text("Showcase")]),
-            a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
             a(
               href: 'https://pub.dev/packages?q=topic%3Ajaspr',
               target: .blank,
@@ -166,7 +162,6 @@ class HeaderState extends State<Header> {
         ]),
       ]),
       div(classes: 'header-actions', [
-        ThemeToggle(),
         div(classes: 'discord-button', [
           LinkButton.icon(
             icon: 'custom-discord',
@@ -179,17 +174,20 @@ class HeaderState extends State<Header> {
       ]),
     ]);
 
-    return header([
+    return header(classes: menuOpen ? 'menu-open' : null, [
       Logo(),
       if (!menuOpen) content,
-      MenuButton(
-        onClick: () {
-          setState(() {
-            menuOpen = !menuOpen;
-          });
-        },
-        child: menuOpen ? content : null,
-      ),
+      div(classes: 'header-trailing', [
+        ThemeToggle(),
+        MenuButton(
+          onClick: () {
+            setState(() {
+              menuOpen = !menuOpen;
+            });
+          },
+          child: menuOpen ? content : null,
+        ),
+      ]),
     ]);
   }
 
@@ -204,8 +202,9 @@ class HeaderState extends State<Header> {
         gap: .column(2.rem),
       ),
       css('& > *').styles(display: .flex, alignItems: .center),
-      css('nav', [
+      css('& > nav', [
         css('&').styles(
+          order: 1,
           display: .flex,
           justifyContent: .end,
           alignItems: .center,
@@ -225,6 +224,16 @@ class HeaderState extends State<Header> {
         css('& a:hover, .nav-link:hover').styles(color: primaryMid),
         css('.nav-links-row').styles(display: .contents),
       ]),
+      css('& > .header-trailing').styles(
+        order: 2,
+        display: .flex,
+        alignItems: .center,
+        gap: .column(0.25.rem),
+      ),
+      css('& > .header-actions').styles(
+        order: 3,
+        margin: .only(left: (-2).rem),
+      ),
       css('.nav-item.has-dropdown', [
         css('&').styles(
           position: .relative(),
@@ -299,8 +308,10 @@ class HeaderState extends State<Header> {
       ]),
     ]),
     css.media(.screen(maxWidth: mobileBreakpoint.px), [
+      css('html:has(header.menu-open), body:has(header.menu-open)').styles(overflow: .hidden),
       css('header', [
         css('&').styles(display: .flex, justifyContent: .spaceBetween),
+        css('&.menu-open .logo, &.menu-open .theme-toggle').styles(visibility: .hidden),
         css('& > nav').styles(display: .none),
         css('& > .header-actions').styles(display: .none),
       ]),
