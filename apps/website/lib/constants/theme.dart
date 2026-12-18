@@ -91,13 +91,12 @@ const sectionPadding = Unit.variable('--sectionPadding');
 
 @css
 List<StyleRule> get root => [
-  css.import('font/lucide/lucide.css'),
-
   // Global
   css('html, body').styles(padding: .zero, margin: .zero),
   css('html').styles(
     fontFamily: .list([FontFamilies.uiSansSerif, FontFamilies.systemUi, FontFamilies.sansSerif]),
     backgroundColor: background,
+    raw: {'scroll-behavior': 'smooth'},
   ),
 
   // Theme
@@ -126,7 +125,7 @@ List<StyleRule> get root => [
   // Typography
   css('.caption').combine(caption),
   css('.caption2').combine(caption2),
-  css('p').combine(bodyMedium),
+  css('p, ul, ol').combine(bodyMedium),
   css('h1')
       .combine(heading1)
       .styles(

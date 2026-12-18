@@ -33,7 +33,7 @@ class CodeBlock extends StatelessComponent {
       source = lines.map((l) => l.startsWith(indentStr) ? l.substring(indent) : l).join('\n');
     }
 
-    final result = highlight.parse(source.trim(), language: language);
+    final result = _highlightSource(source.trim(), language);
     final lines = result.toLines();
 
     return div(classes: 'code-block', [
@@ -123,26 +123,68 @@ class CodeBlock extends StatelessComponent {
 
 extension on Result {
   List<String> toLines() {
-    var line = <Node>[];
-    var lines = [line];
+    return _splitNodes(nodes!).map((n) => Result(nodes: n).toHtml()).toList();
+  }
 
-    for (final node in nodes!) {
-      if (node.value != null && node.value!.contains('\n')) {
-        assert(node.children == null);
-
-        var v = node.value!.split('\n');
-
-        line.add(Node(className: node.className, value: v.first));
-
-        for (var l in v.skip(1)) {
-          line = [Node(className: node.className, value: l)];
-          lines.add(line);
+  static List<List<Node>> _splitNodes(List<Node> nodes) {
+    final lines = <List<Node>>[[]];
+    for (final node in nodes) {
+      if (node.value != null) {
+        final parts = node.value!.split('\n');
+        if (parts.first.isNotEmpty) {
+          lines.last.add(Node(className: node.className, value: parts.first, noPrefix: node.noPrefix));
         }
-      } else {
-        line.add(node);
+        for (final part in parts.skip(1)) {
+          lines.add(part.isEmpty ? [] : [Node(className: node.className, value: part, noPrefix: node.noPrefix)]);
+        }
+      } else if (node.children != null) {
+        final childLines = _splitNodes(node.children!);
+        Node wrap(List<Node> ch) => Node(className: node.className, children: ch, noPrefix: node.noPrefix);
+        if (childLines.first.isNotEmpty) {
+          lines.last.add(wrap(childLines.first));
+        }
+        for (final cl in childLines.skip(1)) {
+          lines.add(cl.isEmpty ? [] : [wrap(cl)]);
+        }
       }
     }
-
-    return lines.map((n) => Result(nodes: n).toHtml()).toList();
+    return lines;
   }
+}
+
+Result _highlightSource(String source, String language) {
+  if (language != 'markdown' && language != 'md') {
+    return highlight.parse(source, language: language);
+  }
+
+  final nodes = <Node>[];
+  var body = source;
+
+  final frontmatterMatch = RegExp(r'^---\n([\s\S]*?)\n---(?:\n|$)').firstMatch(body);
+  if (frontmatterMatch != null) {
+    nodes.add(Node(className: 'meta', value: '---\n'));
+    nodes.addAll(highlight.parse(frontmatterMatch.group(1)!, language: 'yaml').nodes ?? const []);
+    final hasTrailingNewline = frontmatterMatch.group(0)!.endsWith('\n');
+    nodes.add(Node(className: 'meta', value: hasTrailingNewline ? '\n---\n' : '\n---'));
+    body = body.substring(frontmatterMatch.end);
+  }
+
+  final fenceRegex = RegExp(r'^```([^\n`]*)\n([\s\S]*?)\n```[ \t]*(?=\n|$)', multiLine: true);
+  var offset = 0;
+  for (final match in fenceRegex.allMatches(body)) {
+    if (match.start > offset) {
+      nodes.addAll(highlight.parse(body.substring(offset, match.start), language: 'markdown').nodes ?? const []);
+    }
+    final lang = match.group(1)!.trim();
+    final code = match.group(2)!;
+    nodes.add(Node(className: 'meta', value: '```${match.group(1)!}\n'));
+    nodes.addAll(highlight.parse(code, language: lang.isEmpty ? 'plaintext' : lang).nodes ?? const []);
+    nodes.add(Node(className: 'meta', value: '\n```'));
+    offset = match.end;
+  }
+  if (offset < body.length) {
+    nodes.addAll(highlight.parse(body.substring(offset), language: 'markdown').nodes ?? const []);
+  }
+
+  return Result(nodes: nodes);
 }
