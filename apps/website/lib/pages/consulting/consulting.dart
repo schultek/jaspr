@@ -254,7 +254,7 @@ class Consulting extends StatelessComponent {
             h2([.text('Tell Me What You’re Building')]),
             p(classes: 'contact-intro', [
               .text(
-                'Send me a quick email about your project or questions, and we’ll figure out how I can best help.',
+                'Send me a quick message about your project or questions, and we’ll figure out how I can best help.',
               ),
             ]),
             ConsultingInquiry(),

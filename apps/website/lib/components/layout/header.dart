@@ -5,7 +5,6 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../constants/theme.dart';
-import '../../utils/events.dart';
 import '../github_button.dart';
 import '../icon.dart';
 import '../link_button.dart';
@@ -38,7 +37,6 @@ class HeaderState extends State<Header> {
     super.initState();
 
     if (kIsWeb) {
-      captureVisit();
       sub = web.EventStreamProviders.resizeEvent.forTarget(web.window).listen((e) {
         if (menuOpen && web.window.innerWidth > mobileBreakpoint) {
           setState(() {

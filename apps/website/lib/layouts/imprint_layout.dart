@@ -25,6 +25,15 @@ class ImprintLayout extends PageLayout {
         link(rel: 'icon', type: 'image/x-icon', href: '/favicon.ico'),
         link(rel: 'canonical', href: canonicalUrl),
         meta(attributes: {'name': 'robots'}, content: 'noindex, follow'),
+        script(
+          defer: true,
+          src: 'https://plausible.io/js/script.js',
+          attributes: {'data-domain': 'jaspr.site'},
+        ),
+        script(
+          content:
+              'window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }',
+        ),
       ],
       styles: [
         css('html.light .on-dark').styles(display: .none),
