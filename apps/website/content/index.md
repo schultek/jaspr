@@ -1,6 +1,6 @@
 ---
 title: Jaspr
-description: The Web Framework for Dart Developers.
+description: A free, open-source web framework for Dart that renders native HTML and CSS with static site generation (SSG), server-side rendering (SSR), and hydration.
 keywords: jaspr, dart, web, flutter
 author: Kilian Schulte
 og:

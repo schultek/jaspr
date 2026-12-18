@@ -49,15 +49,33 @@ class Consulting extends StatelessComponent {
             span([.text('Google • Flutter & Dart')]),
             Icon('arrow-right', size: 0.8.rem),
           ]),
-          a(href: '/showcase', classes: 'proof-pill', [
-            span([.text('Serverpod')]),
-          ]),
-          a(href: '/showcase', classes: 'proof-pill', [
-            span([.text('LeanCode')]),
-          ]),
-          a(href: '/showcase', classes: 'proof-pill', [
-            span([.text('Flutter & Friends')]),
-          ]),
+          a(
+            href: 'https://serverpod.dev',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            classes: 'proof-pill',
+            [
+              span([.text('Serverpod')]),
+            ],
+          ),
+          a(
+            href: 'https://leancode.co',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            classes: 'proof-pill',
+            [
+              span([.text('LeanCode')]),
+            ],
+          ),
+          a(
+            href: 'https://flutterfriends.dev',
+            target: .blank,
+            attributes: {'rel': 'noopener noreferrer'},
+            classes: 'proof-pill',
+            [
+              span([.text('Flutter & Friends')]),
+            ],
+          ),
         ]),
       ]),
 
@@ -207,10 +225,17 @@ class Consulting extends StatelessComponent {
               Icon('custom-jaspr', size: 0.88.rem),
               span([.text('Jaspr Creator (4+ Years)')]),
             ]),
-            span(classes: 'bio-meta-pill', [
-              Icon('layers', size: 0.88.rem),
-              span([.text('Package Maintainer')]),
-            ]),
+            a(
+              href: 'https://pub.dev/publishers/schultek.dev/packages',
+              target: .blank,
+              attributes: {'rel': 'noopener noreferrer'},
+              classes: 'bio-meta-pill',
+              [
+                Icon('layers', size: 0.88.rem),
+                span([.text('Package Maintainer')]),
+                Icon('external-link', size: 0.74.rem),
+              ],
+            ),
             span(classes: 'bio-meta-pill', [
               Icon('sparkles', size: 0.88.rem),
               span([.text('Conference Speaker')]),
@@ -568,17 +593,28 @@ class Consulting extends StatelessComponent {
           gap: .all(0.65.rem),
           padding: .only(top: 0.35.rem),
         ),
-        css('.bio-meta-pill').styles(
-          display: .inlineFlex,
-          alignItems: .center,
-          gap: .column(0.45.rem),
-          padding: .symmetric(horizontal: 0.85.rem, vertical: 0.4.rem),
-          radius: .circular(20.px),
-          backgroundColor: surface,
-          border: .all(color: borderColor, width: 1.px),
-          fontSize: 0.84.rem,
-          fontWeight: .w500,
-          color: textDark,
+        css('.bio-meta-pill', [
+          css('&').styles(
+            display: .inlineFlex,
+            alignItems: .center,
+            gap: .column(0.45.rem),
+            padding: .symmetric(horizontal: 0.85.rem, vertical: 0.4.rem),
+            radius: .circular(20.px),
+            backgroundColor: surface,
+            border: .all(color: borderColor, width: 1.px),
+            fontSize: 0.84.rem,
+            fontWeight: .w500,
+            color: textDark,
+            textDecoration: .none,
+            transition: Transition.combine([
+              Transition('border-color', duration: 150.ms),
+              Transition('color', duration: 150.ms),
+            ]),
+          ),
+        ]),
+        css('a.bio-meta-pill:hover').styles(
+          border: .all(color: primaryMid, width: 1.px),
+          color: primaryMid,
         ),
       ]),
       // Simple Contact Me Card

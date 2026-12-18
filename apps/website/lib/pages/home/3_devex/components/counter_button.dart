@@ -52,14 +52,8 @@ class CounterButtonState extends State<CounterButton> {
     return div(classes: 'counter-container', [
       Particles(particles: particles),
       .apply(
-        events: {
-          'click': (event) {
-            event.preventDefault();
-            increment();
-          },
-        },
         styles: Styles(width: 10.em, textAlign: .center, whiteSpace: .noWrap),
-        child: LinkButton.filled(label: 'Clicked $count times', to: ''),
+        child: LinkButton.filled(label: 'Clicked $count times', onClick: increment),
       ),
     ]);
   }

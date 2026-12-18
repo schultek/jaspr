@@ -17,8 +17,8 @@ class GitHubButton extends StatefulComponent {
 class GitHubButtonState extends State<GitHubButton> {
   bool loaded = false;
 
-  int stars = 9999;
-  int forks = 99;
+  int? stars;
+  int? forks;
 
   @override
   void initState() {
@@ -50,19 +50,33 @@ class GitHubButtonState extends State<GitHubButton> {
 
   @override
   Component build(BuildContext context) {
-    return a(href: 'https://github.com/schultek/jaspr', target: .blank, classes: 'github-button', [
-      Icon('custom-github', size: 1.2.rem),
-      div([
-        span([.text('schultek/jaspr')]),
-        span([
-          Icon('star'),
-          span(styles: !loaded ? Styles(opacity: 0) : null, [.text('$stars')]),
-          span([]),
-          Icon('git-fork'),
-          span(styles: !loaded ? Styles(opacity: 0) : null, [.text('$forks')]),
+    return a(
+      href: 'https://github.com/schultek/jaspr',
+      target: .blank,
+      attributes: {'rel': 'noopener noreferrer'},
+      classes: 'github-button',
+      [
+        Icon('custom-github', size: 1.2.rem),
+        div([
+          span([.text('schultek/jaspr')]),
+          span([
+            Icon('star'),
+            span(
+              styles: !loaded ? Styles(opacity: 0) : null,
+              attributes: !loaded ? {'aria-hidden': 'true'} : null,
+              [.text('${stars ?? 0}')],
+            ),
+            span([]),
+            Icon('git-fork'),
+            span(
+              styles: !loaded ? Styles(opacity: 0) : null,
+              attributes: !loaded ? {'aria-hidden': 'true'} : null,
+              [.text('${forks ?? 0}')],
+            ),
+          ]),
         ]),
-      ]),
-    ]);
+      ],
+    );
   }
 
   @css

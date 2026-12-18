@@ -2,6 +2,7 @@
   "hosting": {
     "site": "jaspr-website",
     "public": "build/jaspr",
+    "trailingSlash": false,
     "ignore": [
       "firebase.json",
       "**/.*",

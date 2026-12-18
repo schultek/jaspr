@@ -3,7 +3,7 @@ title: Imprint
 layout: imprint
 ---
 
-### Imprint
+# Imprint
 
 Kilian Schulte  
 Palmstraße 2  

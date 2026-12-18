@@ -22,7 +22,7 @@ class Integrate extends StatelessComponent {
         a(href: 'https://pub.dev/packages?q=is%3Aplugin+platform%3Aweb', [
           .text('Flutter web plugins'),
         ]),
-        .text(' through Jasprs custom compiler pipeline.'),
+        .text(' through Jaspr\'s custom compiler pipeline.'),
       ]),
       preview: div([
         CodeBlock(

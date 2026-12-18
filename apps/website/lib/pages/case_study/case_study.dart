@@ -29,26 +29,6 @@ class CaseStudy extends StatelessComponent {
             'into a single Dart codebase powered by Jaspr and Jaspr Content.',
           ),
         ]),
-        div(classes: 'cs-links-row', [
-          LinkButton.outlined(
-            label: 'Flutter Team Blog Post',
-            icon: 'external-link',
-            to: 'https://flutter.dev/blog/we-rebuilt-flutters-websites-with-dart-and-jaspr',
-            target: .blank,
-          ),
-          LinkButton.outlined(
-            label: 'Google Open Source Blog',
-            icon: 'external-link',
-            to: 'https://opensource.googleblog.com/2026/04/jaspr-why-web-development-in-dart-might-just-be-a-good-idea.html',
-            target: .blank,
-          ),
-          LinkButton.outlined(
-            label: 'flutter/website on GitHub',
-            icon: 'external-link',
-            to: 'https://github.com/flutter/website',
-            target: .blank,
-          ),
-        ]),
       ]),
 
       // Visual Showcase of the Migrated Properties
@@ -174,7 +154,7 @@ class CaseStudy extends StatelessComponent {
               div(classes: 'cs-pillar-item', [
                 div(classes: 'cs-pillar-icon', [Icon('layers', size: 1.2.rem)]),
                 div(classes: 'cs-pillar-copy', [
-                  h4([.text('Built for large Sites')]),
+                  h4([.text('Built for Large Sites')]),
                   p([
                     .text(
                       'jaspr_content parses Markdown, frontmatter, and shared data files into strongly typed Dart page trees in milliseconds, '
@@ -192,9 +172,19 @@ class CaseStudy extends StatelessComponent {
                       'Authors drop live Jaspr components straight into documentation pages—powering the interactive learning '
                       'tutorials on ',
                     ),
-                    a(href: 'https://dart.dev/learn', target: .blank, [.text('dart.dev/learn')]),
+                    a(
+                      href: 'https://dart.dev/learn',
+                      target: .blank,
+                      attributes: {'rel': 'noopener noreferrer'},
+                      [.text('dart.dev/learn')],
+                    ),
                     .text(' and '),
-                    a(href: 'https://docs.flutter.dev/learn', target: .blank, [.text('docs.flutter.dev/learn')]),
+                    a(
+                      href: 'https://docs.flutter.dev/learn',
+                      target: .blank,
+                      attributes: {'rel': 'noopener noreferrer'},
+                      [.text('docs.flutter.dev/learn')],
+                    ),
                     .text(' without leaving Markdown.'),
                   ]),
                 ]),
@@ -217,8 +207,8 @@ class CaseStudy extends StatelessComponent {
                   h4([.text('Familiar Dart Tooling')]),
                   p([
                     .text(
-                      'Contributors use standard Dart tooling—dart analyze, dart format, pub packages, and shared UI primitives, '
-                      'instead of juggling Node.js, and Python dependencies.',
+                      'Contributors use standard Dart tooling—dart analyze, dart format, pub packages, and shared UI primitives—'
+                      'instead of juggling 11ty, Node.js, and Python dependencies.',
                     ),
                   ]),
                 ]),
@@ -305,18 +295,27 @@ alongside standard Markdown prose:
           ]),
           div(classes: 'cs-readmore-grid', [
             _readMoreCard(
+              icon: 'newspaper',
               source: 'Flutter Blog',
               title: 'How Google rebuilt Flutter’s web presence with Dart and Jaspr',
+              summary: 'Behind-the-scenes post from the Flutter team on architecture, build speed, and tooling.',
+              cta: 'Read article',
               url: 'https://flutter.dev/blog/we-rebuilt-flutters-websites-with-dart-and-jaspr',
             ),
             _readMoreCard(
+              icon: 'book-open',
               source: 'Google Open Source Blog',
               title: 'Jaspr: Why web development in Dart might just be a good idea',
+              summary: 'An engineering deep dive into why Google chose Jaspr for Dart and Flutter websites.',
+              cta: 'Read article',
               url: 'https://opensource.googleblog.com/2026/04/jaspr-why-web-development-in-dart-might-just-be-a-good-idea.html',
             ),
             _readMoreCard(
-              source: 'GitHub',
-              title: 'Explore the flutter/website production source repository',
+              icon: 'custom-github',
+              source: 'flutter/website',
+              title: 'Explore the production source repository on GitHub',
+              summary: 'Inspect the real Jaspr layouts, Markdown pages, and components powering Flutter’s docs.',
+              cta: 'View repository',
               url: 'https://github.com/flutter/website',
             ),
           ]),
@@ -356,8 +355,11 @@ alongside standard Markdown prose:
   }
 
   Component _readMoreCard({
+    required String icon,
     required String source,
     required String title,
+    required String summary,
+    required String cta,
     required String url,
   }) {
     return a(
@@ -366,11 +368,18 @@ alongside standard Markdown prose:
       attributes: {'rel': 'noopener noreferrer'},
       classes: 'cs-readmore-card',
       [
-        div(classes: 'cs-readmore-meta', [
-          span(classes: 'mono', [.text(source)]),
+        div(classes: 'cs-readmore-top', [
+          div(classes: 'cs-readmore-meta', [
+            span(classes: 'cs-readmore-icon', [Icon(icon, size: 1.05.rem)]),
+            span(classes: 'cs-readmore-source mono', [.text(source)]),
+          ]),
+          div(classes: 'cs-readmore-title', [.text(title)]),
+          p(classes: 'cs-readmore-summary', [.text(summary)]),
+        ]),
+        div(classes: 'cs-readmore-cta', [
+          span([.text(cta)]),
           Icon('external-link', size: 0.85.rem),
         ]),
-        div(classes: 'cs-readmore-title', [.text(title)]),
       ],
     );
   }
@@ -472,14 +481,8 @@ alongside standard Markdown prose:
           fontSize: 1.2.rem,
           color: textDark,
           lineHeight: 1.65.em,
-          margin: .only(bottom: 2.2.rem),
+          margin: .zero,
           raw: {'text-wrap': 'balance'},
-        ),
-        css('.cs-links-row').styles(
-          display: .flex,
-          flexWrap: .wrap,
-          gap: .all(0.9.rem),
-          justifyContent: .center,
         ),
       ]),
       // Four sites showcase grid
@@ -870,37 +873,80 @@ alongside standard Markdown prose:
         ]),
         css('.cs-readmore-grid').styles(
           display: .grid,
-          gap: .all(1.rem),
+          gap: .all(1.25.rem),
           raw: {'grid-template-columns': 'repeat(3, minmax(0, 1fr))'},
         ),
         css('.cs-readmore-card', [
           css('&').styles(
             display: .flex,
             flexDirection: .column,
-            gap: .row(0.55.rem),
-            padding: .all(1.25.rem),
-            radius: .circular(12.px),
+            justifyContent: .spaceBetween,
+            gap: .row(1.25.rem),
+            padding: .all(1.5.rem),
+            radius: .circular(14.px),
             backgroundColor: surface,
             border: .all(color: borderColor, width: 1.px),
-            transition: .new('border-color', duration: 200.ms, curve: .easeOut),
+            textDecoration: .none,
+            transition: Transition.combine([
+              Transition('transform', duration: 200.ms, curve: .easeOut),
+              Transition('border-color', duration: 200.ms, curve: .easeOut),
+              Transition('box-shadow', duration: 200.ms, curve: .easeOut),
+            ]),
           ),
-          css('&:hover').styles(
-            border: .all(color: primaryMid, width: 1.px),
+          css('&:hover', [
+            css('&').styles(
+              transform: .translate(y: (-3).px),
+              border: .all(color: primaryMid, width: 1.px),
+              shadow: .new(offsetX: .zero, offsetY: 10.px, blur: 24.px, color: shadowColor1),
+            ),
+            css('.cs-readmore-cta').styles(color: primaryMid),
+          ]),
+          css('.cs-readmore-top').styles(
+            display: .flex,
+            flexDirection: .column,
+            gap: .row(0.75.rem),
           ),
           css('.cs-readmore-meta').styles(
             display: .flex,
             alignItems: .center,
-            justifyContent: .spaceBetween,
-            gap: .column(0.5.rem),
+            gap: .column(0.65.rem),
+          ),
+          css('.cs-readmore-icon').styles(
+            display: .inlineFlex,
+            alignItems: .center,
+            justifyContent: .center,
+            width: 2.15.rem,
+            height: 2.15.rem,
+            radius: .circular(8.px),
+            backgroundColor: primaryFaded,
+            color: primaryMid,
+            flex: .shrink(0),
+          ),
+          css('.cs-readmore-source').styles(
             fontSize: 0.78.rem,
             fontWeight: .w600,
-            color: primaryMidLow,
+            color: textDim,
           ),
           css('.cs-readmore-title').styles(
-            fontSize: 0.96.rem,
-            fontWeight: .w600,
-            lineHeight: 1.45.em,
+            fontSize: 1.04.rem,
+            fontWeight: .w700,
+            lineHeight: 1.4.em,
             color: textBlack,
+          ),
+          css('.cs-readmore-summary').styles(
+            margin: .zero,
+            fontSize: 0.9.rem,
+            lineHeight: 1.55.em,
+            color: textDark,
+          ),
+          css('.cs-readmore-cta').styles(
+            display: .inlineFlex,
+            alignItems: .center,
+            gap: .column(0.4.rem),
+            fontSize: 0.86.rem,
+            fontWeight: .w600,
+            color: primaryMidLow,
+            transition: Transition('color', duration: 200.ms),
           ),
         ]),
       ]),

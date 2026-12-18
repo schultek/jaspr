@@ -3,6 +3,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../../../components/code_window/theme.dart';
 import '../../../../components/icon.dart';
 import '../../../../constants/theme.dart';
 import '../components/devex_box.dart';
@@ -22,8 +23,9 @@ class Run extends StatelessComponent {
         a(
           href: 'https://marketplace.visualstudio.com/items?itemName=schultek.jaspr-code',
           target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
           [
-            .text('VSCode Extension'),
+            .text('VS Code Extension'),
           ],
         ),
         .text('.'),
@@ -69,7 +71,7 @@ class Run extends StatelessComponent {
                 span(classes: 'editor-gutter', []),
                 span(classes: 'editor-num mono', [.text('11')]),
                 code([
-                  span(classes: 'hljs-built_in', [.text('int')]),
+                  span(classes: 'hljs-type', [.text('int')]),
                   .text(' count = '),
                   span(classes: 'hljs-number', [.text('0')]),
                   .text(';'),
@@ -78,36 +80,47 @@ class Run extends StatelessComponent {
               div(classes: 'editor-row', [
                 span(classes: 'editor-gutter', []),
                 span(classes: 'editor-num mono', [.text('12')]),
-                code([
-                  span(classes: 'hljs-keyword', [.text('void')]),
-                  .text(' increment() {'),
-                ]),
+                code([.text('')]),
               ]),
               div(classes: 'editor-row', [
                 span(classes: 'editor-gutter', []),
                 span(classes: 'editor-num mono', [.text('13')]),
                 code([
-                  .text('  setState(() {'),
+                  span(classes: 'hljs-keyword', [.text('void')]),
+                  .text(' '),
+                  span(classes: 'hljs-section', [.text('increment')]),
+                  .text('() {'),
+                ]),
+              ]),
+              div(classes: 'editor-row', [
+                span(classes: 'editor-gutter', []),
+                span(classes: 'editor-num mono', [.text('14')]),
+                code([
+                  .text('  '),
+                  span(classes: 'hljs-name', [.text('setState')]),
+                  .text('(() {'),
                 ]),
               ]),
               div(classes: 'editor-row is-paused', [
                 span(classes: 'editor-gutter', [
                   span(classes: 'bp-dot', []),
                 ]),
-                span(classes: 'editor-num mono', [.text('14')]),
+                span(classes: 'editor-num mono', [.text('15')]),
                 code([
-                  .text('    count++;'),
+                  .text('    '),
+                  span(classes: 'hljs-attr', [.text('count')]),
+                  .text('++;'),
                 ]),
                 span(classes: 'inline-debug-val mono', [.text('count: 0')]),
               ]),
               div(classes: 'editor-row', [
                 span(classes: 'editor-gutter', []),
-                span(classes: 'editor-num mono', [.text('15')]),
+                span(classes: 'editor-num mono', [.text('16')]),
                 code([.text('  });')]),
               ]),
               div(classes: 'editor-row', [
                 span(classes: 'editor-gutter', []),
-                span(classes: 'editor-num mono', [.text('16')]),
+                span(classes: 'editor-num mono', [.text('17')]),
                 code([.text('}')]),
               ]),
             ]),
@@ -306,16 +319,17 @@ class Run extends StatelessComponent {
         flex: .grow(1),
         display: .flex,
         flexDirection: .column,
-        justifyContent: .end,
+        justifyContent: .start,
       ),
       css('.debug-widget', [
         css('&').styles(
-          position: .absolute(top: 0.45.rem, right: 0.55.rem),
+          position: .relative(),
+          alignSelf: .end,
           zIndex: .new(3),
           display: .flex,
           flexDirection: .column,
           alignItems: .end,
-          gap: .row(0.2.rem),
+          margin: .only(top: 0.45.rem, right: 0.55.rem, bottom: 0.25.rem),
           maxWidth: 94.percent,
         ),
         css('.debug-toolbar').styles(
@@ -352,6 +366,8 @@ class Run extends StatelessComponent {
         ),
         css('.debug-dropdown', [
           css('&').styles(
+            position: .absolute(top: 100.percent, right: .zero),
+            margin: .only(top: 0.22.rem),
             display: .flex,
             flexDirection: .column,
             padding: .all(0.22.rem),
@@ -384,7 +400,7 @@ class Run extends StatelessComponent {
           display: .flex,
           flexDirection: .column,
           gap: .row(0.14.rem),
-          padding: .only(top: 2.3.rem, bottom: 0.7.rem, left: 0.35.rem, right: 0.55.rem),
+          padding: .only(top: .zero, bottom: 0.65.rem, left: 0.35.rem, right: 0.55.rem),
           textAlign: .start,
         ),
         css('.editor-row', [
@@ -439,6 +455,7 @@ class Run extends StatelessComponent {
           fontSize: 0.58.rem,
           fontWeight: .w500,
         ),
+        for (final e in jasprTheme.entries) css('code span.hljs-${e.key}').combine(e.value),
       ]),
     ]),
   ];

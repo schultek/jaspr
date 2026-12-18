@@ -117,7 +117,7 @@ layout: docs
 Jaspr brings the **productivity of Dart**
 to content-driven websites.
 
-<Counter initialCount={5} />
+<Counter initialCount="5" />
 
 ```dart
 void main() {
@@ -143,7 +143,9 @@ void main() {
       components: [
         CustomComponent(
           pattern: 'Counter',
-          builder: (name, attrs, child) => Counter(),
+          builder: (name, attrs, child) => Counter(
+            initialCount: int.tryParse(attrs['initialCount'] ?? '') ?? 0,
+          ),
         ),
       ],
     ),

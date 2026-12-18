@@ -126,8 +126,8 @@ class Meet extends StatelessComponent {
           h3([.text('Build '), br(), ModesAnimation(), br(), .text(' using pure Dart')]),
           p([
             .text(
-              'Choose the rendering strategy you need. Generate static html at build time, '
-              'pre-render pages dynamically on the server or build a single page application. Jaspr has you covered.',
+              'Choose the rendering strategy you need. Generate static HTML at build time, '
+              'pre-render pages dynamically on the server or build a single-page application. Jaspr has you covered.',
             ),
           ]),
           div(classes: 'actions', [
@@ -139,7 +139,7 @@ class Meet extends StatelessComponent {
             LinkButton.outlined(
               label: 'See what others have built',
               icon: 'newspaper',
-              to: 'https://discord.gg/Ej3Fkt5SGx',
+              to: '/showcase',
             ),
           ]),
         ]),

@@ -18,7 +18,7 @@ class Community extends StatelessComponent {
           h4([.text('Discord')]),
           p([
             .text(
-              'Join our Discord community with over 500 developers. Chat with other developers, ask questions, and share your projects.',
+              'Join our Discord community with over 1000 developers. Chat with other developers, ask questions, and share your projects.',
             ),
           ]),
           div(classes: 'actions', [
@@ -55,7 +55,7 @@ class Community extends StatelessComponent {
           p([
             em([
               .text(
-                'Are you interested in a larger sponsoring including a prominent logo placement on this website? Contact me at ',
+                'Are you interested in a larger sponsorship with prominent logo placement on this website? Contact me at ',
               ),
               a(href: 'mailto:kilian@schultek.dev', classes: 'animated-underline', [
                 .text('kilian@schultek.dev'),

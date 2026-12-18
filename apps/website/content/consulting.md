@@ -16,7 +16,7 @@ structuredData:
     "@id": https://jaspr.site/#creator
     name: Kilian Schulte
     url: https://schultek.dev
-    email: mailto:kilian@schultek.dev
+    email: kilian@schultek.dev
     jobTitle: "Creator of Jaspr & Web/Flutter Engineer"
     sameAs:
       - https://schultek.dev
@@ -29,8 +29,6 @@ structuredData:
     - Flutter-to-Web Consulting
     - Dart Web Architecture & Performance Review
     - Full-Stack Dart Engineering
-  subjectOf:
-    "@id": https://jaspr.site/#software
 layout: home
 ---
 

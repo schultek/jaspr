@@ -24,6 +24,10 @@ class Footer extends StatelessComponent {
           a(
             href: "https://github.com/schultek/jaspr/tree/main/apps/website",
             target: .blank,
+            attributes: {
+              'rel': 'noopener noreferrer',
+              'aria-label': 'Built with Jaspr (view website source on GitHub)',
+            },
             [
               span(classes: 'on-dark', [JasprBadge.light()]),
               span(classes: 'on-light', [JasprBadge.dark()]),
@@ -31,7 +35,7 @@ class Footer extends StatelessComponent {
           ),
         ]),
         div([
-          h5([.text('Framework')]),
+          p(classes: 'footer-heading', [.text('Framework')]),
           ul([
             li([
               a(href: '/', classes: 'animated-underline', [.text('Home')]),
@@ -48,7 +52,7 @@ class Footer extends StatelessComponent {
           ]),
         ]),
         div([
-          h5([.text('Resources')]),
+          p(classes: 'footer-heading', [.text('Resources')]),
           ul([
             li([
               a(href: 'https://docs.jaspr.site', classes: 'animated-underline', [.text('Docs')]),
@@ -62,25 +66,34 @@ class Footer extends StatelessComponent {
           ]),
         ]),
         div([
-          h5([.text('Support')]),
+          p(classes: 'footer-heading', [.text('Support')]),
           ul([
             li([
-              a(href: 'https://discord.gg/XGXrGEk4c6', target: .blank, classes: 'animated-underline', [
-                .text('Community Discord'),
-              ]),
+              a(
+                href: 'https://discord.gg/XGXrGEk4c6',
+                target: .blank,
+                attributes: {'rel': 'noopener noreferrer'},
+                classes: 'animated-underline',
+                [.text('Community Discord')],
+              ),
             ]),
             li([
               a(
                 href: 'https://docs.jaspr.site/going_further/contributing',
                 target: .blank,
+                attributes: {'rel': 'noopener noreferrer'},
                 classes: 'animated-underline',
                 [.text('Contribute')],
               ),
             ]),
             li([
-              a(href: 'https://github.com/sponsors/schultek/', target: .blank, classes: 'animated-underline', [
-                .text('Sponsor'),
-              ]),
+              a(
+                href: 'https://github.com/sponsors/schultek/',
+                target: .blank,
+                attributes: {'rel': 'noopener noreferrer'},
+                classes: 'animated-underline',
+                [.text('Sponsor')],
+              ),
             ]),
             li([
               a(href: '/consulting', classes: 'animated-underline', [.text('Consulting')]),
@@ -88,7 +101,7 @@ class Footer extends StatelessComponent {
           ]),
         ]),
         div([
-          h5([.text('Legal')]),
+          p(classes: 'footer-heading', [.text('Legal')]),
           ul([
             li([
               a(href: '/imprint', classes: 'animated-underline', [.text('Imprint')]),
@@ -148,7 +161,7 @@ class Footer extends StatelessComponent {
             alignSelf: .stretch,
           ),
         ]),
-        css('h5').styles(margin: .only(bottom: 1.rem)),
+        css('.footer-heading').combine(heading5).styles(margin: .only(top: .zero, bottom: 1.rem)),
         css('ul').styles(
           padding: .zero,
           listStyle: .none,
@@ -167,8 +180,32 @@ class Footer extends StatelessComponent {
         textAlign: .center,
       ),
     ]),
-    css.media(.all(maxWidth: 600.px), [
-      css('footer', [css('.footer-navigation').styles(display: .flex, flexDirection: .column)]),
+    css.media(.all(maxWidth: 900.px), [
+      css('footer .footer-navigation', [
+        css('&').styles(
+          display: .grid,
+          gap: .all(2.rem),
+          raw: {'grid-template-columns': 'repeat(2, minmax(0, 1fr))'},
+        ),
+        css('.footer-logo').styles(
+          flexDirection: .row,
+          flexWrap: .wrap,
+          alignItems: .center,
+          justifyContent: .spaceBetween,
+          raw: {'grid-column': '1 / -1'},
+        ),
+      ]),
+    ]),
+    css.media(.all(maxWidth: 480.px), [
+      css('footer .footer-navigation', [
+        css('&').styles(
+          raw: {'grid-template-columns': '1fr'},
+        ),
+        css('.footer-logo').styles(
+          flexDirection: .column,
+          alignItems: .start,
+        ),
+      ]),
     ]),
   ];
 }

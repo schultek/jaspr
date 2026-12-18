@@ -52,13 +52,13 @@ class Features extends StatelessComponent {
         LinkCard(
           icon: 'palette',
           title: 'Styling',
-          description: 'Write styles in Dart, integrate with Tailwind or use any CSS based styling solution.',
+          description: 'Write styles in Dart, integrate with Tailwind or use any CSS-based styling solution.',
           link: 'https://docs.jaspr.site/concepts/styling',
         ),
         LinkCard(
           icon: 'test-tube',
           title: 'Testing',
-          description: 'Write tests for your components and pages with Jasprs testing library.',
+          description: 'Write tests for your components and pages with Jaspr’s testing library.',
           link: 'https://docs.jaspr.site/dev/testing',
         ),
       ]),

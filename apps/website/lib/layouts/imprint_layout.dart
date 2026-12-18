@@ -12,16 +12,19 @@ class ImprintLayout extends PageLayout {
 
   @override
   Component buildLayout(Page page, Component child) {
+    final rawTitle = page.data.page['title'] as String? ?? 'Jaspr';
+    final title = rawTitle == 'Jaspr' ? 'Jaspr | Dart Web Framework' : '$rawTitle | Jaspr';
     final canonicalPath = page.url == '/' || page.url.isEmpty
         ? '/'
         : (page.url.startsWith('/') ? page.url : '/${page.url}');
     final canonicalUrl = 'https://jaspr.site$canonicalPath';
     return Document(
-      title: 'Jaspr | Dart Web Framework',
+      title: title,
       lang: 'en',
       head: [
         link(rel: 'icon', type: 'image/x-icon', href: '/favicon.ico'),
         link(rel: 'canonical', href: canonicalUrl),
+        meta(attributes: {'name': 'robots'}, content: 'noindex, follow'),
       ],
       styles: [
         css('html.light .on-dark').styles(display: .none),
