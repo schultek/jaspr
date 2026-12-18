@@ -219,7 +219,7 @@ class Consulting extends StatelessComponent {
           div(classes: 'bio-meta-pills', [
             span(classes: 'bio-meta-pill', [
               Icon('code', size: 0.88.rem),
-              span([.text('8+ Years Web & Flutter')]),
+              span([.text('Web & Flutter Engineer (8+ Years)')]),
             ]),
             span(classes: 'bio-meta-pill', [
               Icon('custom-jaspr', size: 0.88.rem),

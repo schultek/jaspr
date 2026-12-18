@@ -16,6 +16,18 @@
     "site": "jaspr-website",
     "public": "build/jaspr",
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/case-studies",
+        "destination": "/case-studies/flutter-dart",
+        "type": 302
+      },
+      {
+        "source": "/case-studies/",
+        "destination": "/case-studies/flutter-dart",
+        "type": 302
+      }
+    ],
     "rewrites": [
       {
         "source": "/api/contact",
