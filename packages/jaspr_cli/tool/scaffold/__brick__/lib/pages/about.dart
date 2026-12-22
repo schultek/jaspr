@@ -4,7 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import '../constants/theme.dart';
 {{#multipage}}
 // Because this page has no interactive state and is not annotated with `@client`,
-// it renders exclusively on the server and ships 0 KB of client JS.{{/multipage}}
+// it is rendered exclusively on the server and is not compiled or hydrated on the client.{{/multipage}}
 class About extends StatelessComponent {
   const About({super.key});
 
