@@ -1,6 +1,7 @@
 ## Unreleased 0.24.0-beta.4
 
 - Added support for `cli_completion` 0.7.x in `jaspr_cli` while retaining support for 0.6.x. With 0.7.x, projects that depend on `jaspr_cli` resolve `equatable` 3.x.
+- Added `css.container()` to style elements based on the size of their container using `@container` rules, and the `containerType` and `containerName` styles properties.
 
 ## 0.24.0-beta.3
 

@@ -104,6 +104,8 @@ List<StyleRule> get styles => [
 
 The above rules define a row layout for larger screens and a column layout for smaller (`< 600px`) screens.
 
+To change styles based on the size of a parent element instead of the screen, set its `containerType` and use the [`css.container()`](/api/utils/at_css#special-style-rules) utility. This will render [css `@container` queries](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries).
+
 ---
 
 ## External Stylesheets

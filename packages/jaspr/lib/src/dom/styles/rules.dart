@@ -37,6 +37,15 @@ abstract class StyleRule {
   /// your code or nested inside any other conditional group at-rule.
   const factory StyleRule.supports({required String condition, required List<StyleRule> styles}) = SupportsStyleRule;
 
+  /// Renders a `@container` css rule.
+  ///
+  /// The `@container` CSS at-rule is used to apply styles to elements based on the size or other features of their
+  /// container instead of the viewport. The [query] is rendered as written: a condition such as `(min-width: 400px)`,
+  /// a container name (see `containerName`), or a name followed by a condition, and several of these separated by
+  /// commas. It is checked against the nearest ancestor with a matching [ContainerType] and, if the query names one,
+  /// that container name.
+  const factory StyleRule.container({required String query, required List<StyleRule> styles}) = ContainerStyleRule;
+
   /// Renders a `@keyframes` css rule.
   ///
   /// The `@keyframes` CSS at-rule controls the intermediate steps in a CSS animation sequence by defining styles for
@@ -439,6 +448,22 @@ class SupportsStyleRule with GroupStyleRule {
   @override
   String toCss([String indent = '']) {
     return '$indent@supports $condition {$cssPropSpace'
+        '${_renderRules('$indent$cssBlockInset')}'
+        '$indent}';
+  }
+}
+
+class ContainerStyleRule with GroupStyleRule {
+  const ContainerStyleRule({required this.query, required List<StyleRule> styles}) : rules = styles;
+
+  final String query;
+
+  @override
+  final List<StyleRule> rules;
+
+  @override
+  String toCss([String indent = '']) {
+    return '$indent@container $query {$cssPropSpace'
         '${_renderRules('$indent$cssBlockInset')}'
         '$indent}';
   }
