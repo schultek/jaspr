@@ -269,20 +269,30 @@ alongside standard Markdown prose:
             div(classes: 'cs-quote-mark', [.text('“')]),
             p([
               .text(
-                'We recently migrated our official websites to Jaspr. By adopting a unified Dart stack, '
-                'we have simplified our infrastructure and significantly lowered the barrier to entry for '
-                'community contributions.',
+                'Migrating to Jaspr has been a huge unlock for delivering the right experience to the millions of '
+                'developers who visit our sites. We were able to consolidate all our web assets and move faster than '
+                'ever before, helping us keep up with our growing community.',
               ),
             ]),
-            div(classes: 'cs-quote-footer', [
-              div(classes: 'cs-quote-avatar-placeholder', [
-                Icon('message-square', size: 1.1.rem),
-              ]),
-              div([
-                div(classes: 'cs-quote-name', [.text('Flutter')]),
-                div(classes: 'cs-quote-role', [.text('Official @FlutterDev announcement')]),
-              ]),
-            ]),
+            a(
+              href: 'https://x.com/AbdallahSh07',
+              target: .blank,
+              attributes: {'rel': 'noopener noreferrer'},
+              classes: 'cs-quote-footer',
+              [
+                img(
+                  src: '/images/testimonials/abdallah_shaban.jpg',
+                  alt: 'Abdallah Shaban',
+                  width: 44,
+                  height: 44,
+                  classes: 'cs-quote-avatar',
+                ),
+                div([
+                  div(classes: 'cs-quote-name', [.text('Abdallah Shaban')]),
+                  div(classes: 'cs-quote-role', [.text('Outbound Product Manager @ Google')]),
+                ]),
+              ],
+            ),
           ]),
         ]),
 
@@ -828,27 +838,32 @@ alongside standard Markdown prose:
           margin: .only(top: .zero, bottom: 1.4.rem),
           fontWeight: .w500,
         ),
-        css('.cs-quote-footer').styles(
-          display: .flex,
-          alignItems: .center,
-          gap: .column(0.85.rem),
-        ),
-        css('.cs-quote-avatar-placeholder').styles(
+        css('.cs-quote-footer', [
+          css('&').styles(
+            display: .inlineFlex,
+            alignItems: .center,
+            gap: .column(0.85.rem),
+            textDecoration: .none,
+            radius: .circular(8.px),
+          ),
+          css('&:hover .cs-quote-name').styles(color: primaryMid),
+          css('&:focus-visible').styles(
+            outline: .new(color: primaryMid, style: .solid, width: OutlineWidth(2.px), offset: 4.px),
+          ),
+        ]),
+        css('.cs-quote-avatar').styles(
           width: 44.px,
           height: 44.px,
           radius: .circular(100.percent),
-          display: .flex,
-          alignItems: .center,
-          justifyContent: .center,
-          backgroundColor: primaryFaded,
           border: .all(color: borderColor2, width: 1.px),
-          color: primaryMid,
           flex: .shrink(0),
+          raw: {'object-fit': 'cover'},
         ),
         css('.cs-quote-name').styles(
           fontSize: 0.98.rem,
           fontWeight: .w700,
           color: textBlack,
+          transition: Transition('color', duration: 150.ms),
         ),
         css('.cs-quote-role').styles(
           fontSize: 0.86.rem,

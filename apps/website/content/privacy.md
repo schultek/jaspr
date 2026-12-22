@@ -8,10 +8,13 @@ layout: imprint
 ### 1. Controller
 Responsible for data processing on this website (`jaspr.site`) within the meaning of the GDPR (DSGVO) is:
 
+
 Kilian Schulte  
-Palmstraße 2  
-80469 München  
+c/o Impressumservice Dein-Impressum  
+Stettiner Str. 41  
+35410 Hungen  
 Germany  
+
 Email: <kilian@schultek.dev>
 
 ### 2. Hosting and Server Log Files
