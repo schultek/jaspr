@@ -31,9 +31,9 @@ class CaseStudyCard extends StatelessComponent {
             ]),
             p([
               .text(
-                'Over 3,900 documentation pages serving more than 1,000,000 monthly developers were migrated to '
-                'Jaspr and jaspr_content—replacing fragmented JavaScript and Python tooling with a unified Dart stack '
-                'and embedded interactive learning.',
+                'Google migrated flutter.dev, docs.flutter.dev, and dart.dev to Jaspr '
+                'and jaspr_content, replacing fragmented Eleventy, Node.js, and Python '
+                'pipelines with one Dart codebase.',
               ),
             ]),
             div(classes: 'featured-stats', [

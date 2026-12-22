@@ -7,9 +7,10 @@ layout: imprint
 
 Information pursuant to § 5 DDG (German Digital Services Act):
 
-Kilian Schulte  
-Palmstraße 2  
-80469 München  
+Kilian Schulte
+c/o Impressumservice Dein-Impressum
+Stettiner Str. 41
+35410 Hungen
 Germany
 
 

@@ -34,9 +34,9 @@ class ContentTeaser extends StatelessComponent {
               h2([.text('Build content-driven sites with Jaspr Content')]),
               p(classes: 'content-card-desc', [
                 .text(
-                  'Turn standard Markdown, YAML frontmatter, and interactive Dart components into fast, SEO-ready '
-                  'documentation sites, blogs, and content portals—with typed layouts, custom themes, and zero '
-                  'unnecessary JavaScript.',
+                  'Combine Markdown and YAML frontmatter with interactive Dart components to build documentation '
+                  'sites and blogs. Type-safe layouts in Dart, clean static HTML output, and JavaScript only where '
+                  'you opt in.',
                 ),
               ]),
             ]),

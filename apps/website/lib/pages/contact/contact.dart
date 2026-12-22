@@ -19,7 +19,7 @@ class ContactPage extends StatelessComponent {
             span(classes: 'caption2 text-gradient', [.text('GET IN TOUCH')]),
             h1([.text('Contact')]),
             p(classes: 'contact-page-intro', [
-              .text('Send me a message about Jaspr, consulting, or any general inquiry.'),
+              .text('Questions about Jaspr, consulting, or sponsorships? Send me a note.'),
             ]),
             ContactForm(source: 'contact'),
           ]),

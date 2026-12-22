@@ -17,7 +17,7 @@ class Analyze extends StatelessComponent {
       caption: 'ANALYZE',
       title: 'Linter and Code Completions',
       description: .text(
-        'Jaspr comes with its own lints and code completions to boost your productivity during development.',
+        'Built-in lints and IDE quick actions catch issues early and handle boilerplate refactors for you.',
       ),
       preview: div(classes: 'analyze-preview', [
         div([

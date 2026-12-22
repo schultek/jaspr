@@ -317,7 +317,7 @@ class _ContactFormState extends State<ContactForm> {
           attributes: {'role': 'status', 'aria-live': 'polite'},
           [
             p([
-              .text('Thanks! Your message has been sent—I’ll get back to you soon.'),
+              .text('Thanks! Your message is on its way. I’ll get back to you soon.'),
             ]),
             button(
               type: .button,
@@ -394,7 +394,7 @@ class _ContactFormState extends State<ContactForm> {
                 attributes: {'maxlength': '5000'},
                 placeholder: component.source == 'contact'
                     ? 'Write your message...'
-                    : 'Tell me briefly what you are building and how I can help...',
+                    : 'What are you building, and how can I help?',
                 onInput: (value) => _message = value,
                 [.text(_message)],
               ),

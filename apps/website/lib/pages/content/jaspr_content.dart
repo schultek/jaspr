@@ -16,6 +16,13 @@ class JasprContent extends StatelessComponent {
     return div(classes: 'content-page', [
       // Hero Section
       div(classes: 'cp-hero', [
+        div(classes: 'cp-hero-logo', [
+          img(
+            src: '/images/jaspr_content_logo.svg',
+            alt: 'Jaspr Content Logo',
+            classes: 'cp-hero-logo-img',
+          ),
+        ]),
         span(classes: 'caption2 text-gradient', [.text('STATIC SITES & DOCUMENTATION')]),
         h1([
           span(classes: 'text-gradient', [.text('Jaspr Content')]),
@@ -24,8 +31,8 @@ class JasprContent extends StatelessComponent {
         ]),
         p(classes: 'cp-subtitle', [
           .text(
-            'Build fast documentation hubs, blogs, and content-driven websites by combining '
-            'standard Markdown and YAML frontmatter with interactive Dart components.',
+            'Build documentation sites and blogs with standard Markdown, YAML frontmatter, '
+            'and interactive Dart components.',
           ),
         ]),
         div(classes: 'cp-actions', [
@@ -65,7 +72,7 @@ class JasprContent extends StatelessComponent {
           _featureCard(
             icon: 'code',
             title: 'Embedded Dart Components',
-            description: 'Use custom Jaspr components directly inside Markdown via HTML-style tags—ideal for tabs, callouts, and interactive playgrounds.',
+            description: 'Drop custom Jaspr components into Markdown as HTML-style tags for tabs, callouts, or interactive demos.',
           ),
           _featureCard(
             icon: 'zap',
@@ -75,7 +82,7 @@ class JasprContent extends StatelessComponent {
           _featureCard(
             icon: 'layers',
             title: 'Typed Layouts & Themes',
-            description: 'Build custom headers, sidebars, and page layouts in type-safe Dart instead of wrestling with stringly-typed template languages.',
+            description: 'Write headers, sidebars, and page layouts in type-safe Dart instead of brittle template languages.',
           ),
           _featureCard(
             icon: 'trophy',
@@ -166,7 +173,7 @@ void main() {
             h3([.text('Start Building with Jaspr Content')]),
             p([
               .text(
-                'Add jaspr_content to your Jaspr project or explore the docs to launch your next documentation portal or blog in pure Dart.',
+                'Add jaspr_content to your project and build your next docs site or blog in Dart.',
               ),
             ]),
             InstallCommand(command: 'dart pub add jaspr_content'),
@@ -178,7 +185,7 @@ void main() {
                 target: .blank,
               ),
               LinkButton.outlined(
-                label: 'Need Help? Explore Consulting Services',
+                label: 'Explore Consulting',
                 icon: 'arrow-right',
                 to: '/consulting',
               ),
@@ -237,6 +244,28 @@ void main() {
           margin: .only(bottom: 2.rem),
           boxSizing: .borderBox,
         ),
+        css('.cp-hero-logo', [
+          css('&').styles(
+            display: .flex,
+            alignItems: .center,
+            justifyContent: .center,
+            padding: .symmetric(horizontal: 1.5.rem, vertical: 0.9.rem),
+            margin: .only(bottom: 0.9.rem),
+            radius: .circular(20.px),
+            raw: {
+              'background':
+                  'radial-gradient(circle, rgba(0, 102, 180, 0.14) 0%, rgba(9, 56, 126, 0.04) 52%, transparent 74%)',
+            },
+          ),
+          css('.cp-hero-logo-img').styles(
+            height: 6.5.rem,
+            width: .auto,
+            display: .block,
+            raw: {
+              'filter': 'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.15))',
+            },
+          ),
+        ]),
         css('h1').styles(
           fontSize: 3.2.rem,
           fontWeight: .w800,
@@ -426,6 +455,7 @@ void main() {
       ),
     ]),
     css.media(.screen(maxWidth: 750.px), [
+      css('.content-page .cp-hero .cp-hero-logo .cp-hero-logo-img').styles(height: 5.rem),
       css('.content-page .cp-hero h1').styles(fontSize: 2.2.rem),
       css('.content-page .cp-hero .cp-nowrap').styles(whiteSpace: .normal),
       css('.content-page .cp-hero .cp-subtitle').styles(fontSize: 1.05.rem),

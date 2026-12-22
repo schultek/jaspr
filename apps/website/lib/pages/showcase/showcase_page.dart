@@ -36,8 +36,7 @@ class ShowcasePage extends StatelessComponent {
         ]),
         p(classes: 'sp-subtitle', [
           .text(
-            'Explore production websites, documentation hubs, developer tooling, and web apps '
-            'built by teams across the Dart and Flutter ecosystem.',
+            'Explore production websites, docs, and web apps built with Dart and Jaspr.',
           ),
         ]),
         div(classes: 'sp-header-actions', [
@@ -68,8 +67,7 @@ class ShowcasePage extends StatelessComponent {
             h3([.text('Built something with Jaspr?')]),
             p([
               .text(
-                'We’d love to feature your website or web app in the official showcase. '
-                'Open an issue using our GitHub submission template to share your work.',
+                'Want your site featured here? Open a showcase issue on GitHub to submit your project.',
               ),
             ]),
             div(classes: 'banner-actions', [

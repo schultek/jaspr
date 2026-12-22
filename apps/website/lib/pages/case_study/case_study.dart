@@ -24,9 +24,9 @@ class CaseStudy extends StatelessComponent {
         ]),
         p(classes: 'cs-subtitle', [
           .text(
-            'Together with the Flutter and Dart teams, we migrated over 3,900 pages across '
-            'flutter.dev, docs.flutter.dev, and dart.dev from fragmented static site generators '
-            'into a single Dart codebase powered by Jaspr and Jaspr Content.',
+            'How the Flutter and Dart teams consolidated over 3,900 pages across '
+            'flutter.dev, docs.flutter.dev, and dart.dev from fragmented JS and Python tooling '
+            'into a single Dart codebase.',
           ),
         ]),
       ]),
@@ -68,16 +68,15 @@ class CaseStudy extends StatelessComponent {
           h2([.text('Fragmented Tooling Across Massive Documentation Portals')]),
           p([
             .text(
-              'The official websites for Flutter and Dart—spanning flutter.dev, dart.dev, and docs.flutter.dev—serve '
-              'one of the largest developer audiences in the ecosystem. Over the years, those sites grew on top of a mix '
-              'of separate static site generators and build scripts spanning Eleventy (11ty), Node.js, Python, and custom JavaScript glue.',
+              'flutter.dev, dart.dev, and docs.flutter.dev serve over a million developers every month. '
+              'Over the years, those sites accumulated a mix of Eleventy (11ty), Node.js, Python, and custom JavaScript build scripts.',
             ),
           ]),
           p([
             .text(
-              'For engineers who spend every day writing Dart and Flutter, maintaining documentation meant context-switching '
-              'into unfamiliar languages and fragile build pipelines. Sharing UI templates across sites was cumbersome, and '
-              'building rich interactive tutorials inside Markdown pages required brittle client-side workarounds.',
+              'For engineers who work in Dart and Flutter all day, every docs update meant context-switching '
+              'into unfamiliar tooling. Sharing layouts across sites was awkward, and embedding interactive '
+              'tutorials inside Markdown meant fighting brittle client-side scripts.',
             ),
           ]),
 
@@ -142,9 +141,9 @@ class CaseStudy extends StatelessComponent {
           h2([.text('Consolidating on Jaspr & jaspr_content')]),
           p([
             .text(
-              'Working closely with Google’s developer relations and documentation engineers, we evolved Jaspr and '
-              'built jaspr_content to handle multi-thousand-page documentation sites natively in Dart. Every layout, '
-              'navigation bar, code block, and interactive widget is now written in the same language as Flutter itself.',
+              'Working with Google’s developer relations and docs engineers, I evolved Jaspr and '
+              'built jaspr_content to handle multi-thousand-page sites in Dart. Layouts, '
+              'navigation, code blocks, and interactive widgets all live in the same language as Flutter.',
             ),
           ]),
 
@@ -169,8 +168,7 @@ class CaseStudy extends StatelessComponent {
                   h4([.text('Interactive Dart Inside Markdown')]),
                   p([
                     .text(
-                      'Authors drop live Jaspr components straight into documentation pages—powering the interactive learning '
-                      'tutorials on ',
+                      'Authors drop live Jaspr components straight into Markdown, powering the interactive tutorials on ',
                     ),
                     a(
                       href: 'https://dart.dev/learn',
@@ -185,7 +183,7 @@ class CaseStudy extends StatelessComponent {
                       attributes: {'rel': 'noopener noreferrer'},
                       [.text('docs.flutter.dev/learn')],
                     ),
-                    .text(' without leaving Markdown.'),
+                    .text('.'),
                   ]),
                 ]),
               ]),
@@ -207,8 +205,8 @@ class CaseStudy extends StatelessComponent {
                   h4([.text('Familiar Dart Tooling')]),
                   p([
                     .text(
-                      'Contributors use standard Dart tooling—dart analyze, dart format, pub packages, and shared UI primitives—'
-                      'instead of juggling 11ty, Node.js, and Python dependencies.',
+                      'Contributors use standard Dart tooling (dart analyze, dart format, and pub packages) '
+                      'instead of maintaining 11ty, Node.js, and Python dependencies.',
                     ),
                   ]),
                 ]),
@@ -271,8 +269,9 @@ alongside standard Markdown prose:
             div(classes: 'cs-quote-mark', [.text('“')]),
             p([
               .text(
-                '[Placeholder testimonial from the Flutter & Dart team highlighting the migration experience, '
-                'contributor productivity, and unified Dart tooling.]',
+                'We recently migrated our official websites to Jaspr. By adopting a unified Dart stack, '
+                'we have simplified our infrastructure and significantly lowered the barrier to entry for '
+                'community contributions.',
               ),
             ]),
             div(classes: 'cs-quote-footer', [
@@ -280,8 +279,8 @@ alongside standard Markdown prose:
                 Icon('message-square', size: 1.1.rem),
               ]),
               div([
-                div(classes: 'cs-quote-name', [.text('Team Member Name')]),
-                div(classes: 'cs-quote-role', [.text('Role / Flutter & Dart Team at Google')]),
+                div(classes: 'cs-quote-name', [.text('Flutter')]),
+                div(classes: 'cs-quote-role', [.text('Official @FlutterDev announcement')]),
               ]),
             ]),
           ]),
@@ -332,8 +331,8 @@ alongside standard Markdown prose:
             h3([.text('Planning a Web Project in Dart?')]),
             p([
               .text(
-                'Whether you’re migrating a web project to Jaspr, bringing a Flutter team onto the web, '
-                'or looking for architectural guidance, our team can help you ship with confidence.',
+                'If you’re migrating a site to Jaspr, bringing a Flutter team onto the web, '
+                'or planning a new Dart architecture, I can help you get there faster.',
               ),
             ]),
             div(classes: 'cs-cta-actions', [

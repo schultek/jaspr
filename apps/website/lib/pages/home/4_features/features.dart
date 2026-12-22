@@ -16,7 +16,7 @@ class Features extends StatelessComponent {
         LinkCard(
           icon: 'milestone',
           title: 'Routing',
-          description: 'Simple yet powerful routing system that works for all modes.',
+          description: 'Declarative routing across static, server, and client rendering modes.',
           link: 'https://docs.jaspr.site/concepts/routing',
         ),
         LinkCard(
@@ -40,19 +40,19 @@ class Features extends StatelessComponent {
         LinkCard(
           icon: 'picture-in-picture',
           title: 'Flutter Embedding',
-          description: 'Embed Flutter widgets seamlessly in your Jaspr website.',
+          description: 'Embed interactive Flutter widgets anywhere inside your Jaspr pages.',
           link: 'https://docs.jaspr.site/going_further/flutter_embedding',
         ),
         LinkCard(
           icon: 'server',
           title: 'Custom Backends',
-          description: 'Integrate Jaspr with any Dart backend, like Shelf, Serverpod or Dart Frog.',
+          description: 'Pair Jaspr with any Dart backend, including Shelf, Serverpod, or Dart Frog.',
           link: 'https://docs.jaspr.site/going_further/backend',
         ),
         LinkCard(
           icon: 'palette',
           title: 'Styling',
-          description: 'Write styles in Dart, integrate with Tailwind or use any CSS-based styling solution.',
+          description: 'Write styles in Dart, integrate with Tailwind, or use any CSS-based styling solution.',
           link: 'https://docs.jaspr.site/concepts/styling',
         ),
         LinkCard(

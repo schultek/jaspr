@@ -18,7 +18,7 @@ class Community extends StatelessComponent {
           h4([.text('Discord')]),
           p([
             .text(
-              'Join our Discord community with over 1000 developers. Chat with other developers, ask questions, and share your projects.',
+              'Join 1,000+ developers on Discord to ask questions, get feedback, and share what you’re building.',
             ),
           ]),
           div(classes: 'actions', [
@@ -27,8 +27,8 @@ class Community extends StatelessComponent {
           h4([.text('Jaspr & Dart Consulting')]),
           p([
             .text(
-              'Building a web or full-stack Dart project and want direct guidance from the creator? '
-              'I work with teams on web migrations, architecture reviews, and full-stack Flutter applications.',
+              'Need help shipping a Jaspr site or full-stack Dart app? '
+              'I partner with teams on migrations, architecture reviews, and hands-on engineering.',
             ),
           ]),
           div(classes: 'actions', [
@@ -40,7 +40,8 @@ class Community extends StatelessComponent {
           h4([.text('Sponsor Jaspr')]),
           p([
             .text(
-              'Jaspr is free and open source. Sponsorships allow me to spend more time developing the framework and keep the project sustainable in the years to come. I\'m super thankful for all support.',
+              'Jaspr is free and open source. Sponsorships fund ongoing development and keep the project sustainable '
+              'long-term. Every contribution helps — thank you!',
             ),
           ]),
           h5([.text('Current Sponsors')]),

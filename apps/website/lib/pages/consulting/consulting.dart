@@ -23,8 +23,8 @@ class Consulting extends StatelessComponent {
         ]),
         p(classes: 'cons-subtitle', [
           .text(
-            'I work directly with engineering teams on web migrations, architecture reviews, and full-stack Dart applications '
-            'spanning web, mobile, and backend. Shaped around your codebase and what you need to ship.',
+            'I work directly with engineering teams on web migrations, architecture reviews, and full-stack Dart apps. '
+            'Every engagement is shaped around your codebase and roadmap.',
           ),
         ]),
         div(classes: 'cons-hero-actions', [
@@ -43,7 +43,7 @@ class Consulting extends StatelessComponent {
 
       // Ecosystem Proof Bar (honest framing: teams using Jaspr)
       div(classes: 'cons-proof-bar', [
-        p(classes: 'proof-label', [.text('Jaspr is used in production by teams across the Dart ecosystem')]),
+        p(classes: 'proof-label', [.text('Used in production across the Dart ecosystem')]),
         div(classes: 'proof-links', [
           a(href: '/case-studies/flutter-dart', classes: 'proof-pill', [
             span([.text('Google • Flutter & Dart')]),
@@ -123,8 +123,8 @@ class Consulting extends StatelessComponent {
             ]),
             p([
               .text(
-                'Work directly with me, the author of the framework, to get tailored guidance on '
-                'best practices, performance optimizations, and rendering strategies.',
+                'Work directly with the creator of Jaspr on architecture, rendering modes, and performance—without '
+                'second-hand guesswork.',
               ),
             ]),
           ]),
@@ -138,7 +138,7 @@ class Consulting extends StatelessComponent {
           h2([.text('How I Can Help')]),
           p([
             .text(
-              'I offer flexible consulting across three core areas—shaped around your team’s codebase, workflow, and timeline.',
+              'Three ways we can work together, depending on your codebase and timeline.',
             ),
           ]),
         ]),
@@ -162,8 +162,8 @@ class Consulting extends StatelessComponent {
               h3([.text('Architecture & Performance Reviews')]),
               p([
                 .text(
-                  'A focused review of your web architecture, bundle size, loading speed, and SEO setup—giving your team '
-                  'a prioritized action plan and concrete code recommendations.',
+                  'A focused audit of your architecture, bundle size, load times, and SEO. '
+                  'You walk away with a prioritized action plan and concrete code fixes.',
                 ),
               ]),
             ]),
@@ -175,8 +175,8 @@ class Consulting extends StatelessComponent {
               h3([.text('Custom Engineering & Team Onboarding')]),
               p([
                 .text(
-                  'Whether you’re launching a full-stack Dart web app and backend or ramping engineers up on an existing '
-                  'Jaspr repo, I pair with your team on real PRs and run tailored workshops.',
+                  'Launching a new full-stack Dart app or onboarding engineers onto an existing Jaspr codebase? '
+                  'I pair with your team on real PRs and run practical workshops.',
                 ),
               ]),
             ]),
@@ -210,10 +210,9 @@ class Consulting extends StatelessComponent {
           ]),
           p(classes: 'bio-story', [
             .text(
-              'I’m a Munich-based Web and Flutter engineer with over 8 years of experience building production '
-              'applications across startups, consultancies, and enterprises. Over the past 4+ years I created and '
-              'maintained Jaspr to bring fast, maintainable web development to the Dart ecosystem, alongside maintaining '
-              'open-source Dart & Flutter packages and speaking at community conferences.',
+              'I’m a Munich-based web and Flutter engineer with 8+ years of experience shipping production apps '
+              'for startups and larger teams. I created Jaspr over four years ago to bring fast, maintainable web '
+              'development to Dart, and I regularly maintain open-source packages and speak at Flutter conferences.',
             ),
           ]),
           div(classes: 'bio-meta-pills', [
@@ -254,7 +253,7 @@ class Consulting extends StatelessComponent {
             h2([.text('Tell Me What You’re Building')]),
             p(classes: 'contact-intro', [
               .text(
-                'Send me a quick message about your project or questions, and we’ll figure out how I can best help.',
+                'Tell me a bit about your project or question, and I’ll follow up with next steps.',
               ),
             ]),
             ContactForm(),

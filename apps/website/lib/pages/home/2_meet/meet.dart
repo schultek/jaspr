@@ -20,9 +20,9 @@ class Meet extends StatelessComponent {
           h3(classes: 'select-target-1', [.text('Everything is a Component')]),
           p(classes: 'select-target-2', [
             .text(
-              'Jaspr Components are the fundamental building blocks of any Jaspr website and look very similar '
-              'to Flutter widgets. However, Jaspr renders actual HTML and CSS from your components, resulting in '
-              'great SEO and fast loading times.',
+              'Jaspr components work like Flutter widgets, but render to HTML and CSS '
+              'instead of a canvas. You get familiar Dart code with fast page loads '
+              'and proper SEO.',
             ),
           ]),
           div(classes: 'actions select-target-3', [
@@ -59,7 +59,7 @@ class Meet extends StatelessComponent {
               return div([
                 // Hover me!
                 h2([.text('Everything is a Component')]),
-                p([.text('Jaspr Components are the fundamental building blocks ...')]),
+                p([.text('Jaspr components work like Flutter widgets ...')]),
                 div(classes: 'actions', [
                   Button(
                     primary: true,
@@ -126,8 +126,8 @@ class Meet extends StatelessComponent {
           h3([.text('Build '), br(), ModesAnimation(), br(), .text(' using pure Dart')]),
           p([
             .text(
-              'Choose the rendering strategy you need. Generate static HTML at build time, '
-              'pre-render pages dynamically on the server or build a single-page application. Jaspr has you covered.',
+              'Pick the rendering mode that fits your site: pre-render static HTML at build time, '
+              'render dynamically on the server, or run a client-side SPA.',
             ),
           ]),
           div(classes: 'actions', [

@@ -18,7 +18,7 @@ class Run extends StatelessComponent {
       title: 'Integrated Tooling',
       description: .fragment([
         .text(
-          'Create, serve and build with simple CLI commands, or get full server and client debugging support in the ',
+          'Create, serve, and build from the CLI, or debug both server and client code directly in the ',
         ),
         a(
           href: 'https://marketplace.visualstudio.com/items?itemName=schultek.jaspr-code',

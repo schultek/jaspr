@@ -16,8 +16,8 @@ class Develop extends StatelessComponent {
       caption: 'DEVELOP',
       title: 'Familiar Concepts',
       description: .text(
-        'Apply your Flutter skills to build websites. '
-        'Reuse already learned concepts like BuildContext, setState and much more.',
+        'Apply your Flutter skills directly to the web. '
+        'BuildContext, InheritedComponent, and setState all work the way you expect.',
       ),
       preview: div(classes: 'develop-preview', [
         div([
