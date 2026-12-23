@@ -52,7 +52,10 @@ dart run melos bootstrap
 
 The bootstrap command locally links all dependencies within the project without having to provide manual `dependency_overrides`. This allows all packages, examples and tests to build from the local clone project.
 
-This also overrides the global `jaspr` command to use the local project, so you have the latest cli version. Whenever you change something in the `jaspr_cli` package and want to test it using the global `jaspr` command run `dart run melos activate:cli` to re-activate the package.
+This also installs the global `jaspr` command from the local project, so you have the latest cli version. Whenever you change something in the `jaspr_cli` package and want to test it using the global `jaspr` command, run `dart run melos run activate:cli` to reinstall the package.
+
+> [!NOTE]
+> If you previously activated `jaspr_cli` with `dart pub global activate`, run `dart pub global deactivate jaspr_cli` once so your `PATH` picks up the `dart install` executable instead.
 
 > [!IMPORTANT]
 > The Flutter stable channel may not always be compatible with our development branch and might result in issues like [SDK version pinning](https://dart.dev/go/sdk-version-pinning). For such cases, use Flutter beta channel and prefer using a flutter version manager like [puro](https://puro.dev) or [FVM](https://fvm.app).

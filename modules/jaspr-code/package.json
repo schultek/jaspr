@@ -2,7 +2,7 @@
   "name": "jaspr-code",
   "displayName": "Jaspr",
   "description": "Jaspr framework support for Visual Studio Code",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "repository": {
     "url": "https://github.com/schultek/jaspr",
     "directory": "modules/jaspr-code"
@@ -60,6 +60,36 @@
         "command": "jaspr.doctor",
         "title": "Doctor",
         "category": "Jaspr"
+      },
+      {
+        "command": "jaspr.hotReload",
+        "title": "Hot Reload",
+        "category": "Jaspr"
+      },
+      {
+        "command": "_jaspr.hotReload.withSave",
+        "title": "Save and Hot Reload",
+        "category": "Jaspr",
+        "icon": {
+          "dark": "media/icons/hot-reload.svg",
+          "light": "media/icons/hot-reload.svg"
+        }
+      },
+      {
+        "command": "jaspr.hotRestart",
+        "title": "Hot Restart",
+        "category": "Jaspr"
+      },
+      {
+        "command": "jaspr.stop",
+        "title": "Stop",
+        "category": "Jaspr",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "jaspr.attachClientDebugger",
+        "title": "Attach Client Debugger",
+        "category": "Jaspr"
       }
     ],
     "menus": {
@@ -77,9 +107,48 @@
         },
         {
           "command": "jaspr.doctor"
+        },
+        {
+          "command": "jaspr.hotReload",
+          "when": "jaspr:isRunning"
+        },
+        {
+          "command": "_jaspr.hotReload.withSave",
+          "when": "false"
+        },
+        {
+          "command": "jaspr.hotRestart",
+          "when": "jaspr:isRunning"
+        },
+        {
+          "command": "jaspr.stop",
+          "when": "jaspr:isRunning"
+        },
+        {
+          "command": "jaspr.attachClientDebugger",
+          "when": "jaspr:isRunning"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "_jaspr.hotReload.withSave",
+          "when": "inDebugMode && debugType == jaspr && jaspr:isRunning",
+          "group": "navigation@59"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "jaspr.hotReload",
+        "key": "r",
+        "when": "inDebugMode && jaspr:isRunning && !inputFocus"
+      },
+      {
+        "command": "jaspr.hotRestart",
+        "key": "shift+r",
+        "when": "inDebugMode && jaspr:isRunning && !inputFocus"
+      }
+    ],
     "debuggers": [
       {
         "type": "jaspr",
@@ -132,6 +201,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show the 'What is this?' hint next to the identified component scopes in the editor."
+        },
+        "jaspr.debugClient": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically attach the Dart debugger to the Jaspr client in Chrome. When attached, client hot reload is skipped to avoid Chrome pausing (HTML/CSS and server still reload)."
         }
       }
     }
