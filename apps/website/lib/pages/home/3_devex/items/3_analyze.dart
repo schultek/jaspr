@@ -1,0 +1,102 @@
+// ignore_for_file: file_names
+
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+
+import '../../../../components/code_window/code_window.dart';
+import '../../../../components/icon.dart';
+import '../../../../constants/theme.dart';
+import '../components/devex_box.dart';
+
+class Analyze extends StatelessComponent {
+  const Analyze({super.key});
+
+  @override
+  Component build(BuildContext context) {
+    return DevexBox(
+      caption: 'ANALYZE',
+      title: 'Linter and Code Completions',
+      description: .text(
+        'Built-in lints and IDE quick actions catch issues early and handle boilerplate refactors for you.',
+      ),
+      preview: div(classes: 'analyze-preview', [
+        div([
+          div([
+            CodeWindow(
+              name: 'app.dart',
+              framed: false,
+              scroll: false,
+              source: '''
+                class App extends StatelessComponent {
+                  const App({super.key});
+
+                  Component build(BuildContext context) {
+                    return div([
+                      ...
+              ''',
+              lineClasses: {0: 'quick-select'},
+            ),
+            div(classes: 'quick-actions', [
+              span([.text('Quick Actions:')]),
+              span([
+                Icon('lightbulb'),
+                span([.text('Convert to StatefulComponent')]),
+              ]),
+              span([
+                Icon('lightbulb'),
+                span([.text('Convert to AsyncStatelessComponent')]),
+              ]),
+            ]),
+          ]),
+        ]),
+      ]),
+    );
+  }
+
+  @css
+  static List<StyleRule> get styles => [
+    css('.analyze-preview', [
+      css('&').styles(
+        position: .relative(),
+        height: 100.percent,
+        padding: .all(1.rem),
+        boxSizing: .borderBox,
+      ),
+      css('& > div').styles(
+        position: .absolute(top: 50.percent, left: 47.percent),
+        width: 28.rem,
+        maxWidth: 100.percent,
+        transform: .translate(x: (-50).percent, y: (-50).percent),
+      ),
+      css('.quick-select  span.hljs-title:last-child').styles(backgroundColor: primaryFaded),
+      css('& > div > div').styles(position: .relative()),
+      css('.quick-actions', [
+        css('&').styles(
+          display: .flex,
+          position: .absolute(right: (-1.5).rem, top: 4.rem),
+          padding: .symmetric(horizontal: .2.rem, vertical: .5.rem),
+          border: .all(color: borderColor2, width: 1.px),
+          radius: .circular(8.px),
+          flexDirection: .column,
+          alignItems: .stretch,
+          gap: .row(.2.rem),
+          color: textBlack,
+          fontSize: .8.rem,
+          backgroundColor: surfaceLow,
+          raw: {'width': 'max-content'},
+        ),
+        css('& > span:first-child').styles(color: textDim, fontWeight: .w600),
+        css('& > span').styles(
+          display: .flex,
+          padding: .symmetric(horizontal: 0.5.rem, vertical: 0.2.rem),
+          radius: .circular(4.px),
+          flexDirection: .row,
+          alignItems: .center,
+          gap: .column(0.2.rem),
+          textAlign: .left,
+        ),
+        css('& > span:nth-child(2)').styles(backgroundColor: hoverOverlayColor),
+      ]),
+    ]),
+  ];
+}

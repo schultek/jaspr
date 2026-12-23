@@ -5,6 +5,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
 import '../constants/theme.dart';
+import '../utils/events.dart';
 
 class ImprintLayout extends PageLayout {
   @override
@@ -12,10 +13,21 @@ class ImprintLayout extends PageLayout {
 
   @override
   Component buildLayout(Page page, Component child) {
+    final rawTitle = page.data.page['title'] as String? ?? 'Jaspr';
+    final title = rawTitle == 'Jaspr' ? 'Jaspr | Dart Web Framework' : '$rawTitle | Jaspr';
+    final canonicalPath = page.url == '/' || page.url.isEmpty
+        ? '/'
+        : (page.url.startsWith('/') ? page.url : '/${page.url}');
+    final canonicalUrl = 'https://jaspr.site$canonicalPath';
     return Document(
-      title: 'Jaspr | Dart Web Framework',
+      title: title,
       lang: 'en',
-      head: [link(rel: 'icon', type: 'image/x-icon', href: 'favicon.ico')],
+      head: [
+        link(rel: 'icon', type: 'image/x-icon', href: '/favicon.ico'),
+        link(rel: 'canonical', href: canonicalUrl),
+        meta(attributes: {'name': 'robots'}, content: 'noindex, follow'),
+        ...plausibleHeadScripts,
+      ],
       styles: [
         css('html.light .on-dark').styles(display: .none),
         css('html.dark .on-light').styles(display: .none),
@@ -36,8 +48,13 @@ class ImprintLayout extends PageLayout {
       css('&').styles(
         minHeight: 50.vh,
         padding: .only(top: 8.rem, left: contentPadding, right: contentPadding, bottom: 4.rem),
+        color: textDark,
       ),
       css('h3').styles(margin: .only(top: 3.rem)),
+      css('a').styles(
+        color: primaryMid,
+        textDecoration: TextDecoration(line: .underline),
+      ),
     ]),
   ];
 }

@@ -57,14 +57,17 @@ class GradientBorder extends StatelessComponent {
       css('.gradient-border', [
         css('&').styles(
           position: .absolute(top: (-1).px, left: (-1).px, right: (-1).px, bottom: (-1).px),
+          pointerEvents: .none,
         ),
         css('svg').styles(overflow: .visible),
+        css('rect').styles(
+          transition: .new('stroke-dasharray', duration: 300.ms, curve: .easeOut),
+          raw: {'stroke-dasharray': '0 101'},
+        ),
       ]),
-      css('rect').styles(
-        transition: .new('stroke-dasharray', duration: 300.ms, curve: .easeOut),
-        raw: {'stroke-dasharray': '0 101'},
+      css('&:hover > .gradient-border rect, &.fixed > .gradient-border rect').styles(
+        raw: {'stroke-dasharray': '50 0 52'},
       ),
-      css('&:hover rect, &.fixed rect').styles(raw: {'stroke-dasharray': '50 0 52'}),
     ]),
     css('.active .gradient-border rect').styles(raw: {'stroke-dasharray': '50 0 52'}),
   ];

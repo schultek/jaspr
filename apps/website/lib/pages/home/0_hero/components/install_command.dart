@@ -9,7 +9,9 @@ import '../../../../constants/theme.dart';
 
 @client
 class InstallCommand extends StatefulComponent {
-  const InstallCommand({super.key});
+  const InstallCommand({this.command = 'dart install jaspr_cli', super.key});
+
+  final String command;
 
   @override
   State createState() => InstallCommandState();
@@ -24,21 +26,23 @@ class InstallCommandState extends State<InstallCommand> {
       classes: 'install-jaspr',
       events: events(
         onClick: () {
-          window.navigator.clipboard.writeText('dart install jaspr_cli');
+          window.navigator.clipboard.writeText(component.command);
           setState(() {
             copied = true;
           });
           Timer(const Duration(seconds: 2), () {
-            setState(() {
-              copied = false;
-            });
+            if (mounted) {
+              setState(() {
+                copied = false;
+              });
+            }
           });
         },
       ),
       [
         span([
           Icon('terminal'),
-          code([.text('dart install jaspr_cli')]),
+          code([.text(component.command)]),
           button(
             styles: copied ? Styles(color: Colors.forestGreen) : null,
             attributes: {'aria-label': 'Copy'},

@@ -1,20 +1,19 @@
+import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:lukehog_client/lukehog_client.dart';
-import 'package:universal_web/web.dart' as web;
+import 'package:universal_web/js_interop.dart';
 
-final analytics = LukehogClient(
-  "YxfQMMWOWRcKpumc",
-  debug: kDebugMode,
-  getString: (key) async => web.window.localStorage.getItem(key),
-  setString: (key, value) async => web.window.localStorage.setItem(key, value),
-);
-
-void captureVisit() {
-  if (!kIsWeb) return;
-  analytics.capture("page_visit", properties: {"path": web.window.location.pathname});
-}
+@JS('plausible')
+external void _plausible(String event);
 
 void captureEasterEgg() {
   if (!kIsWeb) return;
-  analytics.capture("easter_egg");
+  _plausible('easter_egg');
 }
+
+/// Privacy-friendly Plausible Analytics head scripts shared across document layouts.
+List<Component> get plausibleHeadScripts => [
+  script(async: true, src: 'https://plausible.io/js/pa-zcJC5gE0gES3WkvnqzIET.js'),
+  script(
+    content: 'window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()',
+  ),
+];

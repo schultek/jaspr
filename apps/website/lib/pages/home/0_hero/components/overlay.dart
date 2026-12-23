@@ -66,11 +66,12 @@ class OverlayState extends State<Overlay> {
           .text('Click anywhere to see another image.'),
           br(),
           .text('Press ESC or click '),
-          a(
-            href: '',
+          button(
+            type: .button,
+            classes: 'close-link',
             events: {
               'click': (e) {
-                e.preventDefault();
+                e.stopPropagation();
                 component.onClose();
               },
             },
@@ -111,6 +112,16 @@ class OverlayState extends State<Overlay> {
             margin: .only(top: 1.rem),
           )
           .combine(bodySmall),
+      css('.close-link').styles(
+        padding: .zero,
+        border: .unset,
+        backgroundColor: Colors.transparent,
+        color: textDark,
+        fontFamily: .inherit,
+        fontSize: .inherit,
+        textDecoration: .new(line: .underline),
+        cursor: .pointer,
+      ),
     ]),
   ];
 }

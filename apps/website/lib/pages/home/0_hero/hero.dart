@@ -19,9 +19,9 @@ class Hero extends StatelessComponent {
           .text(' for Dart Developers'),
         ]),
         p([
-          .text('Jaspr is a free and open source framework for building websites in Dart.'),
+          .text('Jaspr is a free and open source web framework for Dart.'),
           br(),
-          .text('Create fast and dynamic web experiences with ease in a familiar language and ecosystem.'),
+          .text('Build fast, interactive websites using the language and tools you already know.'),
         ]),
         div(classes: 'cta', [
           InstallCommand(),
