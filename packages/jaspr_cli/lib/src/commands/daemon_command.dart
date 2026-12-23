@@ -39,13 +39,15 @@ class DaemonCommand extends DevCommand with DaemonHelper {
 
   @override
   void handleDevWorkflow(DevWorkflow workflow) {
-    daemon.registerDomain(ClientDomain(
-      daemon,
-      workflow,
-      onReload: ({skipServer = false, skipClientAppIds}) =>
-          triggerReload(skipServer: skipServer, skipClientAppIds: skipClientAppIds, failOnClientError: true),
-      onRestart: ({skipServer = false, skipClientAppIds}) =>
-          triggerRestart(skipServer: skipServer, skipClientAppIds: skipClientAppIds, failOnClientError: true),
-    ));
+    daemon.registerDomain(
+      ClientDomain(
+        daemon,
+        workflow,
+        onReload: ({skipServer = false, skipClientAppIds}) =>
+            triggerReload(skipServer: skipServer, skipClientAppIds: skipClientAppIds, failOnClientError: true),
+        onRestart: ({skipServer = false, skipClientAppIds}) =>
+            triggerRestart(skipServer: skipServer, skipClientAppIds: skipClientAppIds, failOnClientError: true),
+      ),
+    );
   }
 }
