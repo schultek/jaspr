@@ -90,6 +90,9 @@ export async function activate(context: vscode.ExtensionContext) {
         if (!saved) {
           return;
         }
+        // Give build_runner's file watcher a moment to emit BuildResult.started
+        // so the CLI queues the reload for the new build instead of reloading stale code.
+        await new Promise((resolve) => setTimeout(resolve, 300));
       }
       await vscode.commands.executeCommand("jaspr.hotReload");
     })
