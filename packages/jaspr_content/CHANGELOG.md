@@ -1,6 +1,8 @@
 ## Unreleased 0.6.0-beta.3
 
 - Added support for `css.container()` in the `rules` of `ContentTypography`, which scopes its nested rules to the content like those of `css.media()`.
+- Fixed `GitHubLoader` using GitHub's error response as the content of a page, such as when hitting the rate limit. Loading the page now fails instead, and with it `jaspr build`.
+- Fixed all pages failing until the server restarted after a loader failed to load its routes, such as after a network error. The next request now loads them again.
 
 ## 0.6.0-beta.2
 
