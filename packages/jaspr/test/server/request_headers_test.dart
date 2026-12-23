@@ -88,6 +88,20 @@ void main() {
       );
     });
 
+    test('reads cookies that browsers accept but dart:io rejects.', () {
+      final binding = bindingWith({
+        'Cookie': ['json={"a":1}; spaces=a b, c; empty=; padded=a=b==; no-equals; =no-name; last=1'],
+      });
+      expect(binding.cookies, {'json': '{"a":1}', 'spaces': 'a b, c', 'empty': '', 'padded': 'a=b==', 'last': '1'});
+    });
+
+    test('skips cookies with control or non-ASCII characters.', () {
+      final binding = bindingWith({
+        'Cookie': ['\u00a0__Host-id=1; __Host-id\u0085=2; control=a\x01b; line=a\r\nb; accent=\u00e9; last=1'],
+      });
+      expect(binding.cookies, {'last': '1'});
+    });
+
     test('has no cookies without a cookie header.', () async {
       expect(await renderWith(const {}, reading((c) => '${c.cookies.length}')), '0');
     });

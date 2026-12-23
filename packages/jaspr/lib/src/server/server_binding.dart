@@ -36,12 +36,15 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
   @override
   String get currentUrl => request.url;
 
+  /// Matches printable ASCII cookies, including values that [Cookie] throws on, such as JSON.
+  static final _cookieRegex = RegExp(r'^[ \t]*([!-<>-~]+)[ \t]*=([\t -~]*)$');
+
   /// Unmodifiable view of the cookies sent with the [request].
   late final Map<String, String> cookies = () {
     if (request.headersAll[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
       return UnmodifiableMapView({
-        for (final cookie in cookies.map((cookie) => Cookie.fromSetCookieValue(cookie.trim())))
-          cookie.name: cookie.value,
+        for (final cookie in cookies)
+          if (_cookieRegex.firstMatch(cookie) case final match?) match[1]!: match[2]!.trim(),
       });
     } else {
       return const <String, String>{};
