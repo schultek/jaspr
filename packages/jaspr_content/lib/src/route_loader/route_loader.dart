@@ -163,7 +163,8 @@ abstract class RouteLoaderBase<T extends PageSource> implements RouteLoader {
   ///
   /// Sources with a path segment that starts with `_` or `.` don't get a route.
   /// If [eager] is `true`, every page is also loaded right away.
-  /// The routes are reused until [invalidateRoutes] or [invalidateAll] is called.
+  /// The routes are reused until loading them fails,
+  /// or [invalidateRoutes] or [invalidateAll] is called.
   @override
   @mustCallSuper
   Future<List<RouteBase>> loadRoutes(ConfigResolver resolver, bool eager) async {
@@ -177,7 +178,17 @@ abstract class RouteLoaderBase<T extends PageSource> implements RouteLoader {
     _resolver = resolver;
     _eager = eager;
 
-    return _routes ??= _buildRoutes();
+    final routes = _routes ??= _buildRoutes();
+    try {
+      return await routes;
+    } catch (_) {
+      // Forget the failed routes, so that the next call can recover,
+      // such as after a network error.
+      if (identical(_routes, routes)) {
+        _routes = null;
+      }
+      rethrow;
+    }
   }
 
   /// Called when the server is reassembled, after [invalidateAll].
