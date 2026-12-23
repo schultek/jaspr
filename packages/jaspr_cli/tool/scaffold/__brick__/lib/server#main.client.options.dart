@@ -13,7 +13,7 @@ import 'package:jaspr/client.dart';
 /// Example:
 /// ```dart
 /// import 'main.client.options.dart';
-/// 
+///
 /// void main() {
 ///   Jaspr.initializeApp(
 ///     options: defaultClientOptions,
@@ -22,4 +22,7 @@ import 'package:jaspr/client.dart';
 ///   runApp(...);
 /// }
 /// ```
-ClientOptions get defaultClientOptions => ClientOptions();
+ClientOptions get defaultClientOptions => ClientOptions(clients: _$clients);
+
+// A top-level function, so hot reload picks up added or removed clients.
+Map<String, ClientLoader> _$clients() => {};

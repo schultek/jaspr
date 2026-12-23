@@ -29,7 +29,7 @@ class MyWidget extends ConsumerWidget {
 }
 ```
 
-is equivalent to this (in Jaspr)
+is equivalent to this (in Jaspr):
 
 ```dart 
 // (Jaspr)
@@ -53,7 +53,8 @@ The extension on `BuildContext` supports all the normal methods from `WidgetRef`
 - `context.listenManual()`
 - `context.invalidate()`
 - `context.refresh()`
-- `context.exists()`
+
+To check whether a provider is initialized, use `context.read(provider.exists)`, or `context.watch(provider.exists)` to rebuild when that changes.
 
 #### Replacement for Consumer
 

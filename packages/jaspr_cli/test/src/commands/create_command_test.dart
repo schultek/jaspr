@@ -10,9 +10,14 @@ import '../fakes/fake_project.dart';
 
 void main() {
   late String cliSdkConstraint;
+  late Map<String, String> workspaceVersions;
 
   setUpAll(() {
     cliSdkConstraint = _sdkConstraintFromPubspec(File('pubspec.yaml').readAsStringSync());
+    workspaceVersions = {
+      for (final package in ['jaspr_router', 'jaspr_content', 'jaspr_flutter_embed', 'jaspr_lints'])
+        package: (loadYaml(File('../$package/pubspec.yaml').readAsStringSync()) as YamlMap)['version'] as String,
+    };
     registerFallbackValue(ProcessStartMode.normal);
   });
 
@@ -113,6 +118,32 @@ void main() {
       });
     });
 
+    test('creates project with routing and flutter embedding', () async {
+      await io.runZoned(() async {
+        io.stubDartSDK();
+        when(
+          () => io.process.start('/fake/bin/dart', ['pub', 'get'], workingDirectory: '/root/myapp'),
+        ).thenAnswer((_) async => FakeProcess.sync());
+
+        final result = await runner.run([
+          'create',
+          'myapp',
+          '--mode=static',
+          '--routing=multi-page',
+          '--flutter=embedded',
+        ]);
+
+        expect(result, equals(0));
+
+        final pubspec = io.fs.file('myapp/pubspec.yaml').readAsStringSync();
+        expect(_dependencyFromPubspec(pubspec, 'jaspr_router'), '^${workspaceVersions['jaspr_router']}');
+        expect(_dependencyFromPubspec(pubspec, 'jaspr_flutter_embed'), '^${workspaceVersions['jaspr_flutter_embed']}');
+
+        final analysisOptions = io.fs.file('myapp/analysis_options.yaml').readAsStringSync();
+        expect(_lintsVersionFromAnalysisOptions(analysisOptions), '^${workspaceVersions['jaspr_lints']}');
+      });
+    });
+
     test('creates project from docs template', () async {
       await io.runZoned(() async {
         io.stubDartSDK();
@@ -141,6 +172,11 @@ void main() {
         expect(pubspec, contains('name: myapp'));
         expect(pubspec, contains('jaspr:\n  mode: static'));
         expect(_sdkConstraintFromPubspec(pubspec), cliSdkConstraint);
+        expect(_dependencyFromPubspec(pubspec, 'jaspr_content'), '^${workspaceVersions['jaspr_content']}');
+        expect(_dependencyFromPubspec(pubspec, 'jaspr_router'), '^${workspaceVersions['jaspr_router']}');
+
+        final analysisOptions = io.fs.file('myapp/analysis_options.yaml').readAsStringSync();
+        expect(_lintsVersionFromAnalysisOptions(analysisOptions), '^${workspaceVersions['jaspr_lints']}');
       });
     });
 
@@ -199,4 +235,14 @@ void main() {
 String _sdkConstraintFromPubspec(String pubspec) {
   final yaml = loadYaml(pubspec) as YamlMap;
   return (yaml['environment'] as YamlMap)['sdk'] as String;
+}
+
+String _dependencyFromPubspec(String pubspec, String package) {
+  final yaml = loadYaml(pubspec) as YamlMap;
+  return (yaml['dependencies'] as YamlMap)[package] as String;
+}
+
+String _lintsVersionFromAnalysisOptions(String analysisOptions) {
+  final yaml = loadYaml(analysisOptions) as YamlMap;
+  return ((yaml['plugins'] as YamlMap)['jaspr_lints'] as YamlMap)['version'] as String;
 }

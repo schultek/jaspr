@@ -1,6 +1,8 @@
 @TestOn('vm')
 library;
 
+import 'dart:convert';
+
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:jaspr_test/server_test.dart';
@@ -144,7 +146,108 @@ class AppWithApplyAndServerComponent extends StatelessComponent {
   }
 }
 
+/// The sources of the scripts in document order.
+Iterable<String?> _scriptSources(DocumentResponse response) =>
+    response.document!.querySelectorAll('script').map((element) => element.attributes['src']);
+
 void main() {
+  group('with a peer client entrypoint', () {
+    setUp(() => Jaspr.initializeApp(options: ServerOptions(clientId: 'main.client.dart.js')));
+
+    testServer('adds the client script without @client components', (tester) async {
+      tester.pumpComponent(p([.text('No clients')]));
+
+      final response = await tester.request('/');
+
+      expect(_scriptSources(response), ['/main.client.dart.js']);
+    });
+
+    testServer('adds the client script after the head elements of a document', (tester) async {
+      tester.pumpComponent(Document(title: 'Page', body: div([text('Content')])));
+
+      final response = await tester.request('/');
+
+      expect(
+        response.body,
+        '<!DOCTYPE html>\n'
+        '<html>\n'
+        '  <head>\n'
+        '    <base href="/"/>\n'
+        '    <meta charset="utf-8"/>\n'
+        '    <!--\$-->\n'
+        '    <title>Page</title>\n'
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>\n'
+        '    <!--/-->\n'
+        '    <script src="main.client.dart.js" defer></script>\n'
+        '  </head>\n'
+        '  <body><div>Content</div></body>\n'
+        '</html>\n',
+      );
+    });
+
+    group('and a stylesheet', () {
+      setUp(() {
+        Jaspr.initializeApp(
+          options: ServerOptions(clientId: 'main.client.dart.js', stylesId: 'styles.css'),
+        );
+      });
+
+      String? stylesheetHref(DocumentResponse response) =>
+          response.document!.querySelector('link[rel="stylesheet"]')!.attributes['href'];
+
+      testServer('links both relative to the base URL', (tester) async {
+        tester.pumpComponent(Document(base: '/app/', body: p([])));
+
+        final response = await tester.request('/app/page');
+        expect(_scriptSources(response), ['main.client.dart.js']);
+        expect(stylesheetHref(response), 'styles.css');
+      });
+
+      testServer('links both from the root when no base sets a URL', (tester) async {
+        tester.pumpComponent(
+          Document(
+            base: null,
+            head: [
+              .element(tag: 'base', attributes: {'target': '_blank'}),
+            ],
+            body: p([]),
+          ),
+        );
+
+        final response = await tester.request('/blog/post');
+        expect(_scriptSources(response), ['/main.client.dart.js']);
+        expect(stylesheetHref(response), '/styles.css');
+      });
+    });
+  });
+
+  group('without a peer client entrypoint', () {
+    setUp(() {
+      Jaspr.initializeApp(options: ServerOptions(clients: {App1: ClientTarget<App1>('app1')}));
+    });
+
+    testServer('adds no script', (tester) async {
+      tester.pumpComponent(p([.text('No clients')]));
+
+      final response = await tester.request('/');
+
+      expect(_scriptSources(response), isEmpty);
+    });
+
+    testServer('renders a client component with a manually included script', (tester) async {
+      tester.pumpComponent(
+        Document(
+          head: [script(src: 'custom.client.dart.js', defer: true)],
+          body: App1(),
+        ),
+      );
+
+      final response = await tester.request('/');
+
+      expect(_scriptSources(response), ['custom.client.dart.js']);
+    });
+  });
+
   group('@client', () {
     setUpAll(() {
       Jaspr.initializeApp(
@@ -173,6 +276,47 @@ void main() {
             ),
           },
         ),
+      );
+    });
+
+    test('omits the client script from a standalone fragment without client components', () async {
+      final response = await renderComponent(div(id: 'fragment', []), standalone: true);
+
+      expect(utf8.decode(response.body), '<div id="fragment"></div>\n');
+    });
+
+    test('includes the client script in a standalone fragment that renders a client component', () async {
+      final response = await renderComponent(App1(), standalone: true);
+
+      expect(
+        utf8.decode(response.body),
+        '<head><script src="/main.clients.dart.js" defer></script></head>\n'
+        '<!--@app1-->\n'
+        '<div data-app="1"></div>\n'
+        '<!--/@app1-->\n',
+      );
+    });
+
+    test('adds the client script inside the head of a template document', () async {
+      const files = {
+        'index.template.html':
+            '<!DOCTYPE html><html><head><title>Template</title></head><body><div id="app"></div></body></html>',
+      };
+      final binding = ServerAppBinding(
+        RequestLike(url: '/', basePath: '/', headers: const {}),
+        loadFile: (name) async => files[name],
+      );
+      addTearDown(binding.detachRootComponent);
+      binding.initializeOptions(Jaspr.options);
+      binding.attachRootComponent(Document.template(attachTo: '#app', child: App1()));
+
+      expect(
+        utf8.decode(await binding.render()),
+        '<!DOCTYPE html>\n'
+        '<html>\n'
+        '  <head><title>Template</title><script src="/main.clients.dart.js" defer></script></head>\n'
+        '  <body><div id="app"><!--@app1--><div data-app="1"></div><!--/@app1--></div></body>\n'
+        '</html>\n',
       );
     });
 

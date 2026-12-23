@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'package:jaspr/client.dart' show runApp;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr_test/client_test.dart';
 import 'package:universal_web/web.dart';
@@ -21,6 +22,23 @@ void main() {
 
       await tester.click(find.tag('button'));
       expect(clicked, equals(1));
+    });
+
+    testClient('runApp requires detaching before remounting a click handler', (tester) {
+      final clicks = <String>[];
+      final binding = runApp(button(onClick: () => clicks.add('first'), []));
+      final node = tester.findNode(find.tag('button'))!;
+      final replacement = button(onClick: () => clicks.add('second'), []);
+
+      expect(() => runApp(replacement), throwsStateError);
+      node.dispatchEvent(MouseEvent('click'));
+      expect(clicks, ['first']);
+
+      binding.detachRootComponent();
+      runApp(replacement);
+      expect(tester.findNode(find.tag('button')), same(node));
+      node.dispatchEvent(MouseEvent('click'));
+      expect(clicks, ['first', 'second']);
     });
 
     testClient('handle input:checkbox events', (tester) async {

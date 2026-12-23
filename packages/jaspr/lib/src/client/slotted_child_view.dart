@@ -7,6 +7,7 @@ import 'package:universal_web/web.dart' as web;
 import '../dom/type_checks.dart';
 import '../framework/applied_dom_values.dart';
 import '../framework/framework.dart';
+import 'client_binding.dart';
 import 'dom_render_object.dart';
 import 'utils.dart';
 
@@ -36,6 +37,12 @@ abstract class ChildSlot extends Component {
   /// The [start] and [end] nodes must share a parent and be part of the view's nodes.
   factory ChildSlot.between({required web.Node start, required web.Node end, required Component child, Key? key}) =
       _RangeChildSlot;
+
+  /// Returns a placeholder component that preserves a [ChildSlot]'s unhydrated DOM content.
+  ///
+  /// Can be used when the child is asynchronous and you want to preserve the DOM content
+  /// while the child is loading.
+  static Component preserveContent({Key? key}) => _PreserveContent(key: key);
 
   /// The component this slot renders.
   Component get child;
@@ -98,7 +105,7 @@ class _QueryChildSlot extends ChildSlot {
   ChildSlotRenderObject createRenderObject(SlottedDomRenderObject parent) {
     final target = findTargetElement(parent);
     assert(target != null, 'No node found for query "$query" in ChildSlot.');
-    return ChildSlotRenderObject(target!, parent);
+    return ChildSlotRenderObject(parent, target!);
   }
 
   @override
@@ -649,7 +656,7 @@ class SlottedDomRenderObject extends DomRenderFragment {
   void attach(covariant RenderObject child, {covariant RenderObject? after}) {
     if (child is ChildSlotRenderObject) {
       assert(
-        isAttached ? _realNodeOf(parent!).contains(child.node) : node.contains(child.node),
+        (isAttached ? _realNodeOf(parent!) : node).contains(child.attachTargetNode),
         'Cannot attach a child that is not already part of the component fragment.',
       );
       child.parent = this;
@@ -677,44 +684,34 @@ class SlottedDomRenderObject extends DomRenderFragment {
   }
 }
 
-/// The render object of a [ChildSlot], which renders its children into
-/// part of the DOM nodes of a [SlottedChildView].
+/// The render object of a [ChildSlot], which renders the slot's child
+/// into part of the DOM nodes of a [SlottedChildView].
 ///
 /// Create one in [ChildSlot.createRenderObject],
-/// with the view's render object as its parent.
+/// with the view's render object as its parent and
+/// an element or range that's already within the view's nodes.
 class ChildSlotRenderObject extends DomRenderObject
     with MultiChildDomRenderObject, HydratableDomRenderObject
     implements RenderChildSlot {
-  /// Creates a slot that renders its children as the content of [node],
-  /// hydrating the child nodes [node] already has.
-  ChildSlotRenderObject(web.Element node, DomRenderObject parent) : this._(node, parent);
+  /// Creates a slot that renders its children as the content of [element],
+  /// hydrating the nodes already in it.
+  ChildSlotRenderObject(SlottedDomRenderObject parent, web.Element element) : this._(parent, element: element);
 
   /// Creates a slot that renders its children between the sibling nodes [start] and [end],
   /// hydrating the nodes already between them.
-  ChildSlotRenderObject.between(DomRenderObject parent, web.Node start, web.Node end)
-    : this._(start.parentElement!, parent, start: start, end: end);
+  ChildSlotRenderObject.between(SlottedDomRenderObject parent, web.Node start, web.Node end)
+    : this._(parent, start: start, end: end);
 
-  /// Creates a slot that hydrates all children of [node] or,
-  /// when anchors are supplied, only the nodes between them.
-  ChildSlotRenderObject._(this.node, DomRenderObject parent, {this._start, this._end}) {
+  /// Creates a slot that renders into [_element] or, when it's `null`,
+  /// between [_start] and [_end], hydrating the nodes already there.
+  ChildSlotRenderObject._(SlottedDomRenderObject parent, {this._element, this._start, this._end}) {
     this.parent = parent;
     toHydrate.addAll(_contentNodes);
   }
 
-  /// The element this slot renders its children into.
-  ///
-  /// For a slot created with [ChildSlotRenderObject.between],
-  /// this is the parent of its start and end nodes.
-  @override
-  final web.Element node;
-
-  // A keyed slot can move to another view, so check against its current view.
-  @internal
-  @override
-  bool get rendersIntoParent {
-    final view = parent;
-    return view != null && node == SlottedDomRenderObject._realNodeOf(view);
-  }
+  /// The element whose content this slot renders,
+  /// or `null` if it renders between [_start] and [_end].
+  final web.Element? _element;
 
   /// The node after which children are placed,
   /// even if the range is initially empty,
@@ -725,18 +722,104 @@ class ChildSlotRenderObject extends DomRenderObject
   /// or `null` if they run to the end of [node].
   final web.Node? _end;
 
+  /// The element this slot renders its children into.
+  ///
+  /// For a slot created with [ChildSlotRenderObject.between], this is the markers' parent element,
+  /// or the view's destination element while its top-level markers are in a document fragment.
+  @override
+  web.Element get node =>
+      _element ?? _start!.parentElement ?? SlottedDomRenderObject._realNodeOf(parent!) as web.Element;
+
+  /// The node this slot inserts its children into.
+  ///
+  /// This is [node], except that a slot created with [ChildSlotRenderObject.between]
+  /// inserts into its markers' current parent, which is
+  /// the view's document fragment until the view attaches.
+  @override
+  web.Node get attachTargetNode => _start == null ? node : _start.parentNode!;
+
+  // A keyed slot can move to another view, so check against its current view.
+  @internal
+  @override
+  bool get rendersIntoParent {
+    final view = parent;
+    return view != null && node == SlottedDomRenderObject._realNodeOf(view);
+  }
+
   /// The current contents, which can differ from the nodes originally hydrated.
   Iterable<web.Node> get _contentNodes => siblingsUntil(_start == null ? node.firstChild : _start.nextSibling, _end);
 
+  final Set<_PreserveContentRenderObject> _preservedContent = {};
+  bool _finalizePending = false;
+
   @override
   void attach(DomRenderObject child, {DomRenderObject? after}) {
+    if (child is _PreserveContentRenderObject) {
+      _preservedContent.add(child);
+      child.parent = this;
+      return;
+    }
     attachChild(child, after, startNode: _start);
   }
 
   @override
   void remove(DomRenderObject child) {
+    if (child is _PreserveContentRenderObject) {
+      _preservedContent.remove(child);
+      child.parent = null;
+      if (_preservedContent.isEmpty && _finalizePending) {
+        ClientAppBinding.ensureInitialized().addPostFrameCallback(() {
+          if (parent != null) {
+            finalize();
+          }
+        });
+      }
+      return;
+    }
     removeChild(child);
   }
+
+  @override
+  void finalize() {
+    // Defer finalization of this slot while it contains a [_PreserveContentRenderObject].
+    if (_preservedContent.isNotEmpty) {
+      _finalizePending = true;
+      return;
+    }
+    _finalizePending = false;
+    super.finalize();
+  }
+}
+
+/// A placeholder [DomRenderFragment] created by [ChildSlot.preserveContent] that
+/// preserves a [ChildSlotRenderObject]'s unhydrated DOM content by deferring
+/// its [ChildSlotRenderObject.finalize] while attached.
+class _PreserveContentRenderObject extends DomRenderFragment {
+  _PreserveContentRenderObject(DomRenderObject parent) : super(parent, const []);
+}
+
+class _PreserveContent extends Component {
+  const _PreserveContent({super.key});
+
+  @override
+  Element createElement() => _PreserveContentElement(this);
+}
+
+class _PreserveContentElement extends LeafRenderObjectElement {
+  _PreserveContentElement(_PreserveContent super.component);
+
+  @override
+  RenderObject createRenderObject() {
+    final parent = parentRenderObjectElement!.renderObject;
+    assert(
+      parent is ChildSlotRenderObject,
+      'ChildSlot.preserveContent() must be a direct render child of a ChildSlot.',
+    );
+    return _PreserveContentRenderObject(parent as DomRenderObject);
+  }
+
+  @override
+  void updateRenderObject(RenderObject renderObject) {}
 }
 
 /// Indexes the roots once and shares ancestor lookups across membership checks.

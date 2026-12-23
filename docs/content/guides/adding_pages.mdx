@@ -36,9 +36,13 @@ This would create the following routes:
 The url paths are based on the directory structure relative to the root content directory. The file name is used as the last part of the path, except for files named `index.*`, which are used to create a route for the directory they are in.
 </Info>
 
+To serve these pages under a path such as `/docs`, set the loader's [URL prefix](/content/concepts/route_loading#url-prefixes).
+
 ### Private Files
 
 Files and folders starting with `_` or `.` are considered private and will be ignored. This is useful for files that are not meant to be publicly accessible, such as configuration files or template partials.
+
+To exclude other files from routing, pass `ignorePattern` to [`FilesystemLoader`](/content/concepts/route_loading#filesystemloader).
 
 Many templating languages, including mustache and liquid, support partial files that can be included in other files. These files are usually stored in a `_partials` directory. For example, you might have the following directory structure:
 

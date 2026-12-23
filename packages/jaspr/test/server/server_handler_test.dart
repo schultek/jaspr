@@ -2,7 +2,9 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:http/http.dart' as http;
 import 'package:jaspr/server.dart';
@@ -184,5 +186,72 @@ void main() {
     test('returns null for an AOT snapshot run by dartaotruntime', () {
       expect(compiledExecutableDir(p.join('app', 'main.aot'), p.join('sdk', 'bin', 'dartaotruntime')), isNull);
     });
+  });
+
+  group('findRootProjectDir', () {
+    late Directory tempDir;
+
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('jaspr_project_dir');
+    });
+
+    tearDown(() {
+      tempDir.deleteSync(recursive: true);
+    });
+
+    Uri scriptIn(String dir) => Uri.file(p.join(dir, 'page.dill'));
+    final dart = p.join('sdk', 'bin', 'dart');
+
+    test('returns the closest directory with a pubspec.yaml above the script', () {
+      File(p.join(tempDir.path, 'pubspec.yaml')).writeAsStringSync('name: app');
+      final binDir = Directory(p.join(tempDir.path, 'bin'))..createSync();
+
+      expect(
+        findRootProjectDir(script: scriptIn(binDir.path), resolvedExecutable: dart, workingDir: binDir.path),
+        equals(tempDir.path),
+      );
+    });
+
+    test('falls back to the working directory', () {
+      final scriptDir = Directory(p.join(tempDir.path, 'snapshot'))..createSync();
+      final projectDir = Directory(p.join(tempDir.path, 'project'))..createSync();
+      File(p.join(projectDir.path, 'pubspec.yaml')).writeAsStringSync('name: app');
+
+      expect(
+        findRootProjectDir(script: scriptIn(scriptDir.path), resolvedExecutable: dart, workingDir: projectDir.path),
+        equals(projectDir.path),
+      );
+    });
+
+    test('returns null instead of throwing when there is no pubspec.yaml', () {
+      expect(
+        findRootProjectDir(script: scriptIn(tempDir.path), resolvedExecutable: dart, workingDir: tempDir.path),
+        isNull,
+      );
+    });
+  });
+
+  // Runs in a new process, because the top-level `webDir` is only computed once.
+  test('renderComponent works without a project directory', () async {
+    final tempDir = Directory.systemTemp.createTempSync('jaspr_outside_package');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+    final script = File(
+      'test/server/outside_package/render_documents.dart',
+    ).copySync(p.join(tempDir.path, 'render_documents.dart'));
+    final packageConfig = await Isolate.packageConfig;
+
+    final result = await Process.run(
+      Platform.resolvedExecutable,
+      ['--packages=${packageConfig!.toFilePath()}', script.path],
+      workingDirectory: tempDir.path,
+    );
+    expect(result.exitCode, equals(0), reason: '${result.stderr}');
+
+    final output = jsonDecode(result.stdout as String) as Map<String, Object?>;
+    expect(output['document'], contains('<body><p>Hello</p></body>'));
+    expect(
+      output['templateError'],
+      equals('TemplateNotFoundError: The template "index.template.html" was not found.'),
+    );
   });
 }

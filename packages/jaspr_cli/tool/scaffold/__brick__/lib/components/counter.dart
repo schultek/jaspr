@@ -3,7 +3,9 @@ import 'package:jaspr/jaspr.dart';
 
 import '../constants/theme.dart';{{#flutter}}
 import 'embedded_counter.dart';{{/flutter}}
+import 'icon.dart';
 
+// A stateful component demonstrating interactive client-side updates via `setState`.
 class Counter extends StatefulComponent {
   const Counter({super.key});
 
@@ -16,64 +18,93 @@ class CounterState extends State<Counter> {
 
   @override
   Component build(BuildContext context) {
-    return div([
-      div(classes: 'counter', [
-        button(
-          onClick: () {
-            setState(() => count--);
-          },
-          [.text('-')],
-        ),
-        span([.text('$count')]),
-        button(
-          onClick: () {
-            setState(() => count++);
-          },
-          [.text('+')],
-        ),
-      ]),{{#flutter}}
+    {{#flutter}}final counter = {{/flutter}}{{^flutter}}return {{/flutter}}div(classes: 'counter', [
+      button(
+        type: .button,
+        attributes: const {'aria-label': 'Decrement count'},
+        onClick: () {
+          setState(() => count--);
+        },
+        [const Icon(Icon.minus)],
+      ),
+      span([.text('$count')]),
+      button(
+        type: .button,
+        attributes: const {'aria-label': 'Increment count'},
+        onClick: () {
+          setState(() => count++);
+        },
+        [const Icon(Icon.plus)],
+      ),
+    ]);{{#flutter}}
+
+    return div(classes: 'counter-group', [
+      counter,
       EmbeddedCounter(
         count: count,
         onChange: (value) {
           setState(() => count = value);
         },
-      ),{{/flutter}}
-    ]);
+      ),
+    ]);{{/flutter}}
   }
 
   @css
-  static List<StyleRule> get styles => [
+  static List<StyleRule> get styles => [{{#flutter}}
+    css('.counter-group').styles(
+      display: .flex,
+      flexDirection: .column,
+      alignItems: .center,
+    ),{{/flutter}}
     css('.counter', [
-      css('&').styles(
-        display: .flex,
-        padding: .symmetric(vertical: 10.px),
-        border: .symmetric(vertical: .solid(color: primaryColor, width: 2.px)),
-        alignItems: .center,
-      ),
+      css('&')
+          .styles(
+            display: .inlineFlex,
+            padding: .all(0.35.rem),
+            border: .all(color: borderColor, width: 2.px),
+            radius: .circular(12.px),
+            shadow: cardShadow,
+            alignItems: .center,
+            gap: .all(0.25.rem),
+          )
+          .combine(cardBackground),
       css('button', [
         css('&').styles(
           display: .flex,
-          width: 2.em,
-          height: 2.em, 
-          border: .unset, 
-          radius: .all(.circular(2.em)),
+          width: 2.75.rem,
+          height: 2.75.rem,
+          padding: .zero,
+          border: .none,
+          radius: .circular(8.px),
           cursor: .pointer,
-          justifyContent: .center, 
+          transition: Transition.combine([
+            Transition('background-color', duration: 150.ms, curve: .ease),
+            Transition('color', duration: 150.ms, curve: .ease),
+            Transition('transform', duration: 100.ms, curve: .ease),
+          ]),
+          justifyContent: .center,
           alignItems: .center,
-          fontSize: 2.rem,
+          color: textBlack,
           backgroundColor: Colors.transparent,
         ),
         css('&:hover').styles(
-          backgroundColor: const Color('#0001'),
+          color: primaryColor,
+          backgroundColor: surfaceColor,
+        ),
+        css('&:active').styles(
+          transform: .scale(0.92),
         ),
       ]),
       css('span').styles(
-        minWidth: 2.5.em,
-        padding: .symmetric(horizontal: 2.rem),
-        boxSizing: .borderBox, 
-        color: primaryColor, 
+        minWidth: 3.5.rem,
+        padding: .symmetric(horizontal: 0.75.rem),
+        userSelect: .none,
+        color: primaryColor,
         textAlign: .center,
-        fontSize: 4.rem,
+        fontSize: 1.375.rem,
+        fontWeight: .w700,
+        // `tabular-nums` keeps digits fixed-width so the counter never shifts horizontally.
+        raw: {'font-variant-numeric': 'tabular-nums'},
       ),
     ]),
   ];

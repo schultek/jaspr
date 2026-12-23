@@ -1,4 +1,8 @@
-## Unreleased 0.6.0-beta.2
+## Unreleased 0.6.0-beta.3
+
+- Added support for `css.container()` in the `rules` of `ContentTypography`, which scopes its nested rules to the content like those of `css.media()`.
+
+## 0.6.0-beta.2
 
 ### New Features and Improvements
 

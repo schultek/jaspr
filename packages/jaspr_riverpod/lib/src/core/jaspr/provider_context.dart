@@ -75,39 +75,13 @@ extension ProviderContext on BuildContext {
     return ProviderScope._scopeOf(this, listen: true)._watch(this, provider);
   }
 
-  /// Determines whether a provider is initialized or not.
+  /// Returns whether [provider] is initialized in the current scope, without initializing it.
   ///
-  /// Writing logic that conditionally depends on the existence of a provider
-  /// is generally unsafe and should be avoided.
-  /// The problem is that once the provider gets initialized, logic that
-  /// depends on the existence or not of a provider won't be rerun; possibly
-  /// causing your state to get out of date.
-  ///
-  /// But it can be useful in some cases, such as to avoid re-fetching an
-  /// object if a different network request already obtained it:
-  ///
-  /// ```dart
-  /// final fetchItemList = FutureProvider<List<Item>>(...);
-  ///
-  /// final fetchItem = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
-  ///   if (ref.exists(fetchItemList)) {
-  ///     // If `fetchItemList` is initialized, we look into its state
-  ///     // and return the already obtained item.
-  ///     final itemFromItemList = await ref.watch(
-  ///       fetchItemList.selectAsync((items) => items.firstWhereOrNull((item) => item.id == id)),
-  ///     );
-  ///     if (itemFromItemList != null) return itemFromItemList;
-  ///   }
-  ///
-  ///   // If `fetchItemList` is not initialized, perform a network request for
-  ///   // "id" separately
-  ///
-  ///   final json = await http.get('api/items/$id');
-  ///   return Item.fromJson(json);
-  /// });
-  /// ```
+  /// This is the same as `context.read(provider.exists)`.
+  /// To rebuild when the status changes, use `context.watch(provider.exists)`.
+  @Deprecated('Use `context.read/watch/listen(provider.exists)` instead')
   bool exists(ProviderBase<Object?> provider) {
-    return ProviderScope.containerOf(this, listen: false).exists(provider);
+    return read(provider.exists);
   }
 
   /// Listen to a provider and call `listener` whenever its value changes,
@@ -117,7 +91,7 @@ extension ProviderContext on BuildContext {
   ///
   /// **Good**: Use [listen] inside the `build` method.
   /// ```dart
-  /// class Example extends Statelessomponent {
+  /// class Example extends StatelessComponent {
   ///   @override
   ///   Component build(BuildContext context) {
   ///     // Correct, we are inside the build method and at its root.

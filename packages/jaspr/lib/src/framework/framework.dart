@@ -294,6 +294,9 @@ abstract class Element implements BuildContext {
   Element? _parent;
   Element? get parent => _parent;
 
+  @override
+  bool get mounted => _lifecycleState != _ElementLifecycle.defunct;
+
   _NotificationNode? _notificationTree;
 
   /// Compare two components for equality.

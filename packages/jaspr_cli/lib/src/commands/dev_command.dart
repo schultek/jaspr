@@ -483,6 +483,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
     String label,
     Future<bool> Function() action, {
     bool isRestart = false,
+    bool failOnClientError = false,
   }) async {
     final existing = _activeActionFuture;
     if (existing != null) {
@@ -490,7 +491,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
         try {
           await existing;
         } catch (_) {}
-        return _performAction(label, action, isRestart: true);
+        return _performAction(label, action, isRestart: true, failOnClientError: failOnClientError);
       }
       return existing;
     }
@@ -500,7 +501,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       logger.write('${label}ing...', tag: Tag.client);
       try {
         final success = await action();
-        if (!success) {
+        if (!success && failOnClientError) {
           throw Exception('$label failed for one or more clients.');
         }
         logger.write('$label complete.', tag: Tag.client);
@@ -518,19 +519,39 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
     return future;
   }
 
-  Future<void> _performReload({bool skipServer = false, Set<String>? skipClientAppIds}) =>
-      _performAction('Reload', () => workflow.reloadClients(skipServer: skipServer, skipClientAppIds: skipClientAppIds));
+  Future<void> _performReload({
+    bool skipServer = false,
+    Set<String>? skipClientAppIds,
+    bool failOnClientError = false,
+  }) => _performAction(
+    'Reload',
+    () => workflow.reloadClients(skipServer: skipServer, skipClientAppIds: skipClientAppIds),
+    failOnClientError: failOnClientError,
+  );
 
-  Future<void> _performRestart({bool skipServer = false, Set<String>? skipClientAppIds}) => _performAction(
+  Future<void> _performRestart({
+    bool skipServer = false,
+    Set<String>? skipClientAppIds,
+    bool failOnClientError = false,
+  }) => _performAction(
     'Restart',
     () => workflow.restartClients(skipServer: skipServer, skipClientAppIds: skipClientAppIds),
     isRestart: true,
+    failOnClientError: failOnClientError,
   );
 
-  void _recordQueuedSkipFlags(bool skipServer, Set<String>? skipClientAppIds, {required bool isFirst}) {
+  bool _queuedFailOnClientError = false;
+
+  void _recordQueuedSkipFlags(
+    bool skipServer,
+    Set<String>? skipClientAppIds, {
+    required bool isFirst,
+    bool failOnClientError = false,
+  }) {
     if (isFirst) {
       _queuedSkipServer = skipServer;
       _queuedSkipClientAppIds = skipClientAppIds == null ? null : Set<String>.of(skipClientAppIds);
+      _queuedFailOnClientError = failOnClientError;
     } else {
       if (!skipServer) _queuedSkipServer = false;
       if (skipClientAppIds == null) {
@@ -538,34 +559,66 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       } else {
         _queuedSkipClientAppIds?.retainAll(skipClientAppIds);
       }
+      if (failOnClientError) _queuedFailOnClientError = true;
     }
   }
 
-  Future<void> triggerReload({bool skipServer = false, Set<String>? skipClientAppIds}) async {
+  Future<void> triggerReload({
+    bool skipServer = false,
+    Set<String>? skipClientAppIds,
+    bool failOnClientError = false,
+  }) async {
     if (!canHotReload) {
-      await triggerRestart(skipServer: skipServer, skipClientAppIds: skipClientAppIds);
+      await triggerRestart(
+        skipServer: skipServer,
+        skipClientAppIds: skipClientAppIds,
+        failOnClientError: failOnClientError,
+      );
       return;
     }
     if (workflow.isBuilding) {
       if (workflow.queuedAction == QueuedAction.restart) {
         logger.write('Build in progress. Restart already queued.', tag: Tag.client);
-        _recordQueuedSkipFlags(skipServer, skipClientAppIds, isFirst: false);
+        _recordQueuedSkipFlags(
+          skipServer,
+          skipClientAppIds,
+          isFirst: false,
+          failOnClientError: failOnClientError,
+        );
       } else if (workflow.queuedAction == QueuedAction.reload) {
         logger.write('Build in progress. Reload already queued.', tag: Tag.client);
-        _recordQueuedSkipFlags(skipServer, skipClientAppIds, isFirst: false);
+        _recordQueuedSkipFlags(
+          skipServer,
+          skipClientAppIds,
+          isFirst: false,
+          failOnClientError: failOnClientError,
+        );
       } else {
         workflow.queueAction(QueuedAction.reload);
-        _recordQueuedSkipFlags(skipServer, skipClientAppIds, isFirst: true);
+        _recordQueuedSkipFlags(
+          skipServer,
+          skipClientAppIds,
+          isFirst: true,
+          failOnClientError: failOnClientError,
+        );
         logger.write('Build in progress. Queued reload...', tag: Tag.client);
       }
       _queuedActionCompleter ??= Completer<void>();
       return _queuedActionCompleter!.future;
     } else {
-      await _performReload(skipServer: skipServer, skipClientAppIds: skipClientAppIds);
+      await _performReload(
+        skipServer: skipServer,
+        skipClientAppIds: skipClientAppIds,
+        failOnClientError: failOnClientError,
+      );
     }
   }
 
-  Future<void> triggerRestart({bool skipServer = false, Set<String>? skipClientAppIds}) async {
+  Future<void> triggerRestart({
+    bool skipServer = false,
+    Set<String>? skipClientAppIds,
+    bool failOnClientError = false,
+  }) async {
     if (workflow.isBuilding) {
       final hadQueuedAction = workflow.queuedAction != null;
       if (workflow.queuedAction == QueuedAction.restart) {
@@ -574,11 +627,20 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
         workflow.queueAction(QueuedAction.restart);
         logger.write('Build in progress. Queued restart...', tag: Tag.client);
       }
-      _recordQueuedSkipFlags(skipServer, skipClientAppIds, isFirst: !hadQueuedAction);
+      _recordQueuedSkipFlags(
+        skipServer,
+        skipClientAppIds,
+        isFirst: !hadQueuedAction,
+        failOnClientError: failOnClientError,
+      );
       _queuedActionCompleter ??= Completer<void>();
       return _queuedActionCompleter!.future;
     } else {
-      await _performRestart(skipServer: skipServer, skipClientAppIds: skipClientAppIds);
+      await _performRestart(
+        skipServer: skipServer,
+        skipClientAppIds: skipClientAppIds,
+        failOnClientError: failOnClientError,
+      );
     }
   }
 
@@ -779,6 +841,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
       _queuedActionCompleter = null;
       _queuedSkipServer = false;
       _queuedSkipClientAppIds = null;
+      _queuedFailOnClientError = false;
       if (completer != null && !completer.isCompleted) {
         completer.completeError(StateError('Workflow stopped before queued action could run.'));
       }
@@ -792,15 +855,25 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
         final completer = _queuedActionCompleter;
         final skipServer = _queuedSkipServer;
         final skipClientAppIds = _queuedSkipClientAppIds;
+        final failOnClientError = _queuedFailOnClientError;
         _queuedActionCompleter = null;
         _queuedSkipServer = false;
         _queuedSkipClientAppIds = null;
+        _queuedFailOnClientError = false;
         if (queuedAction != null) {
           try {
             if (queuedAction == QueuedAction.reload) {
-              await _performReload(skipServer: skipServer, skipClientAppIds: skipClientAppIds);
+              await _performReload(
+                skipServer: skipServer,
+                skipClientAppIds: skipClientAppIds,
+                failOnClientError: failOnClientError,
+              );
             } else if (queuedAction == QueuedAction.restart) {
-              await _performRestart(skipServer: skipServer, skipClientAppIds: skipClientAppIds);
+              await _performRestart(
+                skipServer: skipServer,
+                skipClientAppIds: skipClientAppIds,
+                failOnClientError: failOnClientError,
+              );
             }
             if (completer != null && !completer.isCompleted) {
               completer.complete();
@@ -824,6 +897,7 @@ abstract class DevCommand extends BaseCommand with ProxyHelper {
         _queuedActionCompleter = null;
         _queuedSkipServer = false;
         _queuedSkipClientAppIds = null;
+        _queuedFailOnClientError = false;
         if (queuedAction != null) {
           final message = 'Build failed. Skipped queued ${queuedAction.name}.';
           logger.write(message, tag: Tag.client);

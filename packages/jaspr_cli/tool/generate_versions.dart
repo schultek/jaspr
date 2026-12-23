@@ -17,14 +17,16 @@ void main() async {
   final packagesJson = (jsonDecode((packages.stdout as String).substring(jsonStartIndex)) as List<Object?>)
       .cast<Map<String, Object?>>();
 
-  final jasprCliVersion = packagesJson.firstWhere((p) => p['name'] == 'jaspr_cli')['version'] as String;
-  final jasprVersion = packagesJson.firstWhere((p) => p['name'] == 'jaspr')['version'] as String;
-  final jasprBuilderVersion = packagesJson.firstWhere((p) => p['name'] == 'jaspr_builder')['version'] as String;
+  String versionOf(String name) => packagesJson.firstWhere((p) => p['name'] == name)['version'] as String;
 
   output.writeln(
-    'const jasprCliVersion = \'$jasprCliVersion\';\n'
-    'const jasprCoreVersion = \'$jasprVersion\';\n'
-    'const jasprBuilderVersion = \'$jasprBuilderVersion\';',
+    'const jasprCliVersion = \'${versionOf('jaspr_cli')}\';\n'
+    'const jasprCoreVersion = \'${versionOf('jaspr')}\';\n'
+    'const jasprBuilderVersion = \'${versionOf('jaspr_builder')}\';\n'
+    'const jasprContentVersion = \'${versionOf('jaspr_content')}\';\n'
+    'const jasprFlutterEmbedVersion = \'${versionOf('jaspr_flutter_embed')}\';\n'
+    'const jasprLintsVersion = \'${versionOf('jaspr_lints')}\';\n'
+    'const jasprRouterVersion = \'${versionOf('jaspr_router')}\';',
   );
 
   final versionsFile = File('lib/src/version.dart');

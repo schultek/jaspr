@@ -132,6 +132,13 @@ void main() {
     );
 
     testOutput(
+      'keeps textarea content unchanged',
+      input: textarea([Component.text('A\n  B\nLonger than the line')]),
+      output: '<textarea>A\n  B\nLonger than the line</textarea>',
+      lineLength: 10,
+    );
+
+    testOutput(
       'formats content with fragments',
       input: div([
         Component.fragment([

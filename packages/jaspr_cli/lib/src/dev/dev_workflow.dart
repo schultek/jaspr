@@ -167,16 +167,13 @@ class DevWorkflow {
     var allReloaded = true;
     final noErrors = await clients.forEachConnection('Hot reload', (clientConnection) async {
       final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
-      if (!isSkipped) {
-        if (!await clientConnection.performHotReload()) {
-          allReloaded = false;
-          // Skip reassemble and html reload if client hot-reload fails.
-          return;
+      if (isSkipped) {
+        await clientConnection.reassemble();
+        if (project.requireMode != JasprMode.client) {
+          await clientConnection.reloadHtml();
         }
-      }
-      await clientConnection.reassemble();
-      if (project.requireMode != JasprMode.client) {
-        await clientConnection.reloadHtml();
+      } else if (!await clientConnection.update(.reload)) {
+        allReloaded = false;
       }
     });
     if (allReloaded && noErrors) {
@@ -218,15 +215,12 @@ class DevWorkflow {
     var allRestarted = true;
     final noErrors = await clients.forEachConnection('Hot restart', (clientConnection) async {
       final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
-      if (!isSkipped) {
-        if (await clientConnection.restart() == null) {
-          allRestarted = false;
-          // Skip html reload if client restart fails.
-          return;
+      if (isSkipped) {
+        if (project.requireMode != JasprMode.client) {
+          await clientConnection.reloadHtml();
         }
-      }
-      if (project.requireMode != JasprMode.client) {
-        await clientConnection.reloadHtml();
+      } else if (!await clientConnection.update(.restart)) {
+        allRestarted = false;
       }
     });
     if (allRestarted && noErrors) {
@@ -252,7 +246,7 @@ class DevWorkflow {
 
     var allRefreshed = true;
     await clients.forEachConnection('Refresh', (client) async {
-      if (await client.refreshPage() == null) {
+      if (!await client.update(.refresh)) {
         allRefreshed = false;
       }
     });

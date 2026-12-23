@@ -4,9 +4,9 @@
 /// To run code on the client, check the `main.client.dart` file.
 library;
 
-import 'dart:io';
+import 'dart:io';{{#flutter}}
 
-import 'package:jaspr/dom.dart';
+import 'package:jaspr/dom.dart';{{/flutter}}
 // Server-specific Jaspr import.
 import 'package:jaspr/server.dart';
 import 'package:shelf/shelf.dart';
@@ -33,50 +33,41 @@ void main() async {
 
   // Route your api requests to your own endpoint.
   router.mount('/api', (request) {
-    return Response.ok("Hello Api");
+    return Response.ok('Hello Api');
   });
 
   // Use [serveApp] instead of [runApp] to get a shelf handler you can mount.
-  router.mount('/', serveApp((request, render) {
-    // Optionally do something with `request`
-    print("Request uri is ${request.requestedUri} (${request.url})");
-    // Return a server-rendered response by calling `render()` with your root component
-    return render(Document(
-      title: '{{name}}',
-      styles: [
-        // Special import rule to include to another css file.
-        css.import('https://fonts.googleapis.com/css?family=Roboto'),
-        // Each style rule takes a valid css selector and a set of styles.
-        // Styles are defined using type-safe css bindings and can be freely chained and nested.
-        css('html, body').styles(
-          width: 100.percent,
-          minHeight: 100.vh,
-          padding: .zero,
-          margin: .zero,
-          fontFamily: const .list([FontFamily('Roboto'), FontFamilies.sansSerif]),
+  router.mount(
+    '/',
+    serveApp((request, render) {
+      // Optionally do something with `request`
+      print('Request uri is ${request.requestedUri} (${request.url})');
+      // Return a server-rendered response by calling `render()` with your root component.
+      // Global `@css` styles (such as `lib/constants/theme.dart`) are automatically linked in `<head>`,
+      // and you can also pass `head:`, `meta:`, or `styles:` to [Document] for custom tags.
+      return render(
+        const Document(
+          title: '{{name}}',{{#flutter}}
+          head: [
+            // The generated flutter manifest and bootstrap script.
+            link(rel: 'manifest', href: 'manifest.json'),
+            script(src: 'flutter_bootstrap.js', async: true),
+          ],{{/flutter}}
+          body: App(),
         ),
-        css('h1').styles(
-          margin: .unset,
-          fontSize: 4.rem,
-        ),
-      ],{{#flutter}}
-      head: [
-        // The generated flutter manifest and bootstrap script.
-        link(rel: 'manifest', href: 'manifest.json'),
-        script(src: "flutter_bootstrap.js", async: true),
-      ],{{/flutter}}
-      body: App(),
-    ));
-  }));
+      );
+    }),
+  );
 
   var handler = const Pipeline() //
       .addMiddleware(logRequests())
-      .addHandler(router);
+      .addHandler(router.call);
 
   // Object to resolve async locking of reloads.
   var reloadLock = activeReloadLock = Object();
 
-  var server = await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080, shared: true);
+  var port = int.parse(Platform.environment['PORT'] ?? '8080');
+  var server = await shelf_io.serve(handler, InternetAddress.anyIPv4, port, shared: true);
 
   // If the reload lock changed, another reload happened and we should abort.
   if (reloadLock != activeReloadLock) {

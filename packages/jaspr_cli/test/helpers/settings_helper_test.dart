@@ -27,8 +27,8 @@ void main() {
     );
 
     expect(
-      settingsDir!.path,
-      equals(p.join(dataHomeDir.path, 'jaspr/')),
+      p.normalize(settingsDir!.path),
+      equals(p.join(dataHomeDir.path, 'jaspr')),
     );
 
     // New data home directory should exist

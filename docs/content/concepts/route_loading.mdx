@@ -199,6 +199,8 @@ If the built-in loaders don't fit your needs, you can create your own loader. Th
 
 You might also need to implement `readPartial()` and `readPartialSync()` in your custom loader if your content strategy involves including partial files (via a template engine) and these partials also need to be sourced from your custom location.
 
+Give each `PageSource` a relative path such as `blog/post.md`. Use `source.load()` to load a page and `page.markNeedsRebuild()` to request a rebuild from outside the loader.
+
 To support [URL prefixes](#url-prefixes), forward `super.urlPrefix` from the constructor of your loader. `PageSource` then adds the prefix to the `url` of each page.
 
 **Example: Loading Pages from a CMS**

@@ -28,7 +28,6 @@ void main() {
       await bootstrap(
         variant,
         dirs.root(),
-        standaloneStyles: true,
         packageOverrides: {
           'universal_web': {
             'git': {

@@ -32,6 +32,8 @@ abstract class Styles with StylesMixin<Styles> {
     double? opacity,
     Visibility? visibility,
     Overflow? overflow,
+    ContainerType? containerType,
+    String? containerName,
     Appearance? appearance,
     BoxShadow? shadow,
     Filter? filter,
@@ -125,6 +127,8 @@ abstract mixin class StylesMixin<T> {
     double? opacity,
     Visibility? visibility,
     Overflow? overflow,
+    ContainerType? containerType,
+    String? containerName,
     Appearance? appearance,
     BoxShadow? shadow,
     Filter? filter,
@@ -208,6 +212,8 @@ abstract mixin class StylesMixin<T> {
       opacity: opacity,
       visibility: visibility,
       overflow: overflow,
+      containerType: containerType,
+      containerName: containerName,
       appearance: appearance,
       shadow: shadow,
       filter: filter,
@@ -305,6 +311,8 @@ class _Styles extends Styles {
   final double? opacity;
   final Visibility? visibility;
   final Overflow? overflow;
+  final ContainerType? containerType;
+  final String? containerName;
   final Appearance? appearance;
   final BoxShadow? shadow;
   final Filter? filter;
@@ -389,6 +397,8 @@ class _Styles extends Styles {
     this.opacity,
     this.visibility,
     this.overflow,
+    this.containerType,
+    this.containerName,
     this.appearance,
     this.shadow,
     this.filter,
@@ -475,6 +485,8 @@ class _Styles extends Styles {
     'opacity': ?opacity?.toString(),
     'visibility': ?visibility?.value,
     ...?overflow?.styles,
+    'container-type': ?containerType?.value,
+    'container-name': ?containerName,
     'appearance': ?appearance?.value,
     'box-shadow': ?shadow?.value,
     'filter': ?filter?.value,

@@ -1,40 +1,99 @@
 /// @docImport '../foundation/binding.dart';
+/// @docImport 'run_app.dart';
 library;
 
 import 'dart:async';
+import 'dart:collection';
+import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
+import 'package:http_parser/http_parser.dart';
 import 'package:shelf/shelf.dart';
-// ignore: implementation_imports
-import 'package:shelf/src/headers.dart';
 
 import 'options.dart';
-import 'run_app.dart';
 import 'server_app.dart';
 import 'server_binding.dart';
 
-typedef RequestLike = ({String url, String basePath, Headers headers});
+/// The request a [ServerAppBinding] renders.
+///
+/// Jaspr creates one for each shelf request it handles.
+/// A server that creates its own [ServerAppBinding] passes one in.
+final class RequestLike {
+  /// Creates a render request for [url] and [basePath] with a read-only,
+  /// case-insensitive snapshot of [headers].
+  RequestLike({
+    required this.url,
+    required this.basePath,
+    required Map<String, List<String>> headers,
+  }) : headersAll = UnmodifiableMapView(
+         CaseInsensitiveMap.fromEntries(
+           headers.entries
+               .where((header) => header.value.isNotEmpty)
+               .map((header) => MapEntry(header.key, List<String>.unmodifiable(header.value))),
+         ),
+       );
+
+  RequestLike._({
+    required this.url,
+    required this.basePath,
+    required this.headersAll,
+  });
+
+  /// Creates a render request from a shelf [Request].
+  factory RequestLike.fromShelf(Request request) {
+    final url = request.url.normalizePath().toString();
+    // Headers are already unmodifiable in shelf, so we can skip the
+    // wrapping by using the private constructor.
+    return RequestLike._(
+      url: url.startsWith('/') ? url : '/$url',
+      basePath: request.handlerPath,
+      headersAll: request.headersAll,
+    );
+  }
+
+  /// The path and query relative to [basePath], starting with a slash.
+  final String url;
+
+  /// The path the app is mounted at, starting and ending with a slash.
+  final String basePath;
+
+  /// The request headers, looked up without regard to case.
+  final Map<String, List<String>> headersAll;
+
+  /// The request headers with repeated values joined by commas,
+  /// or by semicolons for the `Cookie` header.
+  late final Map<String, String> headers = UnmodifiableMapView(
+    CaseInsensitiveMap.fromEntries([
+      for (final MapEntry(:key, :value) in headersAll.entries)
+        MapEntry(key, value.join(key.toLowerCase() == HttpHeaders.cookieHeader ? '; ' : ',')),
+    ]),
+  );
+}
+
+/// The response produced by [renderComponent].
+final class ResponseLike({
+  /// The HTTP status code.
+  required final int statusCode,
+
+  /// The response body in bytes.
+  required final Uint8List body,
+
+  /// The response headers with all values for each name.
+  required final Map<String, List<String>> headers,
+}) {
+  /// Converts this render result to a shelf [Response].
+  Response toShelf() => Response(statusCode, body: body, headers: headers);
+}
 
 /// Performs the rendering process and provides the created [AppBinding] to [setup].
 ///
 /// If [Jaspr.useIsolates] is `true`, this spawns an isolate for each render.
 Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loadFile, bool standalone) async {
-  var url = request.url.normalizePath().toString();
-  if (!url.startsWith('/')) {
-    url = '/$url';
-  }
-
-  final RequestLike r = (
-    url: url,
-    basePath: request.handlerPath,
-    headers: Headers.from(request.headersAll),
-  );
+  final renderRequest = RequestLike.fromShelf(request);
 
   if (!Jaspr.useIsolates) {
-    final binding = ServerAppBinding(r, loadFile: loadFile);
-    setup(binding);
-    final body = await binding.render(standalone: standalone);
-    return (statusCode: binding.responseStatusCode, body: body, headers: binding.responseHeaders);
+    return _renderResponse(ServerAppBinding(renderRequest, loadFile: loadFile), setup, standalone);
   }
 
   final resultCompleter = Completer<ResponseLike>.sync();
@@ -57,7 +116,7 @@ Future<ResponseLike> render(SetupFunction setup, Request request, FileLoader loa
   });
 
   try {
-    final message = _RenderMessage(setup, r, standalone, port.sendPort);
+    final message = _RenderMessage(setup, renderRequest, standalone, port.sendPort);
     await Isolate.spawn(_render, message, onError: errorPort.sendPort);
 
     return await resultCompleter.future;
@@ -80,11 +139,14 @@ void _render(_RenderMessage message) async {
       return receivePort!.first.then((value) => value as String?);
     },
   );
-  message.setup(binding);
+  message.sendPort.send(await _renderResponse(binding, message.setup, message.standalone));
+}
 
-  final body = await binding.render(standalone: message.standalone);
-  final ResponseLike response = (statusCode: binding.responseStatusCode, body: body, headers: binding.responseHeaders);
-  message.sendPort.send(response);
+/// Provides [binding] to [setup], renders it, and collects the response.
+Future<ResponseLike> _renderResponse(ServerAppBinding binding, SetupFunction setup, bool standalone) async {
+  setup(binding);
+  final body = await binding.render(standalone: standalone);
+  return ResponseLike(statusCode: binding.responseStatusCode, body: body, headers: binding.responseHeaders);
 }
 
 class _RenderMessage {

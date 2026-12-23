@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 
 import '../../jaspr.dart';
+import 'adapters/client_script_adapter.dart';
 import 'adapters/document_structure_helper.dart';
 import 'adapters/global_styles_adapter.dart';
 import 'async_build_owner.dart';
@@ -37,7 +38,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   /// Unmodifiable view of the cookies sent with the [request].
   late final Map<String, String> cookies = () {
-    if (request.headers[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
+    if (request.headersAll[HttpHeaders.cookieHeader]?.expand((h) => h.split(';')) case final cookies?) {
       return UnmodifiableMapView({
         for (final cookie in cookies.map((cookie) => Cookie.fromSetCookieValue(cookie.trim())))
           cookie.name: cookie.value,
@@ -57,10 +58,24 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
 
   @override
   void attachRootComponent(Component app) async {
+    // Client entrypoints can also run code without any @client components.
+    // Standalone fragments are the exception, see [ClientScriptAdapter].
+    if (options.clientId case final clientId?) {
+      addRenderAdapter(ClientScriptAdapter(clientId));
+    }
     super.attachRootComponent(ClientComponentRegistry(child: app));
   }
 
+  /// Whether the current render is of a standalone fragment, without a document structure.
+  ///
+  /// Read this in [RenderAdapter.prepare] or [RenderAdapter.apply].
+  /// Components can build before [render] sets this value.
+  @internal
+  bool get isStandalone => _isStandalone;
+  bool _isStandalone = false;
+
   Future<Uint8List> render({bool standalone = false}) async {
+    _isStandalone = standalone;
     final rootElement = this.rootElement;
     if (rootElement == null) return _emptyResponse;
 
@@ -93,7 +108,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     if (kDebugMode && document != null) {
       const reloadHeader = 'X-Jaspr-Reload';
       _varyOn(reloadHeader);
-      if (request.headers.singleValues[reloadHeader] == 'true') {
+      if (request.headersAll[reloadHeader] case ['true']) {
         return utf8.encode(document.body.renderToHtml());
       }
     }
@@ -157,6 +172,10 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
     if (_adapters.contains(adapter)) return;
     _adapters.add(adapter..binding = this);
   }
+
+  /// Whether a render adapter of type [T] was added to this binding.
+  @internal
+  bool hasRenderAdapter<T extends RenderAdapter>() => _adapters.any((adapter) => adapter is T);
 
   ServerOptions get options => _options!;
   ServerOptions? _options;

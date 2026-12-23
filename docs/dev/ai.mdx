@@ -26,22 +26,18 @@ Jaspr ships with a set of **[Agent Skills](https://agentskills.io/)** — struct
 | **jaspr-styling** | Using type-safe CSS-in-Dart for styling components, themes, and CSS properties. |
 | **jaspr-js-interop** | Integrating with JavaScript libraries and browser-native APIs. |
 | **jaspr-convert-html** | Converting existing HTML into Jaspr code using the CLI. |
+| **jaspr-content** | Building sites with Markdown, page layouts, templates and data loaders. |
+| **jaspr-best-practices** | Reviewing component architecture, hydration and performance. |
+| **jaspr-web-design-guidelines** | Building and reviewing accessible web interfaces. |
 
 ### Installing Skills
 
-Use the `jaspr install-skills` command to copy the skills into your project's agent directory:
+When running `jaspr create`, accept the prompt to install skills or pass `--skills`. Use `--no-skills` to skip installation.
+
+To install or update skills in an existing project, run Dart's [skills package](https://pub.dev/packages/skills) from the project root.
 
 ```bash
-jaspr install-skills
+dart run skills@ get -p jaspr -a
 ```
 
-Skills are versioned and will only be updated when a new version of Jaspr includes changes.
-
-The command will auto-detect your agent by looking for an existing skills directory (e.g. `.agents/skills/`, `.cursor/skills/`).
-You can also specify an agent explicitly:
-
-```bash
-jaspr install-skills --agent cursor
-```
-
-Supported agents include `cursor`, `antigravity`, `claude-code`, `copilot`, `windsurf`, `cline`, `codex`, `opencode`, `continue`, and `command-code`, as well as `general` which will use the standard `.agents/skills` directory.
+Use `dart run skills@ list` to check the installed skills.

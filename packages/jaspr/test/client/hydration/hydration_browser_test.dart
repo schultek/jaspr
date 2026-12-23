@@ -5,7 +5,6 @@ import 'dart:js_interop';
 
 import 'package:jaspr/client.dart';
 import 'package:jaspr/dom.dart';
-import 'package:jaspr/src/client/dom_render_object.dart' show RootDomRenderObject;
 import 'package:jaspr/src/dom/validator.dart';
 import 'package:jaspr_test/client_test.dart';
 import 'package:universal_web/web.dart';
@@ -69,7 +68,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((_) => p([Component.text('C')])),
           },
         ),
@@ -100,7 +99,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app_apply': ClientLoader((_) => p([Component.text('Hydrated')])),
           },
         ),
@@ -139,7 +138,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) => p([Component.text('Hello ${params.get<String>('name')}')])),
           },
         ),
@@ -180,7 +179,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               return p(classes: 'hydrated', [
                 params.mount(params.get<String>('child')),
@@ -233,7 +232,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               final model = ModelWithComponentMount.fromRaw(
                 params.get<Map<String, dynamic>>('model'),
@@ -289,7 +288,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               final model = ModelWithNamedMount.fromRaw(
                 params.get<Map<String, dynamic>>('model'),
@@ -345,7 +344,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               return div(classes: 'hydrated', [params.mount(params.get<String>('child'))]);
             }),
@@ -396,7 +395,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               return div(classes: 'hydrated', [params.mount(params.get<String>('child'))]);
             }),
@@ -416,6 +415,79 @@ void main() {
       expect(strongElement.parentNode, equals(outerDivElement));
       expect(strongElement.className, 'hydrated');
       expect(strongElement.textContent, equals('Hello Nested Client'));
+    });
+
+    testClient('hydrates a nested client in a new parent and inserts a sibling after attachment', (tester) async {
+      final marker = DomValidator.clientMarkerPrefix;
+      window.document.body!.innerHTML =
+          '<!--${marker}outer data<{"child":"s${marker}1"}>-->'
+                  '<div><!--s${marker}1-->'
+                  '<!--${marker}inner--><button>Add</button><!--/${marker}inner-->'
+                  '<!--/s${marker}1--></div>'
+                  '<!--/${marker}outer-->'
+              .toJS;
+      final addButton = window.document.querySelector('button')! as HTMLButtonElement;
+      final start = addButton.previousSibling!;
+      final end = addButton.nextSibling!;
+      var showSibling = false;
+
+      Jaspr.initializeApp(
+        options: ClientOptions(
+          clients: () => {
+            'outer': ClientLoader((params) => section([params.mount(params.get<String>('child'))])),
+            'inner': ClientLoader(
+              (_) => StatefulBuilder(
+                builder: (context, setState) => .fragment([
+                  button(onClick: () => setState(() => showSibling = true), [.text('Add')]),
+                  if (showSibling) span([.text('Added')]),
+                ]),
+              ),
+            ),
+          },
+        ),
+      );
+
+      tester.pumpComponent(const ClientApp());
+      await pumpEventQueue();
+
+      final newParent = window.document.querySelector('section')!;
+      expect(addButton.parentNode, newParent);
+      expect(start.nextSibling, addButton);
+      expect(addButton.nextSibling, end);
+
+      addButton.click();
+      await pumpEventQueue();
+
+      final added = newParent.querySelector('span')!;
+      expect(addButton.nextSibling, added);
+      expect(added.nextSibling, end);
+    });
+
+    testClient('creates a nested client\'s elements in the namespace of its new parent', (tester) async {
+      final marker = DomValidator.clientMarkerPrefix;
+      window.document.body!.innerHTML =
+          '<!--${marker}outer data<{"child":"s${marker}1"}>-->'
+                  '<div><!--s${marker}1-->'
+                  '<!--${marker}inner--><!--/${marker}inner-->'
+                  '<!--/s${marker}1--></div>'
+                  '<!--/${marker}outer-->'
+              .toJS;
+
+      Jaspr.initializeApp(
+        options: ClientOptions(
+          clients: () => {
+            'outer': ClientLoader((params) => svg([params.mount(params.get<String>('child'))])),
+            'inner': ClientLoader((_) => const circle([])),
+          },
+        ),
+      );
+
+      tester.pumpComponent(const ClientApp());
+      await pumpEventQueue();
+
+      final circleElement = window.document.querySelector('circle')!;
+      expect(circleElement.parentNode, window.document.querySelector('svg'));
+      expect(circleElement.namespaceURI, 'http://www.w3.org/2000/svg');
     });
 
     testClient(
@@ -440,7 +512,7 @@ void main() {
 
         Jaspr.initializeApp(
           options: ClientOptions(
-            clients: {
+            clients: () => {
               'outer': ClientLoader((params) {
                 return Component.apply(
                   classes: 'highlighted',
@@ -484,7 +556,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               return ReloadTestComponent(name: params.get<String>('name'));
             }),
@@ -509,12 +581,7 @@ void main() {
                   '</div>'
               .toJS;
 
-      final rootElement = tester.binding.rootElement!;
-      final rootRenderObject = rootElement.renderObject as RootDomRenderObject;
-      rootRenderObject.setRootNode(newBody);
-      rootElement.owner.performReload(rootElement);
-
-      window.document.body!.replaceWith(newBody);
+      await tester.binding.reloadBody(newBody);
       await pumpEventQueue();
 
       final pElementReloaded = window.document.querySelector('body p')!;
@@ -539,7 +606,7 @@ void main() {
 
         Jaspr.initializeApp(
           options: ClientOptions(
-            clients: {
+            clients: () => {
               'app': ClientLoader((params) {
                 final child = params.get<String>('child');
                 return div([
@@ -582,7 +649,7 @@ void main() {
 
       Jaspr.initializeApp(
         options: ClientOptions(
-          clients: {
+          clients: () => {
             'app': ClientLoader((params) {
               final child = params.get<String>('child');
               return div([
