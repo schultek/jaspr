@@ -113,6 +113,10 @@
           "when": "jaspr:isRunning"
         },
         {
+          "command": "_jaspr.hotReload.withSave",
+          "when": "false"
+        },
+        {
           "command": "jaspr.hotRestart",
           "when": "jaspr:isRunning"
         },

@@ -20,7 +20,7 @@ To run and debug a Jaspr applications, launch it using F5 or the Debug menu. The
 
 ---
 
-When developing a Jaspr project in `static` or `server` mode, this will open **two** separate debugging sessions, one for the server and one for the client. Switch between the two using the debugging sidebar or process dropdown.
+When developing a Jaspr project in `static` or `server` mode, this starts a parent **Jaspr** debug session with a **Server** Dart debug session attached by default. You can optionally attach the **Client** Dart debugger on demand via **Jaspr: Attach Client Debugger** (or automatically by enabling `jaspr.debugClient`). Note that client-side hot reload is disabled while the Client debugger is attached; use Hot Restart to update client code.
 
 | Sidebar | Dropdown. |
 |---|---|
@@ -42,6 +42,7 @@ Through the command palette, you can access the following Jaspr commands:
 - **Jaspr: Serve**: Start the Jaspr dev server.
 - **Jaspr: Hot Reload**: Hot reload the running Jaspr app.
 - **Jaspr: Hot Restart**: Hot restart the running Jaspr app.
+- **Jaspr: Attach Client Debugger**: Attach the Dart debugger to the running client app.
 - **Jaspr: Stop**: Stop the running Jaspr dev server and debug sessions.
 - **Jaspr: Clean**: Clean the Jaspr project folder.
 - **Jaspr: Doctor**: Run the Jaspr doctor command.

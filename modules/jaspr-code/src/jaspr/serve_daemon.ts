@@ -63,6 +63,8 @@ export class JasprServeDaemon implements vscode.Disposable {
           return daemon;
         }
       }
+      // If a non-Jaspr debug session is focused, avoid hijacking its hotkeys.
+      return undefined;
     }
     if (this.activeDaemon && this.activeDaemon.status === "running") {
       return this.activeDaemon;
@@ -109,6 +111,8 @@ export class JasprServeDaemon implements vscode.Disposable {
   private availableClientDebugPorts: Map<string, string> = new Map();
   // Maps in-flight JSON-RPC request IDs to method names to surface errors.
   private pendingRequests: Map<string, string> = new Map();
+  // Tracks in-flight `startDebugging` calls so rapid triggers don't spawn duplicates.
+  private pendingDebugUris: Set<string> = new Set();
 
   public setParentSession(session: vscode.DebugSession): void {
     this.parentSession = session;
@@ -121,6 +125,7 @@ export class JasprServeDaemon implements vscode.Disposable {
   ): Promise<void> {
     const isInstalled = await checkJasprInstalled();
     if (!isInstalled) {
+      void this.dispose();
       return;
     }
 
@@ -255,7 +260,7 @@ export class JasprServeDaemon implements vscode.Disposable {
     this.process = startJaspr(args, folder ?? "");
     if (!this.process) {
       this.emitter.fire("Failed to start Jaspr process.\r\n");
-      void this.stop();
+      void this.dispose();
       return;
     }
     this.process.stdout.setEncoding("utf8");
@@ -291,26 +296,23 @@ export class JasprServeDaemon implements vscode.Disposable {
     });
   }
 
+  private getAttachedClientAppIds(): Set<string> {
+    const ids = new Set<string>();
+    for (const session of this.sessions) {
+      if (typeof session.configuration._appId === "string") {
+        ids.add(session.configuration._appId);
+      }
+    }
+    return ids;
+  }
+
   public reload(): void {
     const now = Date.now();
     if (now - this.lastReloadTime < 250) {
       return;
     }
     this.lastReloadTime = now;
-    // Skip client VM hot reload when a Client Dart debugger is attached so
-    // DWDS does not pause Chrome; Server, CSS, and HTML still reload.
-    const attachedClientAppIds = new Set<string>();
-    for (const session of this.sessions) {
-      if (typeof session.configuration._appId === "string") {
-        attachedClientAppIds.add(session.configuration._appId);
-      }
-    }
-    void this.triggerReloadOrRestart(
-      false,
-      attachedClientAppIds.size > 0
-        ? { skipClientAppIds: attachedClientAppIds }
-        : undefined
-    );
+    void this.triggerReloadOrRestart(false);
   }
 
   public attachClientDebugger(): void {
@@ -320,8 +322,16 @@ export class JasprServeDaemon implements vscode.Disposable {
       );
       return;
     }
+    let attached = false;
     for (const [appId, wsUri] of this.availableClientDebugPorts) {
-      this.attachDebugger("Client", wsUri, appId || undefined);
+      if (this.attachDebugger("Client", wsUri, appId || undefined)) {
+        attached = true;
+      }
+    }
+    if (!attached) {
+      void vscode.window.showInformationMessage(
+        "Jaspr client debugger is already attached."
+      );
     }
   }
 
@@ -435,11 +445,19 @@ export class JasprServeDaemon implements vscode.Disposable {
       return;
     }
     if (this.supportsWorkflowReload()) {
+      // Always skip client VM hot reload for any attached Client debugger so
+      // DWDS does not pause Chrome (even when triggered from the Server session).
+      const skipClientAppIds = new Set<string>(options?.skipClientAppIds);
+      if (!fullRestart) {
+        for (const id of this.getAttachedClientAppIds()) {
+          skipClientAppIds.add(id);
+        }
+      }
       this.sendRequest("client.restart", {
         fullRestart,
         ...(options?.skipServer ? { skipServer: true } : {}),
-        ...(options?.skipClientAppIds?.size
-          ? { skipClientAppIds: [...options.skipClientAppIds] }
+        ...(skipClientAppIds.size > 0
+          ? { skipClientAppIds: [...skipClientAppIds] }
           : {}),
       });
       return;
@@ -476,6 +494,10 @@ export class JasprServeDaemon implements vscode.Disposable {
   }
 
   async stop(): Promise<void> {
+    if (this.status === "stopped" || this.status === "disposed") {
+      return;
+    }
+    this.status = "stopped";
     if (JasprServeDaemon.activeDaemon === this) {
       JasprServeDaemon.activeDaemon = undefined;
     }
@@ -492,12 +514,14 @@ export class JasprServeDaemon implements vscode.Disposable {
     this.clientAppIds.clear();
     this.availableClientDebugPorts.clear();
     this.pendingRequests.clear();
-    this.process?.stdin.write('[{"method":"daemon.shutdown", "id": "0"}]\n');
+    this.pendingDebugUris.clear();
+    if (this.process?.stdin.writable) {
+      this.process.stdin.write('[{"method":"daemon.shutdown", "id": "0"}]\n');
+    }
     const sess = this.sessions;
     this.sessions = [];
     const parent = this.parentSession;
     this.parentSession = undefined;
-    this.status = "stopped";
     for (const session of sess) {
       void vscode.debug.stopDebugging(session);
     }
@@ -506,13 +530,28 @@ export class JasprServeDaemon implements vscode.Disposable {
     }
   }
 
+  private isDisposing: boolean = false;
+
   async dispose() {
-    this.stop();
+    if (this.status === "disposed" || this.isDisposing) {
+      return;
+    }
+    this.isDisposing = true;
+    const proc = this.process;
+    await this.stop();
+    this.process = undefined;
+    if (proc && proc.exitCode === null && !proc.killed) {
+      // Give `daemon.shutdown` a brief window to exit cleanly before SIGTERM.
+      const killTimer = setTimeout(() => {
+        if (proc.exitCode === null && !proc.killed) {
+          proc.kill();
+        }
+      }, 1000);
+      proc.once("exit", () => clearTimeout(killTimer));
+    }
 
     this.statusBarItem?.dispose();
     this.statusBarItem = undefined;
-    this.process?.kill();
-    this.process = undefined;
     this.terminal?.dispose();
     this.terminal = undefined;
     this.emitter.dispose();
@@ -637,12 +676,14 @@ export class JasprServeDaemon implements vscode.Disposable {
     //this.emitter.fire(JSON.stringify(event) + "\r\n");
   }
 
-  attachDebugger(name: string, vmServiceUri: string, appId?: string) {
+  attachDebugger(name: string, vmServiceUri: string, appId?: string): boolean {
     if (
+      this.pendingDebugUris.has(vmServiceUri) ||
       this.sessions.find((s) => s.configuration.vmServiceUri === vmServiceUri)
     ) {
-      return;
+      return false;
     }
+    this.pendingDebugUris.add(vmServiceUri);
 
     const debugConfig: vscode.DebugConfiguration = {
       name: name + " | " + this.runName,
@@ -661,10 +702,15 @@ export class JasprServeDaemon implements vscode.Disposable {
       void vscode.window.showWarningMessage(msg);
     }
 
-    vscode.debug.startDebugging(
-      this.folder,
-      debugConfig,
-      this.parentSession ? { parentSession: this.parentSession } : undefined
-    );
+    void Promise.resolve(
+      vscode.debug.startDebugging(
+        this.folder,
+        debugConfig,
+        this.parentSession ? { parentSession: this.parentSession } : undefined
+      )
+    ).finally(() => {
+      this.pendingDebugUris.delete(vmServiceUri);
+    });
+    return true;
   }
 }

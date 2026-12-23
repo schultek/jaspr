@@ -38,10 +38,11 @@ export class JasprDebugAdapterDescriptorFactory
 {
   constructor(private context: vscode.ExtensionContext) {}
 
-  private _disposables: vscode.Disposable[] = [];
+  private _disposables = new Set<vscode.Disposable>();
 
   dispose() {
     this._disposables.forEach((d) => d.dispose());
+    this._disposables.clear();
   }
 
   createDebugAdapterDescriptor(
@@ -49,9 +50,11 @@ export class JasprDebugAdapterDescriptorFactory
   ): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
     const daemon = new JasprServeDaemon();
     daemon.setParentSession(session);
-    this._disposables.push(daemon);
+    this._disposables.add(daemon);
     return new vscode.DebugAdapterInlineImplementation(
-      new JasprDebugAdapter(this.context, session, daemon)
+      new JasprDebugAdapter(this.context, session, daemon, () => {
+        this._disposables.delete(daemon);
+      })
     );
   }
 }
@@ -65,7 +68,8 @@ class JasprDebugAdapter implements vscode.DebugAdapter {
   constructor(
     private context: vscode.ExtensionContext,
     private session: vscode.DebugSession,
-    private daemon: JasprServeDaemon
+    private daemon: JasprServeDaemon,
+    private onDispose: () => void
   ) {}
 
   handleMessage(message: any): void {
@@ -100,6 +104,7 @@ class JasprDebugAdapter implements vscode.DebugAdapter {
         this._sendResponse(message);
       } else {
         this._disposed = true;
+        this.onDispose();
         void this.daemon.dispose();
         this._sendResponse(message);
         this._sendEvent("terminated");
@@ -112,6 +117,7 @@ class JasprDebugAdapter implements vscode.DebugAdapter {
   dispose(): void {
     if (!this._disposed) {
       this._disposed = true;
+      this.onDispose();
       void this.daemon.dispose();
     }
     this._onDidSendMessage.dispose();

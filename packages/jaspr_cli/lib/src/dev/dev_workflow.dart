@@ -165,9 +165,11 @@ class DevWorkflow {
     await server?.reload(skipSourceReload: skipServer);
 
     var allReloaded = true;
+    var anySkipped = false;
     final noErrors = await clients.forEachConnection('Hot reload', (clientConnection) async {
       final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
       if (isSkipped) {
+        anySkipped = true;
         logger.write(
           'Client hot reload skipped for ${clientConnection.appConnection.request.appId} because a client debugger is attached. Use Hot Restart to update client code.',
           tag: Tag.client,
@@ -180,7 +182,7 @@ class DevWorkflow {
         allReloaded = false;
       }
     });
-    if (allReloaded && noErrors) {
+    if (allReloaded && noErrors && !anySkipped) {
       _reloadedSources.removeDelivered(deliveredSources);
     }
 
