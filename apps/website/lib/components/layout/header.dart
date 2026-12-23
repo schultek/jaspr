@@ -70,75 +70,75 @@ class HeaderState extends State<Header> {
   Component build(BuildContext context) {
     final navContent = nav(key: navKey, [
       // 1. Home (dropdown)
-        _navDropdown('Framework', [
-          a(href: '/#hero', [.text("Overview")]),
-          a(href: '/#meet', [.text("Meet Jaspr")]),
-          a(href: '/#devex', [.text("Developer Experience")]),
-          a(href: '/#features', [.text("Features")]),
-          a(href: '/#community', [.text("Community & Sponsoring")]),
-        ]),
+      _navDropdown('Framework', [
+        a(href: '/#hero', [.text("Overview")]),
+        a(href: '/#meet', [.text("Meet Jaspr")]),
+        a(href: '/#devex', [.text("Developer Experience")]),
+        a(href: '/#features', [.text("Features")]),
+        a(href: '/#community', [.text("Community & Sponsoring")]),
+      ]),
 
-        // 2. Ecosystem (dropdown)
-        _navDropdown('Ecosystem', [
-          a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
-          a(href: '/jaspr-content', [.text("Jaspr Content")]),
-          a(href: '/showcase', [.text("Showcase")]),
-          a(
-            href: 'https://pub.dev/packages?q=topic%3Ajaspr',
-            target: .blank,
-            attributes: {'rel': 'noopener noreferrer'},
-            [
-              .text("Jaspr Packages"),
-              Icon('external-link', size: 0.75.em),
-            ],
-          ),
-        ]),
+      // 2. Ecosystem (dropdown)
+      _navDropdown('Ecosystem', [
+        a(href: '/case-studies/flutter-dart', [.text("Google Case Study")]),
+        a(href: '/jaspr-content', [.text("Jaspr Content")]),
+        a(href: '/showcase', [.text("Showcase")]),
+        a(
+          href: 'https://pub.dev/packages?q=topic%3Ajaspr',
+          target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
+          [
+            .text("Jaspr Packages"),
+            Icon('external-link', size: 0.75.em),
+          ],
+        ),
+      ]),
 
-        // 3. Support (dropdown)
-        _navDropdown('Support', [
-          a(href: '/consulting', [.text("Consulting")]),
-          a(
-            href: 'https://github.com/sponsors/schultek/',
-            target: .blank,
-            attributes: {'rel': 'noopener noreferrer'},
-            [
-              .text("Sponsor"),
-              Icon('external-link', size: 0.75.em),
-            ],
-          ),
-          a(
-            href: 'https://discord.gg/XGXrGEk4c6',
-            target: .blank,
-            attributes: {'rel': 'noopener noreferrer'},
-            [
-              .text("Discord"),
-              Icon('external-link', size: 0.75.em),
-            ],
-          ),
-        ]),
+      // 3. Support (dropdown)
+      _navDropdown('Support', [
+        a(href: '/consulting', [.text("Consulting")]),
+        a(
+          href: 'https://github.com/sponsors/schultek/',
+          target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
+          [
+            .text("Sponsor"),
+            Icon('external-link', size: 0.75.em),
+          ],
+        ),
+        a(
+          href: 'https://discord.gg/XGXrGEk4c6',
+          target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
+          [
+            .text("Discord"),
+            Icon('external-link', size: 0.75.em),
+          ],
+        ),
+      ]),
 
-        // 4. Playground & Docs
-        div(classes: 'nav-links-row', [
-          a(
-            href: "https://playground.jaspr.site",
-            target: .blank,
-            attributes: {'rel': 'noopener noreferrer'},
-            classes: 'nav-link',
-            [
-              .text("Playground"),
-              Icon('external-link', size: 0.75.em),
-            ],
-          ),
-          a(
-            href: "https://docs.jaspr.site",
-            target: .blank,
-            attributes: {'rel': 'noopener noreferrer'},
-            classes: 'nav-link',
-            [
-              .text("Docs"),
-              Icon('external-link', size: 0.75.em),
-            ],
-          ),
+      // 4. Playground & Docs
+      div(classes: 'nav-links-row', [
+        a(
+          href: "https://playground.jaspr.site",
+          target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
+          classes: 'nav-link',
+          [
+            .text("Playground"),
+            Icon('external-link', size: 0.75.em),
+          ],
+        ),
+        a(
+          href: "https://docs.jaspr.site",
+          target: .blank,
+          attributes: {'rel': 'noopener noreferrer'},
+          classes: 'nav-link',
+          [
+            .text("Docs"),
+            Icon('external-link', size: 0.75.em),
+          ],
+        ),
       ]),
     ]);
     final actionsContent = div(key: actionsKey, classes: 'header-actions', [

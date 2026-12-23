@@ -82,7 +82,8 @@ class JasprContent extends StatelessComponent {
           _featureCard(
             icon: 'layers',
             title: 'Typed Layouts & Themes',
-            description: 'Write headers, sidebars, and page layouts in type-safe Dart instead of brittle template languages.',
+            description:
+                'Write headers, sidebars, and page layouts in type-safe Dart instead of brittle template languages.',
           ),
           _featureCard(
             icon: 'trophy',

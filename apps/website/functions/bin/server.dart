@@ -115,9 +115,13 @@ Future<Response> _handleContact(Request request) async {
 
   final safeName = rawName.replaceAll(_controlChars, ' ').trim();
   final email = rawEmail.replaceAll(_controlChars, '').trim();
-  final message = rawMessage.replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]'), '').trim();
+  final message = rawMessage
+      .replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]'), '')
+      .trim();
   final source = (rawSource as String?)?.trim();
-  final subjectPrefix = source == 'contact' ? 'Website Contact Inquiry' : 'Consulting Inquiry';
+  final subjectPrefix = source == 'contact'
+      ? 'Website Contact Inquiry'
+      : 'Consulting Inquiry';
 
   if (safeName.isEmpty || safeName.length > 120) {
     return _badRequest('Please provide a valid name.');

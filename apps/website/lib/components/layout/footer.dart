@@ -164,7 +164,11 @@ class Footer extends StatelessComponent {
             alignSelf: .stretch,
           ),
         ]),
-        css('.footer-heading').combine(heading5).styles(margin: .only(top: .zero, bottom: 1.rem)),
+        css('.footer-heading')
+            .combine(heading5)
+            .styles(
+              margin: .only(top: .zero, bottom: 1.rem),
+            ),
         css('ul').styles(
           padding: .zero,
           listStyle: .none,
