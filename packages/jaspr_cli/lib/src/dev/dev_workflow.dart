@@ -152,17 +152,16 @@ class DevWorkflow {
   /// Hot reloads all connected clients, then reloads any changed stylesheets.
   ///
   /// Set [skipServer] to skip only the server VM source reload (while still
-  /// running `ext.jaspr.reload`), or [skipClientAppIds] to skip only
-  /// `performHotReload()` for those client VMs (while still running
-  /// `reassemble()` and HTML reload), e.g. when an attached debugger already
-  /// reloaded their sources.
+  /// running `ext.jaspr.reload`), or [skipClientAppIds] to skip client-side
+  /// hot reload/reassembly for those clients (while still reloading HTML in
+  /// non-client modes), e.g. when a client debugger is attached.
   ///
-  /// Returns `true` if all clients reloaded without errors.
+  /// Returns `true` if server and all clients reloaded without errors.
   Future<bool> reloadClients({bool skipServer = false, Set<String>? skipClientAppIds}) async {
     final deliveredSources = _reloadedSources.snapshot();
     flutter?.reload();
     final cssFuture = css.reload();
-    await server?.reload(skipSourceReload: skipServer);
+    final serverOk = await server?.reload(skipSourceReload: skipServer) ?? true;
 
     var allReloaded = true;
     var anySkipped = false;
@@ -187,7 +186,7 @@ class DevWorkflow {
     }
 
     await _reloadStylesheets(cssFuture);
-    return allReloaded && noErrors;
+    return serverOk && allReloaded && noErrors;
   }
 
   /// Hot restarts all connected clients, then reloads any changed stylesheets.

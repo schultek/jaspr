@@ -411,11 +411,27 @@ export class JasprServeDaemon implements vscode.Disposable {
     }
   }
 
-  private async reloadAttachedSessions(): Promise<void> {
+  private async reloadAttachedSessions(options?: {
+    skipServer?: boolean;
+    skipClientAppIds?: Set<string>;
+  }): Promise<void> {
+    const sessionsToReload = this.sessions.filter((session) => {
+      if (options?.skipServer && session.configuration._isServer) {
+        return false;
+      }
+      const appId = session.configuration._appId;
+      if (typeof appId === "string" && options?.skipClientAppIds?.has(appId)) {
+        return false;
+      }
+      return true;
+    });
+    if (sessionsToReload.length === 0) {
+      return;
+    }
     this.suppressTrackerCount++;
     try {
       await Promise.allSettled(
-        this.sessions.map((session) => session.customRequest("hotReload"))
+        sessionsToReload.map((session) => session.customRequest("hotReload"))
       );
     } finally {
       this.suppressTrackerCount--;
@@ -469,14 +485,10 @@ export class JasprServeDaemon implements vscode.Disposable {
       return;
     }
     // On protocol < 0.5.0, `client.restart` with `fullRestart: false` only
-    // calls `reassemble()`. Reload VM sources via the attached Dart sessions
-    // first when the reload wasn't already initiated by Dart-Code.
-    if (
-      !fullRestart &&
-      !options?.skipServer &&
-      !options?.skipClientAppIds?.size
-    ) {
-      await this.reloadAttachedSessions();
+    // calls `reassemble()`. Reload VM sources via any non-skipped attached
+    // Dart sessions first before sending the legacy reassemble requests.
+    if (!fullRestart) {
+      await this.reloadAttachedSessions(options);
     }
     for (const appId of this.clientAppIds) {
       this.sendRequest("client.restart", { appId, fullRestart });

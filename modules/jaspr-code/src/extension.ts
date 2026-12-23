@@ -82,19 +82,16 @@ export async function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("_jaspr.hotReload.withSave", async () => {
-      try {
-        const hasDirtyFiles = !!vscode.workspace.textDocuments.find(
-          (td) => td.isDirty
-        );
-        if (hasDirtyFiles) {
-          await Promise.race([
-            vscode.workspace.saveAll(false),
-            new Promise((resolve) => setTimeout(resolve, 100)),
-          ]);
+      const hasDirtyFiles = vscode.workspace.textDocuments.some(
+        (td) => td.isDirty
+      );
+      if (hasDirtyFiles) {
+        const saved = await vscode.workspace.saveAll(false);
+        if (!saved) {
+          return;
         }
-      } finally {
-        await vscode.commands.executeCommand("jaspr.hotReload");
       }
+      await vscode.commands.executeCommand("jaspr.hotReload");
     })
   );
 

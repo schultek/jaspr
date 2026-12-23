@@ -267,7 +267,7 @@ class ServerRunner {
     return runner;
   }
 
-  Future<void> reload({bool skipSourceReload = false}) async {
+  Future<bool> reload({bool skipSourceReload = false}) async {
     if (_vmService case final vmService?) {
       try {
         final vmObj = await vmService.getVM();
@@ -276,15 +276,18 @@ class ServerRunner {
           final report = await vmService.reloadSources(mainIsolate.id!);
           if (!(report.success ?? false)) {
             logger.write('Failed to reload server.', tag: Tag.server, level: Level.warning);
-            return;
+            return false;
           }
         }
         await vmService.callServiceExtension('ext.jaspr.reload', isolateId: mainIsolate.id!);
         logger.write('Server reloaded.', tag: Tag.server);
+        return true;
       } catch (e) {
         logger.write('Failed to reload server: $e', tag: Tag.server, level: Level.warning);
+        return false;
       }
     }
+    return true;
   }
 
   bool _stopped = false;

@@ -653,7 +653,7 @@ void main() {
     test('$action waits for the server to reload before updating browsers', () async {
       await _withWorkflow(null, mode: JasprMode.server, (fixture) async {
         final browser = await fixture.connectBrowser('browser');
-        final serverReload = Completer<void>();
+        final serverReload = Completer<bool>();
         final server = _Server();
         when(() => server.reload()).thenAnswer((_) => serverReload.future);
         when(() => server.stop()).thenAnswer((_) async {});
@@ -664,7 +664,7 @@ void main() {
         verify(() => server.reload()).called(1);
         expect(browser.calls, isEmpty, reason: 'Browsers should wait for the server to finish reloading.');
 
-        serverReload.complete();
+        serverReload.complete(true);
         await pendingUpdate;
         expect(browser.calls, expectedCalls);
       });
