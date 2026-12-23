@@ -67,8 +67,28 @@
         "category": "Jaspr"
       },
       {
+        "command": "_jaspr.hotReload.withSave",
+        "title": "Save and Hot Reload",
+        "category": "Jaspr",
+        "icon": {
+          "dark": "media/icons/hot-reload.svg",
+          "light": "media/icons/hot-reload.svg"
+        }
+      },
+      {
         "command": "jaspr.hotRestart",
         "title": "Hot Restart",
+        "category": "Jaspr"
+      },
+      {
+        "command": "jaspr.stop",
+        "title": "Stop",
+        "category": "Jaspr",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "jaspr.attachClientDebugger",
+        "title": "Attach Client Debugger",
         "category": "Jaspr"
       }
     ],
@@ -95,6 +115,21 @@
         {
           "command": "jaspr.hotRestart",
           "when": "jaspr:isRunning"
+        },
+        {
+          "command": "jaspr.stop",
+          "when": "jaspr:isRunning"
+        },
+        {
+          "command": "jaspr.attachClientDebugger",
+          "when": "jaspr:isRunning"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "_jaspr.hotReload.withSave",
+          "when": "inDebugMode && debugType == jaspr && jaspr:isRunning",
+          "group": "navigation@59"
         }
       ]
     },
@@ -162,6 +197,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show the 'What is this?' hint next to the identified component scopes in the editor."
+        },
+        "jaspr.debugClient": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically attach the Dart debugger to the Jaspr client in Chrome. When attached, client hot reload is skipped to avoid Chrome pausing (HTML/CSS and server still reload)."
         }
       }
     }

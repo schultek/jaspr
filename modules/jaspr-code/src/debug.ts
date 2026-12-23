@@ -20,12 +20,121 @@ export class JasprDebugConfigurationProvider
     debugConfiguration: vscode.DebugConfiguration,
     token?: vscode.CancellationToken
   ): Promise<vscode.DebugConfiguration | undefined> {
-    const process = new JasprServeDaemon();
-    this._disposables.push(process);
+    if (
+      !debugConfiguration.type &&
+      !debugConfiguration.request &&
+      !debugConfiguration.name
+    ) {
+      debugConfiguration.type = "jaspr";
+      debugConfiguration.name = "Jaspr";
+      debugConfiguration.request = "launch";
+    }
+    return debugConfiguration;
+  }
+}
 
-    process.start(this.context, folder, debugConfiguration);
+export class JasprDebugAdapterDescriptorFactory
+  implements vscode.DebugAdapterDescriptorFactory, vscode.Disposable
+{
+  constructor(private context: vscode.ExtensionContext) {}
 
-    return undefined;
+  private _disposables: vscode.Disposable[] = [];
+
+  dispose() {
+    this._disposables.forEach((d) => d.dispose());
+  }
+
+  createDebugAdapterDescriptor(
+    session: vscode.DebugSession
+  ): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
+    const daemon = new JasprServeDaemon();
+    daemon.setParentSession(session);
+    this._disposables.push(daemon);
+    return new vscode.DebugAdapterInlineImplementation(
+      new JasprDebugAdapter(this.context, session, daemon)
+    );
+  }
+}
+
+class JasprDebugAdapter implements vscode.DebugAdapter {
+  private _onDidSendMessage = new vscode.EventEmitter<vscode.DebugProtocolMessage>();
+  readonly onDidSendMessage = this._onDidSendMessage.event;
+  private _seq = 1;
+  private _disposed = false;
+
+  constructor(
+    private context: vscode.ExtensionContext,
+    private session: vscode.DebugSession,
+    private daemon: JasprServeDaemon
+  ) {}
+
+  handleMessage(message: any): void {
+    if (message?.type !== "request") {
+      return;
+    }
+
+    const command: string = message.command;
+    if (command === "initialize") {
+      this._sendResponse(message, {
+        supportsRestartRequest: true,
+        supportsTerminateRequest: true,
+      });
+      this._sendEvent("initialized");
+    } else if (command === "launch") {
+      void this.daemon.start(
+        this.context,
+        this.session.workspaceFolder,
+        this.session.configuration
+      );
+      this._sendResponse(message);
+    } else if (command === "setBreakpoints") {
+      this._sendResponse(message, { breakpoints: [] });
+    } else if (command === "threads") {
+      this._sendResponse(message, { threads: [] });
+    } else if (command === "restart") {
+      this.daemon.restart();
+      this._sendResponse(message);
+    } else if (command === "disconnect" || command === "terminate") {
+      if (message.arguments?.restart) {
+        this.daemon.restart();
+        this._sendResponse(message);
+      } else {
+        this._disposed = true;
+        void this.daemon.dispose();
+        this._sendResponse(message);
+        this._sendEvent("terminated");
+      }
+    } else {
+      this._sendResponse(message);
+    }
+  }
+
+  dispose(): void {
+    if (!this._disposed) {
+      this._disposed = true;
+      void this.daemon.dispose();
+    }
+    this._onDidSendMessage.dispose();
+  }
+
+  private _sendResponse(request: any, body?: any): void {
+    this._onDidSendMessage.fire({
+      seq: this._seq++,
+      type: "response",
+      request_seq: request.seq,
+      command: request.command,
+      success: true,
+      ...(body !== undefined ? { body } : {}),
+    });
+  }
+
+  private _sendEvent(event: string, body?: any): void {
+    this._onDidSendMessage.fire({
+      seq: this._seq++,
+      type: "event",
+      event,
+      ...(body !== undefined ? { body } : {}),
+    });
   }
 }
 

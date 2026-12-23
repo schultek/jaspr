@@ -168,7 +168,11 @@ class DevWorkflow {
     final noErrors = await clients.forEachConnection('Hot reload', (clientConnection) async {
       final isSkipped = skipClientAppIds?.contains(clientConnection.appConnection.request.appId) ?? false;
       if (isSkipped) {
-        await clientConnection.reassemble();
+        logger.write(
+          'Client hot reload skipped for ${clientConnection.appConnection.request.appId} because a client debugger is attached. Use Hot Restart to update client code.',
+          tag: Tag.client,
+          level: Level.warning,
+        );
         if (project.requireMode != JasprMode.client) {
           await clientConnection.reloadHtml();
         }

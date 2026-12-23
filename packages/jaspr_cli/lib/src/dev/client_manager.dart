@@ -223,7 +223,11 @@ class ClientConnection {
         sendEvent('client.log', {'appId': appId, 'log': utf8.decode(base64.decode(log.bytes!))});
       });
 
-      sendEvent('client.debugPort', {'appId': appId, 'port': debugConnection.port, 'wsUri': debugConnection.uri});
+      sendEvent('client.debugPort', {
+        'appId': appId,
+        'port': debugConnection.port,
+        'wsUri': debugConnection.ddsUri ?? debugConnection.uri,
+      });
     } catch (_) {
       // noop
     }
@@ -379,6 +383,9 @@ class ClientConnection {
   Future<vm.Response?> restart() => _skipWithoutTab(() => _callGuard.run(_restart));
 
   Future<vm.Response?> _restart() async {
+    try {
+      await vmService?.setFlag('pause_isolates_on_start', 'false');
+    } catch (_) {}
     final restartMethod = _registeredMethodsForService['hotRestart'] ?? 'hotRestart';
     final response = await vmService?.callServiceExtension(restartMethod);
     return response;
@@ -424,6 +431,10 @@ class ClientConnection {
       _logNoTab();
       return false;
     }
+
+    try {
+      await vmService.setFlag('pause_isolates_on_start', 'false');
+    } catch (_) {}
 
     vm.ReloadReport? response;
     for (var i = 0; i < 5; i++) {
