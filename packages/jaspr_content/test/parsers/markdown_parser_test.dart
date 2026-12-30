@@ -303,6 +303,47 @@ void method<T>(T t) {
           ]),
         );
       });
+
+      test('should recover from mistakes in HTML like a browser', () {
+        final nodes = parseMarkdown('''
+<!--- A note --->
+
+<div class="a"id="b" class="c">Q&A: 1 < 2 &copy 2026</div id="d">
+
+A normal paragraph.
+''');
+        expect(
+          nodes,
+          matchNodes([
+            TextNode('<!--- A note --->', raw: true),
+            ElementNode('div', {'class': 'a', 'id': 'b'}, [TextNode('Q&A: 1 < 2 © 2026')]),
+            ElementNode('p', {}, [TextNode('A normal paragraph.')]),
+          ]),
+        );
+      });
+
+      test('should keep the content of scripts and styles', () {
+        final nodes = parseMarkdown('''
+<script>
+if (a<b && c) d("<i>&amp;</i>");
+</script>
+
+<div><style>.a > .b { color: red; }</style>Q&A</div>
+''');
+        expect(
+          nodes,
+          matchNodes([
+            ElementNode('script', {}, [
+              TextNode('\n', raw: true),
+              TextNode('if (a<b && c) d("<i>&amp;</i>");\n', raw: true),
+            ]),
+            ElementNode('div', {}, [
+              ElementNode('style', {}, [TextNode('.a > .b { color: red; }', raw: true)]),
+              TextNode('Q&A'),
+            ]),
+          ]),
+        );
+      });
     });
   });
 }
