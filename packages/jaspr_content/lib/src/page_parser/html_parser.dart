@@ -24,7 +24,9 @@ class HtmlParser implements PageParser {
     final nodes = <Node>[];
     for (final node in htmlNodes) {
       if (node is html.Text) {
-        nodes.add(TextNode(node.text));
+        // Browsers don't decode entities in these elements, so their text must not be escaped.
+        final raw = const {'script', 'style'}.contains(node.parent?.localName);
+        nodes.add(TextNode(node.text, raw: raw));
       } else if (node is html.Element) {
         final children = buildNodes(node.nodes);
         nodes.add(ElementNode(node.localName ?? '', node.attributes.cast(), children));

@@ -1,6 +1,8 @@
 ## Unreleased 0.6.0-beta.3
 
 - Added support for `css.container()` in the `rules` of `ContentTypography`, which scopes its nested rules to the content like those of `css.media()`.
+- Fixed Markdown pages failing with an `Unexpected parse error` on HTML that browsers accept, such as `<div>Q&A</div>` or `<!--- comment --->`.
+- Fixed the content of `<script>` and `<style>` elements in Markdown and HTML pages being escaped.
 
 ## 0.6.0-beta.2
 

@@ -61,14 +61,8 @@ class MarkdownParser implements PageParser {
           final token = tokenizer.current;
 
           if (token.kind == html.TokenKind.parseError) {
-            final error = (token as html.ParseErrorToken).data;
-            if (error == 'expected-tag-name-but-got-question-mark') {
-              // This error happens with processing instructions like <?some-instruction ... ?>
-              // We can safely ignore it, since the next token will be a comment containing the instruction.
-              continue;
-            } else {
-              throw AssertionError('Unexpected parse error: ${token.data}');
-            }
+            // The tokenizer recovers from errors like a browser does, so the next tokens have the content.
+            continue;
           }
 
           if (token.kind == html.TokenKind.startTag) {
@@ -80,6 +74,12 @@ class MarkdownParser implements PageParser {
             if (!selfClosing) {
               stack.add(element);
               currentNodes = element.children!;
+              // The content of these elements is text and not markup, such as `if (a < b)`.
+              if (tag == 'script') {
+                tokenizer.state = tokenizer.scriptDataState;
+              } else if (tag == 'style') {
+                tokenizer.state = tokenizer.rawtextState;
+              }
             }
           } else if (token.kind == html.TokenKind.endTag) {
             if (stack.last.tag != (token as html.EndTagToken).name) {
@@ -89,7 +89,22 @@ class MarkdownParser implements PageParser {
             stack.removeLast();
             currentNodes = stack.last.children!;
           } else if (token.kind == html.TokenKind.characters || token.kind == html.TokenKind.spaceCharacters) {
-            currentNodes.add(TextNode((token as html.StringToken).data));
+            var text = (token as html.StringToken).data;
+            // Browsers don't decode entities in these elements, so their text must not be escaped.
+            final raw = const {'script', 'style'}.contains(stack.last.tag);
+            if (raw && currentNodes.isEmpty && text.startsWith('\n')) {
+              // A separate line break keeps the renderer from indenting the content, such as a multiline string.
+              currentNodes.add(TextNode('\n', raw: true));
+              text = text.substring(1);
+            }
+            final last = currentNodes.lastOrNull;
+            if (last is TextNode && last.raw == raw && last.text.trim().isNotEmpty) {
+              // The tokenizer splits text at each `<` and `&`. Join it again,
+              // as separate nodes may be rendered with a line break in between.
+              currentNodes.last = TextNode(last.text + text, raw: raw);
+            } else {
+              currentNodes.add(TextNode(text, raw: raw));
+            }
           } else if (token.kind == html.TokenKind.comment) {
             var data = (token as html.CommentToken).data;
             if (data.startsWith('?') && data.endsWith('?')) {
