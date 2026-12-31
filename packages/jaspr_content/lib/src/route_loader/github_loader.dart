@@ -142,6 +142,9 @@ final class GitHubPageSource extends PageSource {
         'X-GitHub-Api-Version': '2022-11-28',
       },
     );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load $path: ${response.statusCode} - ${response.body}');
+    }
     final content = response.body;
 
     return Page(path: path, url: url, content: content, config: config, loader: loader);
