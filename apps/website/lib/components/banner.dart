@@ -23,7 +23,13 @@ class Banner extends StatelessComponent {
         p([
           .text(text[0]),
           if (text.length > 1) ...[
-            a(classes: 'animated-underline', href: link, target: .blank, [.text(linkText)]),
+            a(
+              classes: 'animated-underline',
+              href: link,
+              target: .blank,
+              attributes: {'rel': 'noopener noreferrer'},
+              [.text(linkText)],
+            ),
             .text(text.skip(1).join('')),
           ],
         ]),

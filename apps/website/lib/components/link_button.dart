@@ -9,7 +9,8 @@ class LinkButton extends StatelessComponent {
   const LinkButton._({
     this.label,
     required this.icon,
-    required this.to,
+    this.to,
+    this.onClick,
     required this.style,
     this.target,
     this.ariaLabel,
@@ -17,20 +18,38 @@ class LinkButton extends StatelessComponent {
 
   final String? label;
   final String? icon;
-  final String to;
+  final String? to;
+  final VoidCallback? onClick;
   final String style;
   final Target? target;
   final String? ariaLabel;
 
-  factory LinkButton.filled({required String label, String? icon, required String to}) {
-    return LinkButton._(label: label, icon: icon, to: to, style: 'filled');
+  factory LinkButton.filled({
+    required String label,
+    String? icon,
+    String? to,
+    VoidCallback? onClick,
+    Target? target,
+  }) {
+    return LinkButton._(label: label, icon: icon, to: to, onClick: onClick, style: 'filled', target: target);
   }
 
-  factory LinkButton.outlined({required String label, String? icon, required String to}) {
-    return LinkButton._(label: label, icon: icon, to: to, style: 'outlined');
+  factory LinkButton.outlined({
+    required String label,
+    String? icon,
+    String? to,
+    VoidCallback? onClick,
+    Target? target,
+  }) {
+    return LinkButton._(label: label, icon: icon, to: to, onClick: onClick, style: 'outlined', target: target);
   }
 
-  factory LinkButton.icon({required String icon, required String to, Target? target, String? ariaLabel}) {
+  factory LinkButton.icon({
+    required String icon,
+    required String to,
+    Target? target,
+    String? ariaLabel,
+  }) {
     return LinkButton._(icon: icon, to: to, style: 'icon', target: target, ariaLabel: ariaLabel);
   }
 
@@ -44,11 +63,23 @@ class LinkButton extends StatelessComponent {
     if (style == 'outlined') {
       child = GradientBorder(child: child, radius: 7);
     }
+    if (to == null) {
+      return button(
+        type: .button,
+        classes: 'link-button link-button-$style',
+        attributes: {'aria-label': ?ariaLabel},
+        onClick: onClick,
+        [child],
+      );
+    }
     return a(
       classes: 'link-button link-button-$style',
-      href: to,
+      href: to!,
       target: target,
-      attributes: {'aria-label': ?ariaLabel},
+      attributes: {
+        'aria-label': ?ariaLabel,
+        if (target == .blank) 'rel': 'noopener noreferrer',
+      },
       [child],
     );
   }
@@ -58,9 +89,12 @@ class LinkButton extends StatelessComponent {
     css('.link-button', [
       css('&').styles(
         display: .block,
+        padding: .zero,
+        border: .unset,
         radius: .circular(8.px),
         cursor: .pointer,
         transition: .new('background', duration: 300.ms),
+        fontFamily: .inherit,
         fontSize: .9.rem,
         textDecoration: .none,
         raw: {'user-select': 'none', '-webkit-user-select': 'none', '-webkit-tap-highlight-color': 'transparent'},
