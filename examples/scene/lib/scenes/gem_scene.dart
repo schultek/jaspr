@@ -7,25 +7,32 @@ import 'package:jaspr_scene/scene.dart';
 import '../models/stone.dart';
 
 /// A gem in orbiting shards.
-class GemScene extends StatelessComponent {
+class GemScene extends StatefulComponent {
   const GemScene({required this.stone, super.key});
 
   final Stone stone;
 
   @override
+  State<GemScene> createState() => _GemSceneState();
+}
+
+class _GemSceneState extends State<GemScene> {
+  final _camera = OrbitCameraController(
+    distance: 7,
+    polar: 0.18,
+    minDistance: 5,
+    maxDistance: 10,
+    minPolar: -0.4,
+    maxPolar: 1,
+    smoothing: 0.5,
+  );
+
+  @override
   Component build(BuildContext context) {
     return .fragment([
-      const OrbitControls(
-        distance: 7,
-        polar: 0.18,
-        minDistance: 5,
-        maxDistance: 10,
-        minPolar: -0.4,
-        maxPolar: 1,
-        smoothing: 0.5,
-      ),
-      Gem(stone: stone),
-      Shards(stone: stone),
+      CameraControls(controller: _camera),
+      Gem(stone: component.stone),
+      Shards(stone: component.stone),
     ]);
   }
 }

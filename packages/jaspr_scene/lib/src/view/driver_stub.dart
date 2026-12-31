@@ -7,3 +7,6 @@ SceneCanvas createSceneCanvas(web.HTMLCanvasElement canvas) =>
 
 void Function() observeVisibility(web.Element element, void Function(bool visible) onChange) =>
     throw UnsupportedError('Scenes only render in a browser.');
+
+(bool, void Function()) observeReducedMotion(void Function(bool value) onChange) =>
+    throw UnsupportedError('Scenes only render in a browser.');

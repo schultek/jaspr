@@ -41,13 +41,20 @@ First, describe the scene in a file of its own:
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_scene/scene.dart';
 
-class ShoeScene extends StatelessComponent {
+class ShoeScene extends StatefulComponent {
   const ShoeScene({super.key});
+
+  @override
+  State<ShoeScene> createState() => _ShoeSceneState();
+}
+
+class _ShoeSceneState extends State<ShoeScene> {
+  final _camera = OrbitCameraController(distance: 4);
 
   @override
   Component build(BuildContext context) {
     return .fragment([
-      const OrbitControls(distance: 4),
+      CameraControls(controller: _camera),
       SceneModel('models/shoe.glb'),
     ]);
   }
@@ -75,7 +82,7 @@ Then show it with a `SceneView` inside a [`@client` component](/dev/client):
       Component build(BuildContext context) {
         return SceneView(
           styles: Styles(height: 400.px),
-          fallback: const p([.text('Loading…')]),
+          loadingBuilder: (_, _) => const p([.text('Loading…')]),
           builder: (context) => [ShoeScene()],
         );
       }
@@ -99,7 +106,7 @@ Then show it with a `SceneView` inside a [`@client` component](/dev/client):
       Component build(BuildContext context) {
         return SceneView(
           styles: Styles(height: 400.px),
-          fallback: const p([.text('Loading…')]),
+          loadingBuilder: (_, _) => const p([.text('Loading…')]),
           builder: (context) => [const ShoeScene()],
         );
       }
@@ -110,7 +117,7 @@ Then show it with a `SceneView` inside a [`@client` component](/dev/client):
 
 The view needs a height, either from its own styles or from its parent.
 
-On the server, the view renders an empty `<canvas>` and its `fallback`. The `builder` **only runs in the browser**
+On the server, the view renders an empty `<canvas>` and its `loadingBuilder`. The `builder` **only runs in the browser**
 and after the engine has loaded, so you don't need to check for `kIsWeb` in it.
 
 <Info>
@@ -177,14 +184,14 @@ SceneModel.from(const BuiltModelSource('assets/shoe.glb'))
 
 ## Camera
 
-Add `OrbitControls` to the scene to let the user turn, zoom and pan the view with the mouse and touch.
-
-To control the camera from code, or to use a different kind of controls, keep an `OrbitCameraController`,
-`FlyCameraController` or `FollowCameraController` in your state and pass it to `SceneControls`:
+Add `CameraControls` to the scene to let the user move the camera with the mouse, touch and keyboard.
+It takes an `OrbitCameraController`, `FlyCameraController` or `FollowCameraController`:
 
 ```dart
-SceneControls(_controller)
+CameraControls(controller: _camera)
 ```
+
+Keep the controller in your state, since a new one starts from its initial position.
 
 For a camera that the user can't move, add a node with a `CameraComponent`:
 
@@ -220,6 +227,8 @@ The HTML is always in front of the scene, even when an object covers the point.
 
 - Set `renderMode: SceneRenderMode.onDemand` for scenes that don't always move.
   The view then draws only when something changes.
+- Set `warmUp: true` to compile the shaders while the loading state is visible, so that the first frame doesn't stall.
+- Set `maxFrameRate` to save power.
 - A view outside of the viewport pauses by itself.
 - Make sure your host compresses `.shaderbundle` files. A page typically loads about 10 MB of them,
   which is less than 2 MB with gzip.

@@ -23,7 +23,7 @@ class _ShapesSceneState extends State<ShapesScene> {
       classes: 'scene',
       label: 'Three spheres on a floor',
       renderMode: SceneRenderMode.onDemand,
-      fallback: const div(classes: 'loading', [.text('Loading the scene…')]),
+      loadingBuilder: (_, _) => const div(classes: 'loading', [.text('Loading the scene…')]),
       errorBuilder: (context, error, retry) => div(classes: 'loading', [
         button(onClick: retry, [const .text('The scene failed to load. Try again')]),
       ]),

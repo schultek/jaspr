@@ -52,3 +52,11 @@ void Function() observeVisibility(web.Element element, void Function(bool visibl
   observer.observe(element);
   return () => observer.disconnect();
 }
+
+/// Returns whether the user prefers reduced motion, and a function to stop listening to changes.
+(bool, void Function()) observeReducedMotion(void Function(bool value) onChange) {
+  final query = web.window.matchMedia('(prefers-reduced-motion: reduce)');
+  final listener = ((web.Event _) => onChange(query.matches)).toJS;
+  query.addEventListener('change', listener);
+  return (query.matches, () => query.removeEventListener('change', listener));
+}

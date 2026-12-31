@@ -80,7 +80,7 @@ class _ShowcaseState extends State<Showcase> {
             ..enabled = true
             ..intensity = 0.1;
         },
-        fallback: const div(classes: 'showcase-loading', []),
+        loadingBuilder: (_, _) => const div(classes: 'showcase-loading', []),
         builder: (context) => [GemScene(stone: _stone)],
       ),
       const header([

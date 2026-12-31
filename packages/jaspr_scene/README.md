@@ -7,13 +7,20 @@ Realtime 3D scenes for [Jaspr](https://pub.dev/packages/jaspr), powered by the
 // lib/scenes/cube_scene.dart
 import 'package:jaspr_scene/scene.dart';
 
-class CubeScene extends StatelessComponent {
+class CubeScene extends StatefulComponent {
   const CubeScene({super.key});
+
+  @override
+  State<CubeScene> createState() => _CubeSceneState();
+}
+
+class _CubeSceneState extends State<CubeScene> {
+  final _camera = OrbitCameraController(distance: 4);
 
   @override
   Component build(BuildContext context) {
     return .fragment([
-      const OrbitControls(distance: 4),
+      CameraControls(controller: _camera),
       SceneModel('models/cube.glb', animations: const [SceneAnimationSpec('Spin')]),
     ]);
   }
@@ -35,7 +42,7 @@ class Cube extends StatelessComponent {
   Component build(BuildContext context) {
     return SceneView(
       styles: Styles(height: 400.px),
-      fallback: const p([.text('Loading…')]),
+      loadingBuilder: (_, _) => const p([.text('Loading…')]),
       builder: (context) => [CubeScene()],
     );
   }
@@ -43,7 +50,7 @@ class Cube extends StatelessComponent {
 ```
 
 - **Declarative:** Describe nodes, meshes and models as components, and update them with `setState`.
-- **Pre-rendered:** The page and the fallback are in the initial HTML, and the scene hydrates on top.
+- **Pre-rendered:** The page and the loading state are in the initial HTML, and the scene hydrates on top.
 - **Mixed with HTML:** Attach labels and buttons to points in the scene with `SceneAnchor`.
 - **Integrated:** Shaders and models build as part of `jaspr serve` and `jaspr build`.
 

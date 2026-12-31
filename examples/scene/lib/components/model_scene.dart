@@ -24,7 +24,7 @@ class _ModelSceneState extends State<ModelScene> {
       SceneView(
         classes: 'scene',
         label: 'Two spinning cubes',
-        fallback: const div(classes: 'loading', [.text('Loading the scene…')]),
+        loadingBuilder: (_, _) => const div(classes: 'loading', [.text('Loading the scene…')]),
         builder: (context) => [Cubes(variant: _variant, playing: _playing)],
       ),
       button(

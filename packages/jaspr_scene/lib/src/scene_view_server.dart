@@ -1,6 +1,7 @@
 import 'package:jaspr/dom.dart' show Styles;
 import 'package:jaspr/jaspr.dart';
 
+import 'reduced_motion_policy.dart';
 import 'scene_render_mode.dart';
 import 'scene_view_element.dart';
 
@@ -9,6 +10,7 @@ import 'scene_view_element.dart';
 
 typedef SceneCameraBuilder = dynamic Function(Duration elapsed);
 typedef SceneTickCallback = void Function(Duration elapsed, double deltaSeconds);
+typedef SceneLoadingBuilder = Component Function(BuildContext context, double progress);
 typedef SceneErrorBuilder = Component Function(BuildContext context, Object error, VoidCallback retry);
 typedef ScenePointerCallback = void Function(ScenePointerEvent event);
 typedef ScenePointerEvent = dynamic;
@@ -17,10 +19,10 @@ class SceneViewController {
   bool get isAttached => false;
   dynamic get scene => null;
   dynamic get camera => null;
-  void requestFrame() {}
+  void requestFrame({int? settleFrames}) {}
 }
 
-/// The server's version of a view, which only renders the canvas and the fallback.
+/// The server's version of a view, which only renders the canvas and the loading state.
 ///
 /// It doesn't import the engine, which would otherwise be compiled each time the server starts.
 /// Its constructor has to match the one of the client.
@@ -32,13 +34,20 @@ class SceneView extends StatelessComponent {
     this.controller,
     this.environmentIntensity = 1.0,
     this.exposure = 1.0,
+    this.autoTick = true,
     this.renderMode = SceneRenderMode.continuous,
+    this.settleFrames = 1,
+    this.maxFrameRate,
+    this.reducedMotion = ReducedMotionPolicy.respectPlatform,
     this.pixelRatio,
     this.onTick,
     this.onClick,
     this.onPointerMove,
-    this.fallback,
+    this.loadingBuilder,
     this.errorBuilder,
+    this.revealMinDuration = Duration.zero,
+    this.warmUp = false,
+    this.onWarmUpProgress,
     this.label,
     this.id,
     this.classes,
@@ -53,13 +62,20 @@ class SceneView extends StatelessComponent {
   final SceneViewController? controller;
   final double environmentIntensity;
   final double exposure;
+  final bool autoTick;
   final SceneRenderMode renderMode;
+  final int settleFrames;
+  final double? maxFrameRate;
+  final ReducedMotionPolicy reducedMotion;
   final double? pixelRatio;
   final SceneTickCallback? onTick;
   final ScenePointerCallback? onClick;
   final ScenePointerCallback? onPointerMove;
-  final Component? fallback;
+  final SceneLoadingBuilder? loadingBuilder;
   final SceneErrorBuilder? errorBuilder;
+  final Duration revealMinDuration;
+  final bool warmUp;
+  final void Function(dynamic progress)? onWarmUpProgress;
   final String? label;
   final String? id;
   final String? classes;
@@ -74,7 +90,7 @@ class SceneView extends StatelessComponent {
       classes: classes,
       styles: styles,
       attributes: attributes,
-      children: [?fallback],
+      children: [?loadingBuilder?.call(context, 0)],
     );
   }
 }

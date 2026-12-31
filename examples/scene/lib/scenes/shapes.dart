@@ -18,6 +18,7 @@ class _ShapesState extends State<Shapes> {
     Vector4(0.1, 0.3, 0.9, 1),
   ];
 
+  final _camera = OrbitCameraController(polar: 0.35, azimuth: 0.4, minDistance: 3, maxDistance: 12);
   final _floor = PlaneGeometry(width: 8, depth: 8);
   final _floorMaterial = PhysicallyBasedMaterial()..roughnessFactor = 0.9;
   final _sphere = SphereGeometry(radius: 0.6);
@@ -36,7 +37,7 @@ class _ShapesState extends State<Shapes> {
   @override
   Component build(BuildContext context) {
     return .fragment([
-      const OrbitControls(polar: 0.35, azimuth: 0.4, minDistance: 3, maxDistance: 12),
+      CameraControls(controller: _camera),
       SceneNode(components: [_sun]),
       SceneMesh(geometry: _floor, material: _floorMaterial),
       for (var i = 0; i < 3; i++)

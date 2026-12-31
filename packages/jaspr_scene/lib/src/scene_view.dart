@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:jaspr/dom.dart' show Styles;
 import 'package:jaspr/jaspr.dart';
@@ -10,6 +11,7 @@ import 'package:vector_math/vector_math.dart' show Ray, Vector2, Vector3;
 
 import 'camera_controllers.dart';
 import 'engine.dart';
+import 'reduced_motion_policy.dart';
 import 'scene_render_mode.dart';
 import 'scene_view_element.dart';
 import 'view/driver.dart';
@@ -22,6 +24,11 @@ typedef SceneCameraBuilder = Camera Function(Duration elapsed);
 /// Called before each frame with the total [elapsed] time
 /// and the [deltaSeconds] since the previous frame.
 typedef SceneTickCallback = void Function(Duration elapsed, double deltaSeconds);
+
+/// Builds the component to show while a scene loads.
+///
+/// The [progress] of its models goes from 0 to 1. It is always 0 on the server.
+typedef SceneLoadingBuilder = Component Function(BuildContext context, double progress);
 
 /// Builds the content of a view whose engine failed to load with [error].
 ///
@@ -62,8 +69,10 @@ class SceneViewController {
   /// The camera that the last frame was drawn with.
   Camera? get camera => _state?._lastCamera;
 
-  /// Draws at least one more frame in a view that uses [SceneRenderMode.onDemand].
-  void requestFrame() => _state?._requestFrame();
+  /// Draws at least one more frame in a view that doesn't draw continuously.
+  ///
+  /// The number of frames is [settleFrames], or [SceneView.settleFrames] by default.
+  void requestFrame({int? settleFrames}) => _state?._requestFrame(settleFrames);
 }
 
 /// Renders a 3D scene to a `<canvas>` element.
@@ -74,7 +83,7 @@ class SceneViewController {
 /// SceneView(
 ///   styles: Styles(height: 400.px),
 ///   builder: (context) => [
-///     OrbitControls(distance: 5),
+///     CameraControls(controller: orbit),
 ///     SceneMesh(
 ///       geometry: CuboidGeometry(Vector3.all(1)),
 ///       material: PhysicallyBasedMaterial(),
@@ -90,7 +99,7 @@ class SceneViewController {
 /// On a site that also renders on the server, import the components of the scene only on the web
 /// with `@Import.onWeb`. The server then doesn't have to compile the engine.
 ///
-/// On the server and until the scene has loaded, the view shows its [fallback].
+/// On the server and until the scene has loaded, the view shows its [loadingBuilder].
 ///
 /// Components in [builder] that render HTML are placed over the canvas.
 ///
@@ -104,13 +113,20 @@ class SceneView extends StatefulComponent {
     this.controller,
     this.environmentIntensity = 1.0,
     this.exposure = 1.0,
+    this.autoTick = true,
     this.renderMode = SceneRenderMode.continuous,
+    this.settleFrames = 1,
+    this.maxFrameRate,
+    this.reducedMotion = ReducedMotionPolicy.respectPlatform,
     this.pixelRatio,
     this.onTick,
     this.onClick,
     this.onPointerMove,
-    this.fallback,
+    this.loadingBuilder,
     this.errorBuilder,
+    this.revealMinDuration = Duration.zero,
+    this.warmUp = false,
+    this.onWarmUpProgress,
     this.label,
     this.id,
     this.classes,
@@ -130,7 +146,7 @@ class SceneView extends StatefulComponent {
 
   /// Returns the camera for each frame.
   ///
-  /// By default, the view uses the first [CameraComponent] in the scene, such as the one of an `OrbitControls`.
+  /// By default, the view uses the first [CameraComponent] in the scene, such as the one of an `CameraControls`.
   final SceneCameraBuilder? cameraBuilder;
 
   /// Controls this view from outside of the component tree.
@@ -142,8 +158,25 @@ class SceneView extends StatefulComponent {
   /// The exposure of the camera.
   final double exposure;
 
+  /// Whether the view draws frames by itself.
+  ///
+  /// If false, it only draws when it rebuilds, when the user interacts with it,
+  /// when something in the scene changes, or after [SceneViewController.requestFrame].
+  final bool autoTick;
+
   /// When the view draws frames. A view outside of the viewport never does.
   final SceneRenderMode renderMode;
+
+  /// How many frames to draw after each change with [SceneRenderMode.onDemand].
+  ///
+  /// Increase it for effects that need several frames to settle, such as temporal anti-aliasing.
+  final int settleFrames;
+
+  /// The highest number of frames to draw per second. Defaults to the refresh rate of the display.
+  final double? maxFrameRate;
+
+  /// Whether [SceneScope.reducedMotion] follows the setting of the browser.
+  final ReducedMotionPolicy reducedMotion;
 
   /// The number of rendered pixels per CSS pixel. Defaults to the pixel ratio of the display.
   final double? pixelRatio;
@@ -157,13 +190,26 @@ class SceneView extends StatefulComponent {
   /// Called when the pointer moves over the view.
   final ScenePointerCallback? onPointerMove;
 
-  /// Shown over the canvas on the server, and until the scene is on screen and its first models have loaded.
-  final Component? fallback;
+  /// Builds what to show over the canvas on the server, and until the scene is ready.
+  ///
+  /// The scene is ready when the engine and the models in its first build have loaded,
+  /// and [warmUp] and [revealMinDuration] are over.
+  final SceneLoadingBuilder? loadingBuilder;
 
   /// Builds what to show when the engine fails to load, such as in a browser without WebGL2.
   ///
-  /// By default, the view keeps showing its [fallback].
+  /// By default, the view keeps showing its [loadingBuilder].
   final SceneErrorBuilder? errorBuilder;
+
+  /// The shortest time to show the [loadingBuilder] for, so that it doesn't flash.
+  final Duration revealMinDuration;
+
+  /// Whether to compile the shaders of the scene before it is shown,
+  /// so that its first frame doesn't stall.
+  final bool warmUp;
+
+  /// Called while the scene warms up.
+  final void Function(WarmUpProgress progress)? onWarmUpProgress;
 
   /// Describes the scene for screen readers.
   final String? label;
@@ -210,7 +256,12 @@ class SceneViewState extends State<SceneView> {
   CameraController? _attachedControls;
 
   bool _visible = true;
-  bool _frameRequested = true;
+  int _framesLeft = 1;
+  double? _nextFrameTime;
+  bool _isReady = false;
+  Stopwatch? _loadingTime;
+  bool _reducedMotion = false;
+  void Function()? _stopObservingMotion;
   bool _isUpdating = false;
   int? _animationFrame;
   double? _lastFrameTime;
@@ -219,10 +270,22 @@ class SceneViewState extends State<SceneView> {
   void initState() {
     super.initState();
     component.controller?._state = this;
-    if (kIsWeb) _load();
+    if (kIsWeb) {
+      _childLoads.progress.addListener(_onLoadProgress);
+      _load();
+    }
+  }
+
+  void _onLoadProgress() {
+    // Models register while the view builds.
+    if (_revealed || component.loadingBuilder == null || !mounted) return;
+    scheduleMicrotask(() {
+      if (mounted && !_revealed) setState(() {});
+    });
   }
 
   Future<void> _load() async {
+    _loadingTime ??= Stopwatch()..start();
     try {
       await SceneEngine.ensureInitialized();
     } catch (error, stackTrace) {
@@ -263,9 +326,34 @@ class SceneViewState extends State<SceneView> {
       _visible = visible;
       if (visible) _requestFrame();
     });
+    final (reducedMotion, stop) = platform.observeReducedMotion((value) => setState(() => _reducedMotion = value));
+    _stopObservingMotion = stop;
+    if (reducedMotion) setState(() => _reducedMotion = true);
     _applyControls();
     _listen();
-    _scheduleFrame();
+    _prepare();
+  }
+
+  /// Waits for the content of the scene before drawing its first frame.
+  Future<void> _prepare() async {
+    await _childLoads.ready;
+    if (!mounted) return;
+    if (component.warmUp) {
+      // In slices, for the page to stay responsive.
+      await _scene!.warmUp(
+        [RenderView(camera: _resolveCamera(_scene!))],
+        sliceBudget: const Duration(milliseconds: 50),
+        onProgress: component.onWarmUpProgress,
+      );
+      if (!mounted) return;
+    }
+    final remaining = component.revealMinDuration - _loadingTime!.elapsed;
+    if (remaining > Duration.zero) {
+      await Future<void>.delayed(remaining);
+      if (!mounted) return;
+    }
+    _isReady = true;
+    _requestFrame();
   }
 
   void _applySettings(Scene scene) {
@@ -276,15 +364,15 @@ class SceneViewState extends State<SceneView> {
 
   // ===== Frames =====
 
-  void _requestFrame() {
+  void _requestFrame([int? frames]) {
     // The current frame already shows what changes during its update.
     if (_isUpdating) return;
-    _frameRequested = true;
+    _framesLeft = max(_framesLeft, max(frames ?? component.settleFrames, 1));
     _scheduleFrame();
   }
 
   void _scheduleFrame() {
-    if (_animationFrame != null || _canvas == null || !_visible) return;
+    if (_animationFrame != null || _canvas == null || !_visible || !_isReady) return;
     _animationFrame = web.window.requestAnimationFrame(_onAnimationFrame.toJS);
   }
 
@@ -295,13 +383,17 @@ class SceneViewState extends State<SceneView> {
     if (!mounted || scene == null || canvas == null) return;
 
     final time = timestamp.toDartDouble;
+    if (_skipsFrameAt(time)) {
+      _scheduleFrame();
+      return;
+    }
     final last = _lastFrameTime;
     // After a pause, continue from where the view stopped.
     final delta = last == null ? 0.0 : ((time - last) / 1000).clamp(0.0, 0.25);
     _lastFrameTime = time;
 
     if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
-      _frameRequested = false;
+      if (_framesLeft > 0) _framesLeft--;
       _isUpdating = true;
       final Camera camera;
       try {
@@ -316,17 +408,32 @@ class SceneViewState extends State<SceneView> {
       }
       _sceneCanvas!.present(scene, camera, pixelRatio: component.pixelRatio);
       (_frame as _FrameNotifier).notify();
-      if (!_revealed && _sceneCanvas!.framesShown > 0 && _childLoads.isReady) {
+      if (!_revealed && _sceneCanvas!.framesShown > 0) {
         setState(() => _revealed = true);
       }
     }
 
     // Keep drawing until the scene is on screen, since its shaders can still be loading.
-    if (component.renderMode == SceneRenderMode.continuous || _frameRequested || !_revealed || _isAnimating(scene)) {
+    final isAnimating = component.autoTick && (component.renderMode == .continuous || _isAnimating(scene));
+    if (_framesLeft > 0 || !_revealed || isAnimating) {
       _scheduleFrame();
     } else {
       _lastFrameTime = null;
+      _nextFrameTime = null;
     }
+  }
+
+  /// Whether a frame at [time] would exceed the maximum frame rate.
+  bool _skipsFrameAt(double time) {
+    final rate = component.maxFrameRate;
+    if (rate == null || rate <= 0) return false;
+    final period = 1000 / rate;
+    final next = _nextFrameTime;
+    // Pick the refresh of the display that is closest to when the frame is due.
+    if (next != null && time < next - period / 4) return true;
+    // Advance by whole periods to hold the average rate, unless a frame was very late.
+    _nextFrameTime = next == null || time - next > period ? time + period : next + period;
+    return false;
   }
 
   // The engine keeps this internal, but there is no public way to know whether an animation plays.
@@ -499,6 +606,9 @@ class SceneViewState extends State<SceneView> {
     if (_animationFrame case final frame?) web.window.cancelAnimationFrame(frame);
     _animationFrame = null;
     _stopObserving?.call();
+    _stopObservingMotion?.call();
+    _childLoads.progress.removeListener(_onLoadProgress);
+    _childLoads.dispose();
     for (final (type, listener) in _listeners) {
       _canvas?.removeEventListener(type, listener);
     }
@@ -529,11 +639,12 @@ class SceneViewState extends State<SceneView> {
         if (error != null && component.errorBuilder != null)
           component.errorBuilder!(context, error, _retry)
         else if (!_revealed)
-          ?component.fallback,
+          ?component.loadingBuilder?.call(context, _childLoads.total == 0 ? 0 : _childLoads.progress.value),
         if (scene != null)
           SceneScope(
             scene: scene,
             elapsed: _elapsed,
+            reducedMotion: component.reducedMotion == .respectPlatform && _reducedMotion,
             frame: _frame,
             view: this,
             childLoads: _childLoads,
@@ -554,6 +665,7 @@ class SceneScope extends InheritedComponent {
   const SceneScope({
     required this.scene,
     required this.elapsed,
+    this.reducedMotion = false,
     @internal this.frame,
     @internal this.view,
     @internal this.childLoads,
@@ -566,6 +678,9 @@ class SceneScope extends InheritedComponent {
 
   /// The time since the view started drawing. It changes with each frame.
   final ValueListenable<Duration> elapsed;
+
+  /// Whether the user prefers reduced motion.
+  final bool reducedMotion;
 
   /// Notifies after each frame.
   @internal
@@ -582,6 +697,9 @@ class SceneScope extends InheritedComponent {
   /// Returns the closest scope above [context], or null if there is none.
   static SceneScope? maybeOf(BuildContext context) => context.dependOnInheritedComponentOfExactType<SceneScope>();
 
+  /// Whether the user prefers reduced motion, or false if there is no [SceneView] above [context].
+  static bool reducedMotionOf(BuildContext context) => maybeOf(context)?.reducedMotion ?? false;
+
   /// Returns the scene of the closest [SceneView] above [context].
   static Scene of(BuildContext context) {
     final scope = maybeOf(context);
@@ -591,7 +709,9 @@ class SceneScope extends InheritedComponent {
 
   @override
   bool updateShouldNotify(SceneScope oldComponent) =>
-      !identical(scene, oldComponent.scene) || !identical(elapsed, oldComponent.elapsed);
+      !identical(scene, oldComponent.scene) ||
+      !identical(elapsed, oldComponent.elapsed) ||
+      reducedMotion != oldComponent.reducedMotion;
 }
 
 /// Access to the last drawn camera and the size of a view, for internal use by this package.

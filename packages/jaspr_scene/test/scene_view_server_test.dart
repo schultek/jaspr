@@ -9,13 +9,13 @@ import 'package:jaspr_scene/jaspr_scene.dart';
 import 'package:jaspr_test/server_test.dart';
 
 void main() {
-  testServer('renders the canvas and the fallback without building the scene', (tester) async {
+  testServer('renders the canvas and the loading state without building the scene', (tester) async {
     tester.pumpComponent(
       SceneView(
         id: 'view',
         classes: 'scene',
         label: 'A cube',
-        fallback: const p([.text('Loading')]),
+        loadingBuilder: (_, progress) => p([.text('Loading ${(progress * 100).round()}%')]),
         builder: (context) => throw StateError('The server must not build the scene.'),
         // The parameters are dynamic on the server, since it doesn't know the types of the engine.
         onCreated: (scene) => scene.root.visible = true,
@@ -30,7 +30,7 @@ void main() {
     final canvas = view.children.first;
     expect(canvas.localName, 'canvas');
     expect(canvas.attributes, containsPair('aria-label', 'A cube'));
-    expect(view.querySelector('p')!.text, 'Loading');
+    expect(view.querySelector('p')!.text, 'Loading 0%');
   });
 
   test('the server does not import the engine', () async {

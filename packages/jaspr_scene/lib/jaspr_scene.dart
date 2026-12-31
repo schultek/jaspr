@@ -7,12 +7,14 @@
 /// On a site that renders on the server, import the components that use it with `@Import.onWeb`.
 library;
 
+export 'src/reduced_motion_policy.dart' show ReducedMotionPolicy;
 export 'src/scene_render_mode.dart' show SceneRenderMode;
 export 'src/scene_view.dart'
     if (dart.library.io) 'src/scene_view_server.dart'
     show
         SceneCameraBuilder,
         SceneErrorBuilder,
+        SceneLoadingBuilder,
         ScenePointerCallback,
         ScenePointerEvent,
         SceneTickCallback,

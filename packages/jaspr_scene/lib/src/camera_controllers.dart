@@ -109,7 +109,7 @@ abstract class CameraController extends SceneComponent {
 /// authored.
 ///
 /// Attach it to a node that also carries a [CameraComponent]. Drive it with
-/// a `SceneControls`, or call [orbitBy] / [dollyBy] / [panBy] directly.
+/// a `CameraControls`, or call [orbitBy] / [dollyBy] / [panBy] directly.
 class OrbitCameraController extends CameraController {
   /// Creates an orbit controller framing [target] from [distance] at the given
   /// [azimuth] and [polar] angles (radians).
@@ -313,7 +313,7 @@ class OrbitCameraController extends CameraController {
 /// horizontal.
 ///
 /// Attach it to a node that also carries a [CameraComponent]. Drive it with
-/// a `SceneControls`, or call [look] and set the move keys directly.
+/// a `CameraControls`, or call [look] and set the move keys directly.
 class FlyCameraController extends CameraController {
   /// Creates a fly controller starting at [position] with the given [yaw] and
   /// [pitch] (radians).
@@ -504,7 +504,7 @@ class FlyCameraController extends CameraController {
 /// camera whichever way it faces).
 ///
 /// Attach it to a node that also carries a [CameraComponent]. Drive it with
-/// a `SceneControls`, or call [orbitBy] / [dollyBy] directly.
+/// a `CameraControls`, or call [orbitBy] / [dollyBy] directly.
 class FollowCameraController extends CameraController {
   /// Creates a follow controller trailing [followTarget].
   FollowCameraController({

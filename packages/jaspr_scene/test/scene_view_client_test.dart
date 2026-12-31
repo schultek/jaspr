@@ -14,7 +14,7 @@ void main() {
     late void Function() retry;
     tester.pumpComponent(
       SceneView(
-        fallback: const p([.text('Loading')]),
+        loadingBuilder: (_, progress) => p([.text('Loading ${(progress * 100).round()}%')]),
         errorBuilder: (context, error, onRetry) {
           errors.add(error);
           retry = onRetry;
@@ -23,7 +23,7 @@ void main() {
         builder: (context) => throw StateError('The scene must not build without the engine.'),
       ),
     );
-    expect(find.text('Loading'), findsOneComponent);
+    expect(find.text('Loading 0%'), findsOneComponent);
 
     Future<void> waitFor(Finder finder) async {
       for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
@@ -33,7 +33,7 @@ void main() {
     }
 
     await waitFor(find.text('Failed'));
-    expect(find.text('Loading'), findsNothing);
+    expect(find.text('Loading 0%'), findsNothing);
     expect(errors, isNotEmpty);
     expect(SceneEngine.isReady, isFalse);
 
