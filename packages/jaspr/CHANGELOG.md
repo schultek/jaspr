@@ -3,6 +3,7 @@
 - Added support for `cli_completion` 0.7.x in `jaspr_cli` while retaining support for 0.6.x. With 0.7.x, projects that depend on `jaspr_cli` resolve `equatable` 3.x.
 - Added `css.container()` to style elements based on the size of their container using `@container` rules, and the `containerType` and `containerName` styles properties.
 - Fixed server rendering adding whitespace to the value of a `<textarea>` when it has line breaks or is longer than 100 characters.
+- Fixed `context.cookies` throwing when any cookie of the request is empty or has a value that `dart:io` rejects, such as the JSON in the `g_state` cookie of Sign in with Google.
 
 ## 0.24.0-beta.3
 
