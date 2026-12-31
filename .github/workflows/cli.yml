@@ -47,6 +47,8 @@ jobs:
           dart pub global activate coverage
           dart pub get
           dart run melos bootstrap --no-private
+          echo "$HOME/.local/state/Dart/install/bin" >> $GITHUB_PATH
+          export PATH="$PATH:$HOME/.local/state/Dart/install/bin"
           jaspr --disable-analytics
 
       - name: Run cli test

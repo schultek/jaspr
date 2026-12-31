@@ -42,7 +42,7 @@ melos:
     bootstrap:
       hooks:
         post: |
-          dart pub global activate packages/jaspr_cli --source=path
+          dart install "jaspr_cli@{path: $MELOS_ROOT_PATH/packages/jaspr_cli}"
 
   ide:
     intellij:
@@ -113,14 +113,10 @@ melos:
         dart run tool/generate_versions.dart
     activate:cli:
       run: |
-        rm -r packages/jaspr_cli/.dart_tool
-        dart pub global activate packages/jaspr_cli --source=path
+        dart install "jaspr_cli@{path: $MELOS_ROOT_PATH/packages/jaspr_cli}"
     activate:cli:windows:
       run: |
-        cd packages\jaspr_cli\
-        del .dart_tool
-        dart pub get
-        dart pub global activate . --source=path
+        dart install "jaspr_cli@{path: %MELOS_ROOT_PATH%\packages\jaspr_cli}"
     deploy:jasprpad:
       run: |
         dart run apps/jaspr_pad/tool/deploy.dart

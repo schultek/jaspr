@@ -36,6 +36,8 @@ jobs:
           dart pub global activate -s git https://github.com/schultek/semantic_changelog
           dart pub get
           dart run melos bootstrap --no-private
+          echo "$HOME/.local/state/Dart/install/bin" >> $GITHUB_PATH
+          export PATH="$PATH:$HOME/.local/state/Dart/install/bin"
           jaspr --disable-analytics
           gcloud auth print-identity-token --audiences=https://pub.dev | dart pub token add https://pub.dev
 

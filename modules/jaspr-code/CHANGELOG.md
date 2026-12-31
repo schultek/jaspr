@@ -1,3 +1,7 @@
+## 0.5.0
+
+- Added support for hot reload and hot restart via commands, keybindings (`r` / `Shift+R`), the debug toolbar, and the Jaspr terminal.
+
 ## 0.4.0
 
 - Jaspr is now installed using `dart install jaspr_cli` instead of `dart pub global activate jaspr_cli`. 
