@@ -121,12 +121,11 @@ class _ContrastFilter extends _FilterWithPercentage {
 
 class _DropShadowFilter implements _ListableFilter {
   const _DropShadowFilter({
-    required Unit offsetX,
-    required Unit offsetY,
+    required this._offsetX,
+    required this._offsetY,
     this._spread,
     this._color,
-  }) : _offsetX = offsetX,
-       _offsetY = offsetX;
+  });
 
   final Unit _offsetX;
   final Unit _offsetY;
