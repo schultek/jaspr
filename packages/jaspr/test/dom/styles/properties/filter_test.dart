@@ -48,6 +48,11 @@ void main() {
         );
       });
 
+      test('drop shadow uses both offsets', () {
+        const filter = Filter.dropShadow(offsetX: Unit.pixels(0), offsetY: Unit.pixels(4), spread: Unit.pixels(8));
+        expect(filter.value, equals('drop-shadow(0px 4px 8px)'));
+      });
+
       test('Filter.list does not allow empty list', () {
         final filter = Filter.list([]);
         expect(() => filter.value, throwsA(predicate((e) => e == 'Filter.list cannot be empty.')));
