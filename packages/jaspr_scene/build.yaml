@@ -1,0 +1,15 @@
+builders:
+  scene_assets:
+    import: "package:jaspr_scene/builder.dart"
+    builder_factories: ["buildSceneAssets"]
+    build_extensions:
+      "$package$":
+        - "web/scene.assets.bundle"
+    auto_apply: root_package
+    build_to: cache
+    applies_builders: ["jaspr_scene:scene_assets_extractor"]
+
+post_process_builders:
+  scene_assets_extractor:
+    import: "package:jaspr_scene/builder.dart"
+    builder_factory: "extractSceneAssets"

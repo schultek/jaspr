@@ -1,0 +1,38 @@
+name: jaspr_scene
+description: Realtime 3D scenes for Jaspr, powered by the Flutter Scene engine (scene3d) and rendered with WebGL2 or WebGPU.
+version: 0.1.0-beta.0
+homepage: https://jaspr.site
+repository: https://github.com/schultek/jaspr
+issue_tracker: https://github.com/schultek/jaspr/issues
+documentation: https://docs.jaspr.site
+funding:
+  - https://github.com/sponsors/schultek
+
+topics:
+  - jaspr
+  - web
+  - 3d
+  - webgl
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+dependencies:
+  args: ^2.7.0
+  build: '>=4.0.0 <6.0.0'
+  glob: ^2.1.3
+  jaspr: ^0.24.0-beta.0
+  meta: ^1.18.3
+  path: ^1.9.0
+  # The engine is young and its minor versions can break, so stay on one of them.
+  scene3d: '>=0.25.2 <0.26.0'
+  scene_core: '>=0.25.2 <0.26.0'
+  universal_web: ^1.1.1
+  vector_math: ^2.2.0
+
+dev_dependencies:
+  build_test: ^3.5.0
+  jaspr_test: '>=0.1.0 <1.0.0'
+  test: ^1.32.0

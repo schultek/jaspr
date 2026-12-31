@@ -61,6 +61,7 @@ jobs:
           - jaspr_lints
           - jaspr_riverpod
           - jaspr_router
+          - jaspr_scene
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5

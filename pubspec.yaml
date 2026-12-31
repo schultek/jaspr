@@ -15,6 +15,7 @@ workspace:
   - packages/jaspr_repo
   - packages/jaspr_riverpod
   - packages/jaspr_router
+  - packages/jaspr_scene
   - packages/jaspr_serverpod
   - packages/jaspr_test
   - apps/dart_quotes
@@ -28,6 +29,7 @@ workspace:
   - examples/flutter_multi_view
   - examples/flutter_plugin_interop
   - examples/package_riverpod
+  - examples/scene
 
 dev_dependencies:
   melos: ^8.10.0
@@ -67,6 +69,7 @@ melos:
             jaspr_lints,
             jaspr_riverpod,
             jaspr_router,
+            jaspr_scene,
           ]
     coverage:
       exec:
@@ -84,6 +87,7 @@ melos:
             jaspr_lints,
             jaspr_riverpod,
             jaspr_router,
+            jaspr_scene,
           ]
     test:cli:integration:
       run: |

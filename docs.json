@@ -155,6 +155,10 @@
           "href": "/going_further/flutter_embedding"
         },
         {
+          "title": "🧊 3D Scenes",
+          "href": "/going_further/scene"
+        },
+        {
           "title": "🖥️ Server Components",
           "href": "/going_further/server_components"
         },

@@ -92,5 +92,6 @@ Rather, it embraces these differences to give the best of both worlds.
   - **/jaspr_lints**: A collection of lints and assists for Jaspr projects.
   - **/jaspr_riverpod**: An unofficial Riverpod implementation for Jaspr.
   - **/jaspr_router**: A router implementation for Jaspr.
+  - **/jaspr_scene**: Realtime 3D scenes for Jaspr.
   - **/jaspr_serverpod**: An official Jaspr integration for [Serverpod](serverpod.dev).
   - **/jaspr_test**: A testing package for Jaspr.
