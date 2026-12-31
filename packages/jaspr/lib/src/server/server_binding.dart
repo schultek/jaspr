@@ -37,7 +37,7 @@ class ServerAppBinding extends AppBinding with ComponentsBinding {
   String get currentUrl => request.url;
 
   /// Matches printable ASCII cookies, including values that [Cookie] throws on, such as JSON.
-  static final _cookieRegex = RegExp(r'^[ \t]*([!-<>-~]+)[ \t]*=([\t -~]*)$');
+  static final _cookieRegex = RegExp(r'^[ \t]*([!-<>-~]+)[ \t]*=([ -~]*)$');
 
   /// Unmodifiable view of the cookies sent with the [request].
   late final Map<String, String> cookies = () {

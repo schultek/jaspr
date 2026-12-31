@@ -97,7 +97,9 @@ void main() {
 
     test('skips cookies with control or non-ASCII characters.', () {
       final binding = bindingWith({
-        'Cookie': ['\u00a0__Host-id=1; __Host-id\u0085=2; control=a\x01b; line=a\r\nb; accent=\u00e9; last=1'],
+        'Cookie': [
+          '\u00a0__Host-id=1; __Host-id\u0085=2; control=a\x01b; tab=a\tb; line=a\r\nb; accent=\u00e9; last=1',
+        ],
       });
       expect(binding.cookies, {'last': '1'});
     });
